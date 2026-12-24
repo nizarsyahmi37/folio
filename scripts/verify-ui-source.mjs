@@ -10,6 +10,8 @@ function walk(dir, acc = []) {
   for (const name of readdirSync(dir)) {
     if (name === "node_modules" || name === ".next") continue;
     const p = join(dir, name);
+    // Generated copy of the app shipped by create-folio.
+    if (relative(root, p) === join("packages", "create-folio", "template")) continue;
     if (statSync(p).isDirectory()) walk(p, acc);
     else if (/\.(tsx|css)$/.test(name)) acc.push(p);
   }
