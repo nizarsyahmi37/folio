@@ -1,0 +1,5 @@
+{
+  "title": "Site",
+  "navigation": { "title": "Navigation", "order": 1 },
+  "search-and-feedback": { "title": "Search and feedback", "order": 2 }
+}

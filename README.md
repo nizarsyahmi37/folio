@@ -3,7 +3,7 @@
 [![CI](https://github.com/nizarsyahmi37/folio/actions/workflows/ci.yml/badge.svg)](https://github.com/nizarsyahmi37/folio/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-Documentation starter: Next.js, MDX, Tailwind, and shadcn/ui. Write in `content/docs/`, ship a reading experience with sidebar, table of contents, and light/dark themes.
+Documentation starter: Next.js, MDX, Tailwind, and shadcn/ui. Write in `content/docs/`, ship a reading experience with sidebar, table of contents, search, highlighted code and light/dark themes.
 
 ## Create a new site
 
@@ -31,8 +31,9 @@ npm run dev
 ## Customize
 
 1. **Branding** — [`lib/site-config.ts`](lib/site-config.ts) (name, tagline, description).
-2. **Logo** — [`components/folio-logo.tsx`](components/folio-logo.tsx).
-3. **Production URL** — copy [`.env.example`](.env.example) to `.env.local` and set `NEXT_PUBLIC_SITE_URL`.
+2. **Navigation** — `links`, `layout` (`"notebook"` or `"docs"`) and `banner` in the same file.
+3. **Logo** — [`components/folio-logo.tsx`](components/folio-logo.tsx).
+4. **Environment** — copy [`.env.example`](.env.example) to `.env.local`: `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_GITHUB_REPO` (GitHub link and "Edit this page"), `FEEDBACK_WEBHOOK_URL` (page feedback).
 
 ## Write docs
 
@@ -71,9 +72,15 @@ Or list the order explicitly, with separators and links:
 }
 ```
 
-`"..."` adds every page not listed; without it, unlisted pages stay out of the sidebar (they still have URLs). Invalid frontmatter or `meta.json` fails the build with the file and field named.
+`"..."` adds every page not listed; without it, unlisted pages stay out of the sidebar (they still have URLs). Add `"root": true` to a top-level folder's `meta.json` to make it a section with its own tab. Invalid frontmatter or `meta.json` fails the build with the file and field named.
 
-**MDX components** — `Callout`, `FolioImage`, `FolioVideo`, `<Ad />` (see [`components/docs/mdx-components.tsx`](components/docs/mdx-components.tsx)).
+**Code blocks** — highlighted at build time in both themes, at 7:1 contrast. `title="file.ts"`, `lineNumbers`, `{1,3-5}` line highlights and `// [!code ++]` notation work in the fence; ```` ```npm ```` blocks become npm / pnpm / yarn / bun tabs.
+
+**MDX components** — `Callout`, `CodeGroup`, `InlineTOC`, `FolioImage`, `FolioVideo`, `<Ad />` (see [`components/docs/mdx-components.tsx`](components/docs/mdx-components.tsx)).
+
+**Search** — ⌘K / Ctrl K or `/`. Runs in the browser from an index built at `/api/search`; no service needed.
+
+The docs site itself (`npm run dev`, then `/docs`) covers each of these in detail.
 
 ## Project layout
 
@@ -92,7 +99,7 @@ npm run build
 npm start
 ```
 
-Works on Vercel and any Node host. Set `NEXT_PUBLIC_SITE_URL` to your public URL.
+Works on Vercel and any Node host. Set `NEXT_PUBLIC_SITE_URL` to your public URL. For "Last updated" dates from git history, build from a full clone (`fetch-depth: 0` on GitHub Actions, `VERCEL_DEEP_CLONE=true` on Vercel).
 
 ## Google AdSense (optional)
 

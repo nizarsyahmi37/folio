@@ -1,0 +1,69 @@
+---
+title: Navigation
+description: Header links, sections, layouts, icons and the announcement banner.
+---
+
+# Navigation
+
+Site-wide settings live in `lib/site-config.ts`.
+
+## Header links
+
+`links` adds links to the header, and to the menu on small screens. Links to other sites open in a new tab and are marked as such.
+
+```ts title="lib/site-config.ts"
+links: [
+  { text: "Blog", url: "/blog" },
+  { text: "Changelog", url: "https://example.com/changelog", icon: "History" },
+],
+```
+
+The GitHub icon appears when the site knows its repository. Set `NEXT_PUBLIC_GITHUB_REPO=owner/name` in `.env.local`; on Vercel it is read from the project's Git settings.
+
+## Sections
+
+Large docs can be split into sections, such as Guides, API and Changelog. Add `"root": true` to the `meta.json` of each top-level folder that starts a section:
+
+```json title="content/docs/api/meta.json"
+{
+  "title": "API",
+  "root": true,
+  "icon": "Braces"
+}
+```
+
+The sections appear as tabs in the header (or as links at the top of the sidebar), and the sidebar shows only the section the reader is in. Pages outside every section are shown when the reader is on one of them.
+
+## Layout
+
+`layout` picks one of two arrangements:
+
+- `"notebook"` (default): the header runs across the top and the sidebar sits below it. Sections are header tabs.
+- `"docs"`: the sidebar runs the full height of the window and holds the logo and search. Sections are listed at the top of the sidebar.
+
+## Icons
+
+Pages take an `icon` in frontmatter, folders an `icon` in `meta.json`. Use any [Lucide icon](https://lucide.dev/icons) name, as `BookOpen` or `book-open`. Only the icons a site uses are sent to the browser.
+
+## Sidebar
+
+Folders remember whether the reader opened or closed them, and open by themselves when the reader arrives on a page inside. The current page scrolls into view in long lists. See [Getting started](/docs/getting-started#sidebar-order) for ordering pages.
+
+## Breadcrumbs
+
+The trail above each page uses the folder titles from the sidebar. Folders with an `index.mdx` are links.
+
+## Banner
+
+`banner` shows a notice above every page:
+
+```ts title="lib/site-config.ts"
+banner: {
+  id: "v2",
+  text: "Version 2 is out.",
+  link: { text: "See what changed", url: "/docs/changelog" },
+  dismissible: true,
+},
+```
+
+A dismissed banner stays hidden for that reader, without flashing in on the next visit. Change `id` to show a new message to everyone again.

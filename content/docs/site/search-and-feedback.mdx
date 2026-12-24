@@ -1,0 +1,41 @@
+---
+title: Search and feedback
+description: Built-in search, last updated dates, edit links and page feedback.
+---
+
+# Search and feedback
+
+## Search
+
+Press <kbd>⌘</kbd> <kbd>K</kbd> (<kbd>Ctrl</kbd> <kbd>K</kbd> on Windows and Linux) or <kbd>/</kbd> to search, or use the search button in the header. Results are grouped by page and link straight to the matching heading. Use the arrow keys to move, <kbd>Enter</kbd> to open and <kbd>Esc</kbd> to close. The last few pages opened from search are listed when the box is empty.
+
+Search runs in the browser and works without a search service. At build time Folio writes every page's headings and text to `/api/search`; the browser downloads it the first time someone searches. Pages with `draft: true` are left out.
+
+## Last updated
+
+Each page shows the date of the last commit that changed its file. When the site is built from a shallow clone, git only knows the latest commit and every page shows that date. To get real dates:
+
+- **GitHub Actions**: set `fetch-depth: 0` on `actions/checkout`.
+- **Vercel**: set the environment variable `VERCEL_DEEP_CLONE=true`.
+
+Files git does not know yet show their modification time.
+
+## Edit on GitHub
+
+With the repository set (`NEXT_PUBLIC_GITHUB_REPO=owner/name`, read automatically on Vercel), each page links to its file on GitHub. `NEXT_PUBLIC_GITHUB_BRANCH` sets the branch, `main` by default.
+
+## Page feedback
+
+Set `FEEDBACK_WEBHOOK_URL` to ask readers "Was this page helpful?" at the end of each page. Their answer and optional comment are posted to the URL as JSON:
+
+```json
+{
+  "url": "/docs/getting-started",
+  "helpful": false,
+  "comment": "The example skips a step.",
+  "createdAt": "2026-12-24T09:00:00.000Z",
+  "text": "👎 /docs/getting-started\nThe example skips a step."
+}
+```
+
+The `text` field makes Slack incoming webhooks work as they are. Each reader can send five answers a minute. Pages are built ahead of time, so set the variable where the site is built as well as where it runs; without it, the question is not shown.

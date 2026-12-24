@@ -1,5 +1,6 @@
 {
   "index": { "title": "Introduction", "order": 1 },
   "getting-started": { "title": "Getting started", "order": 2 },
-  "writing": { "title": "Writing", "order": 3 }
+  "writing": { "title": "Writing", "order": 3 },
+  "site": { "title": "Site", "order": 4 }
 }
