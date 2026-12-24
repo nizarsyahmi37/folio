@@ -2,6 +2,20 @@
 
 All notable changes to `create-folio` are listed here. Versions follow [Semantic Versioning](https://semver.org).
 
+## 0.3.0 — 2026-12-24
+
+### Template
+
+- Search with ⌘K / Ctrl K or `/`, run in the browser from an index built at `/api/search`
+- Code blocks highlighted in light and dark themes at 7:1 contrast, with titles, line numbers, line and word highlights, diff notation and a copy button
+- `<CodeGroup>` tabs, and ```` ```npm ```` blocks shown as npm / pnpm / yarn / bun tabs
+- "On this page" bar on small screens, `<InlineTOC />`, and `toc: false` / `full: true` in frontmatter
+- Header links, GitHub link, sections from `"root": true` folders, a full-height `"docs"` layout, and sidebar icons
+- Sidebar remembers open folders and keeps the current page in view
+- Dismissible site banner
+- Last updated date from git, "Edit this page on GitHub", and optional page feedback via `FEEDBACK_WEBHOOK_URL`
+- Breadcrumbs use folder titles
+
 ## 0.2.0 — 2026-12-24
 
 ### Template
