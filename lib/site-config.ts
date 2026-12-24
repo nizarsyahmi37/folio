@@ -15,6 +15,15 @@ export type SiteRepo = {
   dir: string;
 };
 
+export type SiteBanner = {
+  /** Change the id to show a dismissed banner again. */
+  id: string;
+  text: string;
+  /** Optional link after the text. */
+  link?: { text: string; url: string };
+  dismissible?: boolean;
+};
+
 /**
  * The repository behind "Edit on GitHub" and the header GitHub link. Set
  * `NEXT_PUBLIC_GITHUB_REPO=owner/name` (and optionally `_BRANCH`), or let
@@ -47,6 +56,7 @@ export const siteConfig: {
   /** GitHub repository URL for the header icon. */
   github?: string;
   repo?: SiteRepo;
+  banner?: SiteBanner;
 } = {
   name: "Folio",
   tagline: "A home for everything worth documenting.",
@@ -57,6 +67,7 @@ export const siteConfig: {
   links: [{ text: "Workspace", url: "/dashboard" }],
   github: repo ? `https://github.com/${repo.owner}/${repo.name}` : undefined,
   repo,
+  // banner: { id: "v1", text: "Folio 1.0 is out.", link: { text: "Read more", url: "/docs" }, dismissible: true },
 };
 
 export function isExternalUrl(url: string): boolean {

@@ -266,3 +266,11 @@
     font-weight: normal;
   }
 }
+
+/*
+ * Set before paint by the banner script (components/banner.tsx). Outside
+ * any layer so it beats the banner's `flex` utility.
+ */
+[data-banner-hidden] .folio-banner {
+  display: none;
+}
