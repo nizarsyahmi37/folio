@@ -61,6 +61,18 @@ description: Short summary for SEO and previews
 }
 ```
 
+Or list the order explicitly, with separators and links:
+
+```json
+{
+  "title": "Guides",
+  "defaultOpen": true,
+  "pages": ["setup", "---Advanced---", "...", "[GitHub](https://github.com/you/repo)"]
+}
+```
+
+`"..."` adds every page not listed; without it, unlisted pages stay out of the sidebar (they still have URLs). Invalid frontmatter or `meta.json` fails the build with the file and field named.
+
 **MDX components** — `Callout`, `FolioImage`, `FolioVideo`, `<Ad />` (see [`components/docs/mdx-components.tsx`](components/docs/mdx-components.tsx)).
 
 ## Project layout

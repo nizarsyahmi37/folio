@@ -1,15 +1,17 @@
 import path from "path";
 import { FileSystemSource } from "@/lib/source/fs";
 import { createLoader, type Loader, type NavPage } from "@/lib/source/loader";
-export type { DocHeading } from "@/lib/mdx/remark-headings";
 
 export type { DocFrontmatter } from "@/lib/source/schema";
 export type {
   DocPage,
   NavFolder,
   NavItem,
+  NavLink,
   NavPage,
+  NavSeparator,
 } from "@/lib/source/loader";
+export type { DocHeading } from "@/lib/mdx/remark-headings";
 
 const source = new FileSystemSource(path.join(process.cwd(), "content/docs"));
 

@@ -33,10 +33,33 @@ export type NavFolder = {
   slug?: string[];
   order: number;
   hidden: boolean;
+  /** Top-level section, for section tabs. */
+  root?: boolean;
+  /** Expanded in the sidebar even when no page inside is active. */
+  defaultOpen?: boolean;
+  icon?: string;
   children: NavItem[];
 };
 
-export type NavItem = NavPage | NavFolder;
+export type NavSeparator = {
+  type: "separator";
+  name: string;
+  title: string;
+  order: number;
+  hidden: false;
+};
+
+export type NavLink = {
+  type: "link";
+  name: string;
+  title: string;
+  href: string;
+  external: boolean;
+  order: number;
+  hidden: false;
+};
+
+export type NavItem = NavPage | NavFolder | NavSeparator | NavLink;
 
 export type Loader = {
   /** Sidebar tree. */
@@ -128,7 +151,7 @@ function buildTree(dir: Dir): NavItem[] {
   for (const [name, child] of dir.dirs) {
     const entry = resolveEntry(
       meta.entries[name],
-      humanizeName(name)
+      child.meta.title ?? humanizeName(name)
     );
     const children = buildTree(child);
     const folder: NavFolder = {
@@ -143,6 +166,9 @@ function buildTree(dir: Dir): NavItem[] {
       folder.href = slugToHref(child.slug);
       folder.slug = child.slug;
     }
+    if (child.meta.root) folder.root = true;
+    if (child.meta.defaultOpen) folder.defaultOpen = true;
+    if (child.meta.icon) folder.icon = child.meta.icon;
 
     if (!entry.hidden || children.some((c) => !c.hidden)) {
       items.push(folder);
@@ -163,12 +189,55 @@ function buildTree(dir: Dir): NavItem[] {
     });
   }
 
-  return items.sort(byOrderThenTitle);
+  items.sort(byOrderThenTitle);
+  return meta.pages ? applyPagesOrder(items, meta.pages) : items;
+}
+
+function applyPagesOrder(
+  items: NavItem[],
+  pages: NonNullable<FolderMeta["pages"]>
+): NavItem[] {
+  const byName = new Map(items.map((item) => [item.name, item]));
+  const listed = new Set(
+    pages.flatMap((p) => (p.type === "name" ? [p.name] : []))
+  );
+  const rest = items.filter((item) => !listed.has(item.name));
+  const result: NavItem[] = [];
+
+  pages.forEach((p, i) => {
+    if (p.type === "name") {
+      const item = byName.get(p.name);
+      if (item) result.push(item);
+    } else if (p.type === "rest") {
+      result.push(...rest);
+    } else if (p.type === "separator") {
+      result.push({
+        type: "separator",
+        name: `---${i}`,
+        title: p.title,
+        order: DEFAULT_ORDER,
+        hidden: false,
+      });
+    } else {
+      result.push({
+        type: "link",
+        name: `link-${i}`,
+        title: p.title,
+        href: p.href,
+        external: /^[a-z][a-z\d+.-]*:/i.test(p.href),
+        order: DEFAULT_ORDER,
+        hidden: false,
+      });
+    }
+  });
+
+  return result;
 }
 
 function flatten(items: NavItem[]): NavPage[] {
   const result: NavPage[] = [];
   for (const item of items) {
+    if (item.type === "separator" || item.type === "link") continue;
     if (item.hidden) {
       if (item.type === "folder") result.push(...flatten(item.children));
       continue;

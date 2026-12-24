@@ -35,6 +35,18 @@ Add `meta.json` next to your MDX files:
 
 Use `"index"` for section landing pages (`index.mdx`).
 
+To set the order explicitly, list pages in `pages`. Add separators with `"---Label---"`, links with `"[Text](https://example.com)"`, and `"..."` for every page you did not list:
+
+```json
+{
+  "title": "Handbook",
+  "defaultOpen": true,
+  "pages": ["welcome", "---Reference---", "...", "[GitHub](https://github.com)"]
+}
+```
+
+Without `"..."`, pages you leave out of `pages` are hidden from the sidebar but keep their URLs.
+
 ## Duplicate a template
 
 Copy [Your first page](/docs/getting-started/your-first-page) when you want a minimal starting point.

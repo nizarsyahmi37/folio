@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, ExternalLink } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
@@ -54,6 +54,39 @@ function SidebarNode({ item, pathname }: { item: NavItem; pathname: string }) {
     );
   }
 
+  if (item.type === "separator") {
+    return item.title ? (
+      <p className="mt-4 px-2 pb-1 text-sm font-medium text-muted-foreground">
+        {item.title}
+      </p>
+    ) : (
+      <hr className="my-2 border-sidebar-border" />
+    );
+  }
+
+  if (item.type === "link") {
+    const className = cn(
+      touchTargetRow,
+      "w-full justify-between gap-2 text-sidebar-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+    );
+    return item.external ? (
+      <a
+        href={item.href}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={className}
+      >
+        {item.title}
+        <ExternalLink aria-hidden className="size-3.5 shrink-0" />
+        <span className="sr-only">(opens in a new tab)</span>
+      </a>
+    ) : (
+      <Link href={item.href} className={className}>
+        {item.title}
+      </Link>
+    );
+  }
+
   const isActive =
     item.href === pathname ||
     item.children.some(
@@ -81,7 +114,7 @@ function SidebarFolder({
   pathname: string;
   isActive: boolean;
 }) {
-  const [open, setOpen] = useState(isActive);
+  const [open, setOpen] = useState(isActive || item.defaultOpen === true);
   const panelId = `sidebar-section-${item.name}`;
 
   return (
