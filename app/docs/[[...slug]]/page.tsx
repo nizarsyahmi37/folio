@@ -26,6 +26,11 @@ export async function generateStaticParams() {
   return getAllDocSlugs();
 }
 
+// Docs are fully static. For a URL not returned by generateStaticParams,
+// the first request waits for the complete static render instead of
+// streaming the shell with HTTP 200, so notFound() yields a real 404.
+export const ensureStatic = "navigation";
+
 export async function generateMetadata({ params }: PageProps) {
   const { slug } = await params;
   const doc = getDocBySlug(slug ?? []);
