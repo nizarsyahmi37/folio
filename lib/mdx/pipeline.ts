@@ -7,6 +7,7 @@ import { unified, type PluggableList } from "unified";
 import { VFile } from "vfile";
 import { shikiOptions } from "./rehype-code";
 import { remarkHeadings } from "./remark-headings";
+import { remarkInlineToc } from "./remark-inline-toc";
 import { remarkNpm } from "./remark-npm";
 import { remarkStructure, type StructuredData } from "./remark-structure";
 
@@ -19,6 +20,7 @@ export const remarkPlugins: PluggableList = [
   remarkGfm,
   remarkNpm,
   remarkHeadings,
+  remarkInlineToc,
   remarkStructure,
 ];
 

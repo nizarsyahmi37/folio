@@ -1,4 +1,5 @@
 {
   "title": "Writing",
-  "code-blocks": { "title": "Code blocks", "order": 1 }
+  "code-blocks": { "title": "Code blocks", "order": 1 },
+  "page-options": { "title": "Page options", "order": 2 }
 }

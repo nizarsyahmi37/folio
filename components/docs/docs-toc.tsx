@@ -1,38 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { touchTargetRow } from "@/lib/a11y";
+import { useActiveHeading } from "@/lib/use-active-heading";
 import { cn } from "@/lib/utils";
 import type { DocHeading } from "@/lib/docs";
 
 export function DocsToc({ headings }: { headings: DocHeading[] }) {
-  const [activeId, setActiveId] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (headings.length === 0) return;
-
-    const elements = headings
-      .map((h) => document.getElementById(h.id))
-      .filter(Boolean) as HTMLElement[];
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((e) => e.isIntersecting)
-          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-        if (visible[0]?.target.id) {
-          setActiveId(visible[0].target.id);
-        }
-      },
-      { rootMargin: "-80px 0px -70% 0px", threshold: [0, 1] }
-    );
-
-    for (const el of elements) {
-      observer.observe(el);
-    }
-
-    return () => observer.disconnect();
-  }, [headings]);
+  const activeId = useActiveHeading(headings);
 
   if (headings.length === 0) {
     return null;

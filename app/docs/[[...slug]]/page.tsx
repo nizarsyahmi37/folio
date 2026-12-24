@@ -2,12 +2,14 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { DocPageSkeleton } from "@/components/docs/doc-page-skeleton";
 import { DocsBreadcrumb } from "@/components/docs/docs-breadcrumb";
+import { DocsMobileToc } from "@/components/docs/docs-mobile-toc";
 import { DocsPager } from "@/components/docs/docs-pager";
 import { DocsToc } from "@/components/docs/docs-toc";
 import { AdSlot } from "@/components/ads/ad-slot";
 import { hasAdsensePlacement } from "@/lib/ads-config";
 import { getAdjacentDocs, getAllDocSlugs, getDocBySlug } from "@/lib/docs";
 import { compileDoc } from "@/lib/mdx/compile";
+import { cn } from "@/lib/utils";
 
 type PageProps = {
   params: Promise<{ slug?: string[] }>;
@@ -58,33 +60,45 @@ async function DocPageContent({ params }: PageProps) {
   const articleAd = showDocAds && hasAdsensePlacement("docsArticle");
 
   const { content, headings } = await compileDoc(doc.content);
+  // `toc: false` hides the table of contents; `full: true` gives the article
+  // the whole width (and drops the table of contents column).
+  const showToc = doc.frontmatter.toc !== false && !doc.frontmatter.full;
+  const full = doc.frontmatter.full === true;
 
   return (
-    <div className="mx-auto flex w-full max-w-7xl gap-12 px-4 py-10 lg:px-10">
+    <div
+      className={cn(
+        "mx-auto flex w-full gap-12 px-4 py-10 lg:px-10",
+        full ? "max-w-none" : "max-w-7xl"
+      )}
+    >
       <article
         aria-labelledby="doc-title"
         lang={doc.frontmatter.lang ?? undefined}
-        className="min-w-0 flex-1 max-w-[70ch]"
+        className={cn("min-w-0 flex-1", full ? "max-w-none" : "max-w-[70ch]")}
       >
         <DocsBreadcrumb title={doc.frontmatter.title ?? "Docs"} slug={doc.slug} />
-        <div className="folio-prose mt-8">{content}</div>
+        {showToc ? <DocsMobileToc headings={headings} /> : null}
+        <div className={cn("folio-prose mt-8", full && "max-w-none")}>{content}</div>
         {articleAd ? (
           <AdSlot placement="docsArticle" className="mt-10 max-w-[70ch]" />
         ) : null}
         <DocsPager prev={prev} next={next} />
       </article>
-      <aside
-        className={
-          sidebarAd
-            ? "hidden w-56 shrink-0 xl:block xl:w-64"
-            : "hidden w-56 shrink-0 xl:block"
-        }
-      >
-        <div className="sticky top-24 space-y-8">
-          <DocsToc headings={headings} />
-          {sidebarAd ? <AdSlot placement="docsSidebar" /> : null}
-        </div>
-      </aside>
+      {showToc || sidebarAd ? (
+        <aside
+          className={
+            sidebarAd
+              ? "hidden w-56 shrink-0 xl:block xl:w-64"
+              : "hidden w-56 shrink-0 xl:block"
+          }
+        >
+          <div className="sticky top-24 space-y-8">
+            {showToc ? <DocsToc headings={headings} /> : null}
+            {sidebarAd ? <AdSlot placement="docsSidebar" /> : null}
+          </div>
+        </aside>
+      ) : null}
     </div>
   );
 }

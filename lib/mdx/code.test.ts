@@ -1,5 +1,12 @@
+import type { Root } from "mdast";
+import type { MdxJsxFlowElement } from "mdast-util-mdx-jsx";
+import remarkMdx from "remark-mdx";
+import remarkParse from "remark-parse";
+import { unified } from "unified";
+import { VFile } from "vfile";
 import { describe, expect, it } from "vitest";
 import { codeThemes, CODE_BACKGROUNDS, contrast, ensureContrast } from "./code-themes";
+import { remarkPlugins } from "./pipeline";
 import { parseCodeMeta } from "./rehype-code";
 
 describe("parseCodeMeta", () => {
@@ -30,5 +37,21 @@ describe("code themes", () => {
         if (fg) expect(contrast(fg, bg), `${name} ${fg}`).toBeGreaterThanOrEqual(7);
       }
     }
+  });
+});
+
+describe("InlineTOC", () => {
+  it("receives the page headings as JSON", () => {
+    const processor = unified().use(remarkParse).use(remarkMdx).use(remarkPlugins);
+    const file = new VFile("# Title\n\n<InlineTOC />\n\n## First\n\n### Second\n");
+    const tree = processor.runSync(processor.parse(file), file) as Root;
+    const toc = tree.children.find(
+      (n): n is MdxJsxFlowElement => n.type === "mdxJsxFlowElement"
+    );
+    const items = toc?.attributes.find((a) => a.type === "mdxJsxAttribute" && a.name === "items");
+    expect(JSON.parse(String(items?.value))).toEqual([
+      { id: "first", text: "First", depth: 2 },
+      { id: "second", text: "Second", depth: 3 },
+    ]);
   });
 });

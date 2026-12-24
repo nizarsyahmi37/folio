@@ -4,6 +4,7 @@ import type { ComponentPropsWithoutRef, ReactNode } from "react";
 import { MdxAd } from "@/components/ads/mdx-ad";
 import { CodeBlock } from "@/components/docs/code-block";
 import { CodeGroup } from "@/components/docs/code-group";
+import { InlineTOC } from "@/components/docs/inline-toc";
 import { FolioImage, FolioVideo } from "@/components/docs/mdx-authoring";
 import { cn } from "@/lib/utils";
 
@@ -67,9 +68,9 @@ function Code({
 function createHeading(level: 2 | 3 | 4) {
   const Tag = `h${level}` as const;
   const sizes = {
-    2: "font-serif text-2xl font-medium tracking-tight text-foreground mt-12 mb-4 scroll-mt-24",
-    3: "font-serif text-xl font-medium tracking-tight text-foreground mt-10 mb-3 scroll-mt-24",
-    4: "font-serif text-lg font-medium text-foreground mt-8 mb-2 scroll-mt-24",
+    2: "font-serif text-2xl font-medium tracking-tight text-foreground mt-12 mb-4 scroll-mt-28 xl:scroll-mt-24",
+    3: "font-serif text-xl font-medium tracking-tight text-foreground mt-10 mb-3 scroll-mt-28 xl:scroll-mt-24",
+    4: "font-serif text-lg font-medium text-foreground mt-8 mb-2 scroll-mt-28 xl:scroll-mt-24",
   };
 
   return function Heading({
@@ -172,6 +173,7 @@ export const mdxComponents: MDXComponents = {
   code: Code,
   Callout,
   CodeGroup,
+  InlineTOC,
   FolioImage,
   FolioVideo,
   Ad: MdxAd,

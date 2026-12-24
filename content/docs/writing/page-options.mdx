@@ -1,0 +1,40 @@
+---
+title: Page options
+description: Frontmatter fields that change how a page is shown.
+---
+
+# Page options
+
+Set these in a page's frontmatter. Folio checks them when it builds and stops with the file and field name if a value has the wrong type.
+
+```mdx
+---
+title: Deploying
+description: Ship the site to production.
+icon: Rocket
+toc: false
+---
+```
+
+| Field | Effect |
+| --- | --- |
+| `title` | Page title, browser tab and search results |
+| `description` | Meta description and the first line of the page's search entry |
+| `icon` | [Lucide](https://lucide.dev/icons) icon next to the page in the sidebar, e.g. `Rocket` or `book-open` |
+| `toc: false` | Hides the table of contents, on the side and on small screens |
+| `full: true` | Uses the full width and drops the table of contents column, for wide tables or diagrams |
+| `draft: true` | Leaves the page out of search |
+| `ads: false` | Hides automatic ad placements on the page |
+| `lang` | Language of the page, when it differs from the site |
+
+## Table of contents in the page
+
+Put `<InlineTOC />` where the page's own list of sections should appear. It lists the `##` and `###` headings, like the table of contents beside the article:
+
+```mdx
+<InlineTOC />
+```
+
+<InlineTOC />
+
+Give it a different label with `title`: `<InlineTOC title="In this guide" />`.
