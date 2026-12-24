@@ -1,0 +1,70 @@
+---
+title: Code blocks
+description: Syntax highlighting, titles, line highlights, diffs and tabs.
+---
+
+# Code blocks
+
+Fenced code blocks are highlighted at build time, in both light and dark themes. Every color meets 7:1 contrast against the block background. Each block has a copy button.
+
+## Language and title
+
+Name the language after the opening fence. Add `title` to show a file name:
+
+````mdx
+```ts title="lib/greet.ts"
+export function greet(name: string) {
+  return `Hello, ${name}`;
+}
+```
+````
+
+```ts title="lib/greet.ts"
+export function greet(name: string) {
+  return `Hello, ${name}`;
+}
+```
+
+## Line numbers and highlights
+
+Add `lineNumbers` to number the lines, and line ranges in braces to highlight them:
+
+````mdx
+```ts lineNumbers {2}
+const a = 1;
+const b = 2;
+const c = a + b;
+```
+````
+
+```ts lineNumbers {2}
+const a = 1;
+const b = 2;
+const c = a + b;
+```
+
+Highlight a word everywhere in the block with `/word/`:
+
+```ts /total/
+const total = items.reduce((sum, item) => sum + item.price, 0);
+console.log(total);
+```
+
+## Notation comments
+
+A comment at the end of a line marks it. The comment itself is removed from the output.
+
+| Comment | Effect |
+| --- | --- |
+| `// [!code ++]` | Added line, marked `+` |
+| `// [!code --]` | Removed line, marked `-` (left out when copying) |
+| `// [!code highlight]` | Highlighted line |
+| `// [!code focus]` | Focused line |
+| `// [!code word:name]` | Highlights `name` on that line onwards |
+
+```ts
+export function greet(name: string) {
+  return "Hello " + name; // [!code --]
+  return `Hello, ${name}`; // [!code ++]
+}
+```

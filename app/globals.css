@@ -84,6 +84,8 @@
   --sidebar-accent-foreground: oklch(0.14 0.02 55);
   --sidebar-border: oklch(0.62 0.02 55);
   --sidebar-ring: oklch(0.28 0.04 55);
+  --diff-add: oklch(0.5 0.13 150);
+  --diff-remove: oklch(0.5 0.17 27);
 }
 
 .dark {
@@ -118,6 +120,8 @@
   --sidebar-accent-foreground: oklch(0.97 0.006 85);
   --sidebar-border: oklch(0.55 0.02 55);
   --sidebar-ring: oklch(0.88 0.02 85);
+  --diff-add: oklch(0.72 0.14 150);
+  --diff-remove: oklch(0.72 0.15 27);
 }
 
 @layer base {
@@ -180,5 +184,85 @@
     @apply prose-blockquote:border-l-border prose-blockquote:text-foreground prose-blockquote:font-normal prose-blockquote:not-italic prose-blockquote:leading-[1.7];
     @apply prose-strong:text-foreground prose-code:text-foreground;
     @apply prose-pre:bg-muted prose-pre:text-foreground prose-pre:border prose-pre:border-border;
+  }
+
+  /*
+   * Code blocks highlighted by shiki (lib/mdx/rehype-code.ts). Token colors
+   * are CSS variables; lib/mdx/code-themes.ts tunes them to 7:1 on --muted.
+   * Marked lines use --background, which keeps or raises that contrast.
+   */
+  .folio-code code {
+    display: inline-block;
+    min-width: 100%;
+    padding: 0;
+    border-radius: 0;
+    background: transparent;
+    font-size: inherit;
+  }
+  .folio-code .line {
+    display: inline-block;
+    min-width: 100%;
+    padding-inline: 1rem;
+  }
+  .folio-code span {
+    color: var(--shiki-light);
+    font-style: var(--shiki-light-font-style);
+    font-weight: var(--shiki-light-font-weight);
+  }
+  .dark .folio-code span {
+    color: var(--shiki-dark);
+    font-style: var(--shiki-dark-font-style);
+    font-weight: var(--shiki-dark-font-weight);
+  }
+  .folio-code .line.highlighted,
+  .folio-code .line.focused {
+    background: var(--background);
+    box-shadow: inset 3px 0 0 var(--ring);
+  }
+  .folio-code .line.diff {
+    position: relative;
+    background: var(--background);
+  }
+  .folio-code .line.diff.add {
+    box-shadow: inset 3px 0 0 var(--diff-add);
+  }
+  .folio-code .line.diff.remove {
+    box-shadow: inset 3px 0 0 var(--diff-remove);
+  }
+  /* The +/- marks say what changed without relying on color (1.4.1). */
+  .folio-code .line.diff::before {
+    position: absolute;
+    left: 0.4rem;
+    color: var(--foreground);
+  }
+  .folio-code .line.diff.add::before {
+    content: "+";
+  }
+  .folio-code .line.diff.remove::before {
+    content: "-";
+  }
+  .folio-code .highlighted-word {
+    border-radius: 0.25rem;
+    background: var(--background);
+    box-shadow: 0 0 0 1px var(--border);
+  }
+  .folio-code[data-line-numbers] code {
+    counter-reset: line;
+  }
+  .folio-code[data-line-numbers] .line {
+    padding-left: 0.5rem;
+  }
+  .folio-code[data-line-numbers] .line > :first-child::before,
+  .folio-code[data-line-numbers] .line:empty::before {
+    counter-increment: line;
+    content: counter(line);
+    display: inline-block;
+    width: 2.5rem;
+    margin-right: 1rem;
+    padding-right: 0.5rem;
+    text-align: right;
+    color: var(--muted-foreground);
+    font-style: normal;
+    font-weight: normal;
   }
 }

@@ -1,9 +1,11 @@
+import rehypeShiki from "@shikijs/rehype";
 import rehypeAutolinkHeadings from "rehype-autolink-headings";
 import remarkGfm from "remark-gfm";
 import remarkMdx from "remark-mdx";
 import remarkParse from "remark-parse";
 import { unified, type PluggableList } from "unified";
 import { VFile } from "vfile";
+import { shikiOptions } from "./rehype-code";
 import { remarkHeadings } from "./remark-headings";
 import { remarkStructure, type StructuredData } from "./remark-structure";
 
@@ -19,6 +21,7 @@ export const remarkPlugins: PluggableList = [
 ];
 
 export const rehypePlugins: PluggableList = [
+  [rehypeShiki, shikiOptions],
   [rehypeAutolinkHeadings, { behavior: "wrap" }],
 ];
 

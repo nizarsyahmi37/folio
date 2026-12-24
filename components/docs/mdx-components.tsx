@@ -2,6 +2,7 @@ import type { MDXComponents } from "mdx/types";
 import Link from "next/link";
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
 import { MdxAd } from "@/components/ads/mdx-ad";
+import { CodeBlock } from "@/components/docs/code-block";
 import { FolioImage, FolioVideo } from "@/components/docs/mdx-authoring";
 import { cn } from "@/lib/utils";
 
@@ -35,32 +36,26 @@ export function Callout({ title, type = "info", children }: CalloutProps) {
   );
 }
 
-function Pre({ children, ...props }: ComponentPropsWithoutRef<"pre">) {
-  return (
-    <pre
-      className="overflow-x-auto rounded-lg border border-border bg-muted p-4 text-sm text-foreground"
-      {...props}
-    >
-      {children}
-    </pre>
-  );
-}
-
-function Code({ children, className, ...props }: ComponentPropsWithoutRef<"code">) {
-  const isBlock = className?.includes("language-");
-  if (isBlock) {
+/** Inline code. Code inside blocks is styled by `.folio-code` instead. */
+function Code({
+  children,
+  className,
+  "data-block": block,
+  ...props
+}: ComponentPropsWithoutRef<"code"> & { "data-block"?: string }) {
+  if (block !== undefined) {
     return (
-      <code
-        className={cn("font-mono text-[0.875em] text-foreground", className)}
-        {...props}
-      >
+      <code className={className} {...props}>
         {children}
       </code>
     );
   }
   return (
     <code
-      className="rounded bg-muted px-1.5 py-0.5 font-mono text-[0.875em] text-foreground"
+      className={cn(
+        "rounded bg-muted px-1.5 py-0.5 font-mono text-[0.875em] text-foreground",
+        className
+      )}
       {...props}
     >
       {children}
@@ -172,7 +167,7 @@ export const mdxComponents: MDXComponents = {
       {children}
     </td>
   ),
-  pre: Pre,
+  pre: CodeBlock,
   code: Code,
   Callout,
   FolioImage,
