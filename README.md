@@ -105,7 +105,7 @@ npm run verify:a11y
 ```bash
 npm ci
 npm run lint
-npx tsc --noEmit
+npm run typecheck
 npm run verify:a11y
 npm run build
 ```

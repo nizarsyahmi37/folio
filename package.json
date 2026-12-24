@@ -9,7 +9,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "verify:a11y": "node scripts/verify-contrast.mjs && node scripts/verify-ui-source.mjs"
+    "verify:a11y": "node scripts/verify-contrast.mjs && node scripts/verify-ui-source.mjs",
+    "typecheck": "next typegen && tsc --noEmit"
   },
   "engines": {
     "node": ">=20.9"
