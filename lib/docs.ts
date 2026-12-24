@@ -4,6 +4,7 @@ import { createLoader, type Loader, type NavPage } from "@/lib/source/loader";
 
 export type { DocFrontmatter } from "@/lib/source/schema";
 export type {
+  Breadcrumb,
   DocPage,
   NavFolder,
   NavItem,
@@ -42,4 +43,8 @@ export function getDocBySlug(slug: string[]) {
 
 export function getAdjacentDocs(slug: string[]) {
   return getDocs().getAdjacent(slug);
+}
+
+export function getBreadcrumbs(slug: string[]) {
+  return getDocs().getBreadcrumbs(slug);
 }

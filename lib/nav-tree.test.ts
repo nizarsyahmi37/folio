@@ -26,6 +26,16 @@ describe("loader extras", () => {
     expect(guides).toMatchObject({ type: "folder", id: "guides", root: true, icon: "BookOpen" });
     expect(loader.tree.find((i) => i.name === "about")).toMatchObject({ icon: "info" });
   });
+
+  it("builds breadcrumbs from folder titles, linking folders with an index", () => {
+    expect(loader.getBreadcrumbs(["guides", "setup", "install"])).toEqual([
+      { title: "Guides", href: "/docs/guides" },
+      { title: "Set up" },
+    ]);
+    expect(loader.getBreadcrumbs(["guides"])).toEqual([]);
+    expect(loader.getBreadcrumbs(["about"])).toEqual([]);
+    expect(loader.getBreadcrumbs(["nope"])).toEqual([]);
+  });
 });
 
 describe("root sections", () => {

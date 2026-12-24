@@ -8,7 +8,7 @@ import { DocsPager } from "@/components/docs/docs-pager";
 import { DocsToc } from "@/components/docs/docs-toc";
 import { AdSlot } from "@/components/ads/ad-slot";
 import { hasAdsensePlacement } from "@/lib/ads-config";
-import { getAdjacentDocs, getAllDocSlugs, getDocBySlug } from "@/lib/docs";
+import { getAdjacentDocs, getAllDocSlugs, getBreadcrumbs, getDocBySlug } from "@/lib/docs";
 import { compileDoc } from "@/lib/mdx/compile";
 import { cn } from "@/lib/utils";
 
@@ -78,7 +78,7 @@ async function DocPageContent({ params }: PageProps) {
         lang={doc.frontmatter.lang ?? undefined}
         className={cn("min-w-0 flex-1", full ? "max-w-none" : "max-w-[70ch]")}
       >
-        <DocsBreadcrumb title={doc.frontmatter.title ?? "Docs"} slug={doc.slug} />
+        <DocsBreadcrumb title={doc.frontmatter.title} crumbs={getBreadcrumbs(doc.slug)} />
         {showToc ? <DocsMobileToc headings={headings} /> : null}
         <div className={cn("folio-prose mt-8", full && "max-w-none")}>{content}</div>
         {articleAd ? (

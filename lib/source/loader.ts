@@ -74,7 +74,11 @@ export type Loader = {
   /** Pages in reading order, for previous / next links. */
   flat: NavPage[];
   getAdjacent(slug: string[]): { prev: NavPage | null; next: NavPage | null };
+  /** Folders above a page in the sidebar tree, outermost first. */
+  getBreadcrumbs(slug: string[]): Breadcrumb[];
 };
+
+export type Breadcrumb = { title: string; href?: string };
 
 type Dir = {
   path: string;
@@ -274,6 +278,18 @@ function flatten(items: NavItem[]): NavPage[] {
   return result;
 }
 
+/** The folders leading to the page or folder index with this slug. */
+function findTrail(items: NavItem[], key: string, trail: NavFolder[] = []): NavFolder[] | null {
+  for (const item of items) {
+    if (item.type === "page" && item.slug.join("/") === key) return trail;
+    if (item.type !== "folder") continue;
+    if (item.slug && item.slug.join("/") === key) return trail;
+    const found = findTrail(item.children, key, [...trail, item]);
+    if (found) return found;
+  }
+  return null;
+}
+
 /**
  * Reads every file from the source once and builds the page lookup, sidebar
  * tree and reading order. Throws on invalid frontmatter or meta.json, naming
@@ -355,6 +371,10 @@ export function createLoader(source: ContentSource): Loader {
         prev: index > 0 ? flat[index - 1] : null,
         next: index < flat.length - 1 ? flat[index + 1] : null,
       };
+    },
+    getBreadcrumbs(slug) {
+      const trail = findTrail(tree, slug.join("/")) ?? [];
+      return trail.map((folder) => (folder.href ? { title: folder.title, href: folder.href } : { title: folder.title }));
     },
   };
 }
