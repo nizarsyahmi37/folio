@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { DocPageSkeleton } from "@/components/docs/doc-page-skeleton";
+import { DocFooter } from "@/components/docs/doc-footer";
 import { DocsBreadcrumb } from "@/components/docs/docs-breadcrumb";
 import { DocsMobileToc } from "@/components/docs/docs-mobile-toc";
 import { DocsPager } from "@/components/docs/docs-pager";
@@ -83,6 +84,7 @@ async function DocPageContent({ params }: PageProps) {
         {articleAd ? (
           <AdSlot placement="docsArticle" className="mt-10 max-w-[70ch]" />
         ) : null}
+        <DocFooter doc={doc} />
         <DocsPager prev={prev} next={next} />
       </article>
       {showToc || sidebarAd ? (

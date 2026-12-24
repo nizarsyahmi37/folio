@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { iconKey, resolveIcons } from "./icons";
 import { containsPath, getRoots, rootHref, sidebarItems } from "./nav-tree";
+import { readGitDates, parseGitLog } from "./source/fs";
 import { createLoader } from "./source/loader";
 import { memorySource } from "./source/test-utils";
+import { createRateLimiter } from "./feedback/rate-limit";
 
 const loader = createLoader(
   memorySource({
@@ -56,5 +58,31 @@ describe("icons", () => {
     expect(iconKey("BookOpen")).toBe("BookOpen");
     const icons = resolveIcons(loader.tree, ["not-an-icon"]);
     expect(Object.keys(icons).sort()).toEqual(["BookOpen", "info"]);
+  });
+});
+
+describe("git dates", () => {
+  it("takes each file's newest commit", () => {
+    const log = "\0 2026-03-02T10:00:00+00:00\n\na.mdx\nb.mdx\n\0 2026-01-01T00:00:00+00:00\n\na.mdx\nc.mdx\n";
+    const dates = parseGitLog(log);
+    expect(dates.get("a.mdx")?.toISOString()).toBe("2026-03-02T10:00:00.000Z");
+    expect(dates.get("c.mdx")?.toISOString()).toBe("2026-01-01T00:00:00.000Z");
+  });
+
+  it("returns nothing outside a git checkout", () => {
+    expect(readGitDates("/").size).toBe(0);
+  });
+});
+
+describe("rate limiter", () => {
+  it("allows `limit` hits per window per key", () => {
+    const allow = createRateLimiter({ limit: 2, windowMs: 1000 });
+    expect([allow("a", 0), allow("a", 10), allow("a", 20), allow("b", 20)]).toEqual([
+      true,
+      true,
+      false,
+      true,
+    ]);
+    expect(allow("a", 1000)).toBe(true);
   });
 });
