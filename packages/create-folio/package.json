@@ -1,0 +1,43 @@
+{
+  "name": "create-folio",
+  "version": "0.1.0",
+  "description": "Scaffold a Folio documentation site — Next.js, MDX, Tailwind, and shadcn/ui",
+  "keywords": [
+    "folio",
+    "documentation",
+    "docs",
+    "nextjs",
+    "mdx",
+    "create",
+    "starter",
+    "template"
+  ],
+  "type": "module",
+  "bin": {
+    "create-folio": "index.mjs"
+  },
+  "files": [
+    "index.mjs",
+    "template"
+  ],
+  "scripts": {
+    "build:template": "node scripts/build-template.mjs",
+    "prepack": "node scripts/build-template.mjs",
+    "test": "node scripts/smoke-test.mjs"
+  },
+  "engines": {
+    "node": ">=20.9"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nizarsyahmi37/folio.git",
+    "directory": "packages/create-folio"
+  },
+  "homepage": "https://github.com/nizarsyahmi37/folio#readme",
+  "bugs": {
+    "url": "https://github.com/nizarsyahmi37/folio/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

@@ -1,0 +1,60 @@
+#!/usr/bin/env node
+// Packs create-folio exactly as npm would publish it, scaffolds a site from
+// the tarball into a temp dir, and checks the result. Pass --build to also
+// install dependencies and run `next build` on the scaffolded site (slow).
+
+import { execFileSync } from "node:child_process";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const pkgDir = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const withBuild = process.argv.includes("--build");
+const work = mkdtempSync(join(process.env.TMPDIR ?? tmpdir(), "create-folio-"));
+
+function sh(cmd, args, cwd) {
+  return execFileSync(cmd, args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "inherit"] });
+}
+
+function check(condition, message) {
+  if (!condition) {
+    console.error(`✗ ${message}`);
+    process.exitCode = 1;
+  } else {
+    console.log(`✓ ${message}`);
+  }
+}
+
+try {
+  const [{ filename, files }] = JSON.parse(
+    sh("npm", ["pack", "--json", "--pack-destination", work], pkgDir)
+  );
+  const packed = files.map((f) => f.path);
+  check(packed.includes("template/_gitignore"), "tarball keeps the template's _gitignore");
+  check(packed.includes("template/.env.example"), "tarball keeps .env.example");
+  check(!packed.some((p) => /(^|\/)\.env(\.local)?$/.test(p)), "tarball has no real .env files");
+  check(!packed.some((p) => p.includes("node_modules/") || p.includes(".next/")), "tarball has no build output");
+
+  const tarball = join(work, filename);
+  // Same entry point users get from `npm create folio`.
+  sh("npx", ["--yes", "--package", tarball, "create-folio", "my-site", "--no-install", "--yes"], work);
+
+  const site = join(work, "my-site");
+  const pkg = JSON.parse(readFileSync(join(site, "package.json"), "utf8"));
+  check(pkg.name === "my-site", "package.json name is set from the directory");
+  check(existsSync(join(site, ".gitignore")), ".gitignore is restored");
+  check(!existsSync(join(site, "_gitignore")), "_gitignore placeholder is removed");
+  check(existsSync(join(site, "content/docs/index.mdx")), "starter content is present");
+  check(!existsSync(join(site, "packages")), "monorepo packages are not copied");
+
+  if (withBuild) {
+    console.log("\nInstalling and building the scaffolded site…");
+    execFileSync("npm", ["install", "--no-audit", "--no-fund"], { cwd: site, stdio: "inherit" });
+    execFileSync("npm", ["run", "build"], { cwd: site, stdio: "inherit" });
+    check(true, "scaffolded site builds");
+  }
+} finally {
+  if (process.exitCode) console.error(`\nLeft files for inspection in ${work}`);
+  else rmSync(work, { recursive: true, force: true });
+}

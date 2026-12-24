@@ -1,0 +1,44 @@
+# create-folio
+
+Scaffold a [Folio](https://github.com/nizarsyahmi37/folio) documentation site: Next.js, MDX, Tailwind CSS, and shadcn/ui, with a sidebar, table of contents, light/dark themes, and AAA-contrast defaults.
+
+```bash
+npm create folio@latest my-docs
+# or
+pnpm create folio my-docs
+yarn create folio my-docs
+bun create folio my-docs
+```
+
+Then:
+
+```bash
+cd my-docs
+npm install
+npm run dev
+```
+
+Open http://localhost:3000/docs and write in `content/docs/`.
+
+## Options
+
+| Option | Description |
+| --- | --- |
+| `[directory]` | Where to create the site (prompted if omitted, default `my-docs`) |
+| `--install` / `--no-install` | Install dependencies after scaffolding |
+| `--git` | Initialise a git repository with an initial commit |
+| `-y`, `--yes` | Accept defaults without prompting |
+
+Requires Node.js 20.9 or later.
+
+## Developing this package
+
+The template is generated from the Folio app at the repo root (git-tracked files only) and is not committed.
+
+```bash
+cd packages/create-folio
+npm run build:template      # refresh ./template
+npm test                    # pack, scaffold from the tarball, check the result
+npm test -- --build         # …and also install + next build the scaffolded site
+npm publish                 # prepack rebuilds the template first
+```

@@ -39,3 +39,7 @@ yarn-error.log*
 
 # typescript
 *.tsbuildinfo
+
+# create-folio: generated template and local pack output
+/packages/create-folio/template/
+*.tgz
