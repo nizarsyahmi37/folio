@@ -27,9 +27,13 @@ function check(condition, message) {
 }
 
 try {
-  const [{ filename, files }] = JSON.parse(
+  const packOutput = JSON.parse(
     sh("npm", ["pack", "--json", "--pack-destination", work], pkgDir)
   );
+  // npm 11 prints an array, npm 12 an object keyed by package name.
+  const [{ filename, files }] = Array.isArray(packOutput)
+    ? packOutput
+    : Object.values(packOutput);
   const packed = files.map((f) => f.path);
   check(packed.includes("template/_gitignore"), "tarball keeps the template's _gitignore");
   check(packed.includes("template/.env.example"), "tarball keeps .env.example");
