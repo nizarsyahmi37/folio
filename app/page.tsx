@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { AdSlot } from "@/components/ads/ad-slot";
+import { ThemeToggle } from "@/components/docs/theme-toggle";
 import { FolioLogo } from "@/components/folio-logo";
+import { SearchButton } from "@/components/search/search-button";
+import { SiteLinks } from "@/components/site-links";
 import { Button } from "@/components/ui/button";
 import { hasAdsensePlacement } from "@/lib/ads-config";
 import { siteConfig } from "@/lib/site-config";
@@ -37,14 +40,13 @@ export default function HomePage() {
             >
               Read
             </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              nativeButton={false}
-              render={<Link href="/dashboard" />}
-            >
-              Workspace
-            </Button>
+            <SiteLinks
+              links={siteConfig.links}
+              github={siteConfig.github}
+              className="hidden sm:flex"
+            />
+            <SearchButton />
+            <ThemeToggle />
           </nav>
         </div>
       </header>

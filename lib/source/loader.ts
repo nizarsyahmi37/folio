@@ -23,10 +23,14 @@ export type NavPage = {
   slug: string[];
   order: number;
   hidden: boolean;
+  /** Lucide icon name from the page's frontmatter. */
+  icon?: string;
 };
 
 export type NavFolder = {
   type: "folder";
+  /** Folder path inside the source, e.g. `guides/advanced`. Unique. */
+  id: string;
   name: string;
   title: string;
   href?: string;
@@ -144,7 +148,9 @@ function dirFor(root: Dir, parts: string[]): Dir {
   return dir;
 }
 
-function buildTree(dir: Dir): NavItem[] {
+type IconOf = (file: string) => string | undefined;
+
+function buildTree(dir: Dir, iconOf: IconOf): NavItem[] {
   const { meta } = dir;
   const items: NavItem[] = [];
 
@@ -153,9 +159,10 @@ function buildTree(dir: Dir): NavItem[] {
       meta.entries[name],
       child.meta.title ?? humanizeName(name)
     );
-    const children = buildTree(child);
+    const children = buildTree(child, iconOf);
     const folder: NavFolder = {
       type: "folder",
+      id: child.path,
       name,
       title: entry.title,
       order: entry.order,
@@ -168,17 +175,18 @@ function buildTree(dir: Dir): NavItem[] {
     }
     if (child.meta.root) folder.root = true;
     if (child.meta.defaultOpen) folder.defaultOpen = true;
-    if (child.meta.icon) folder.icon = child.meta.icon;
+    const icon = child.meta.icon ?? (child.index ? iconOf(child.index) : undefined);
+    if (icon) folder.icon = icon;
 
     if (!entry.hidden || children.some((c) => !c.hidden)) {
       items.push(folder);
     }
   }
 
-  for (const name of dir.pages.keys()) {
+  for (const [name, file] of dir.pages) {
     const entry = resolveEntry(meta.entries[name], humanizeName(name));
     const slug = [...dir.slug, name];
-    items.push({
+    const page: NavPage = {
       type: "page",
       name,
       title: entry.title,
@@ -186,7 +194,10 @@ function buildTree(dir: Dir): NavItem[] {
       slug,
       order: entry.order,
       hidden: entry.hidden,
-    });
+    };
+    const icon = iconOf(file);
+    if (icon) page.icon = icon;
+    items.push(page);
   }
 
   items.sort(byOrderThenTitle);
@@ -255,6 +266,7 @@ function flatten(items: NavItem[]): NavPage[] {
         slug: item.slug,
         order: item.order,
         hidden: false,
+        ...(item.icon ? { icon: item.icon } : {}),
       });
     }
     result.push(...flatten(item.children));
@@ -326,7 +338,8 @@ export function createLoader(source: ContentSource): Loader {
     });
   }
 
-  const tree = buildTree(root);
+  const byFile = new Map([...pages.values()].map((p) => [p.path, p]));
+  const tree = buildTree(root, (file) => byFile.get(file)?.frontmatter.icon);
   const flat = flatten(tree);
 
   return {
