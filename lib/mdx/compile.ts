@@ -2,16 +2,16 @@ import { compileMDX } from "next-mdx-remote/rsc";
 import type { VFile } from "vfile";
 import { mdxComponents } from "@/components/docs/mdx-components";
 import { rehypePlugins, remarkPlugins } from "./pipeline";
-import type { DocHeading } from "./remark-headings";
+import type { StructuredData } from "./remark-structure";
 
 /**
  * Renders a page's MDX with the shared pipeline and returns the React
- * content plus the headings the plugins collected.
+ * content plus the headings and section text the plugins collected.
  */
 export async function compileDoc(source: string) {
-  let headings: DocHeading[] = [];
+  let structure: StructuredData = { headings: [], sections: [] };
   const collect = () => (_tree: unknown, file: VFile) => {
-    if (file.data.headings) headings = file.data.headings;
+    if (file.data.structure) structure = file.data.structure;
   };
 
   const { content } = await compileMDX({
@@ -25,5 +25,5 @@ export async function compileDoc(source: string) {
     },
   });
 
-  return { content, headings };
+  return { content, headings: structure.headings, structure };
 }
