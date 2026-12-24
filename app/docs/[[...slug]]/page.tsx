@@ -6,12 +6,7 @@ import { DocsPager } from "@/components/docs/docs-pager";
 import { DocsToc } from "@/components/docs/docs-toc";
 import { AdSlot } from "@/components/ads/ad-slot";
 import { hasAdsensePlacement } from "@/lib/ads-config";
-import {
-  extractHeadings,
-  getAdjacentDocs,
-  getAllDocSlugs,
-  getDocBySlug,
-} from "@/lib/docs";
+import { getAdjacentDocs, getAllDocSlugs, getDocBySlug } from "@/lib/docs";
 import { compileDoc } from "@/lib/mdx/compile";
 
 type PageProps = {
@@ -57,13 +52,12 @@ async function DocPageContent({ params }: PageProps) {
     notFound();
   }
 
-  const headings = extractHeadings(doc.content);
   const { prev, next } = getAdjacentDocs(doc.slug);
   const showDocAds = doc.frontmatter.ads !== false;
   const sidebarAd = showDocAds && hasAdsensePlacement("docsSidebar");
   const articleAd = showDocAds && hasAdsensePlacement("docsArticle");
 
-  const { content } = await compileDoc(doc.content);
+  const { content, headings } = await compileDoc(doc.content);
 
   return (
     <div className="mx-auto flex w-full max-w-7xl gap-12 px-4 py-10 lg:px-10">

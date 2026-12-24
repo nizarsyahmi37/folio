@@ -1,6 +1,7 @@
 import path from "path";
 import { FileSystemSource } from "@/lib/source/fs";
 import { createLoader, type Loader, type NavPage } from "@/lib/source/loader";
+export type { DocHeading } from "@/lib/mdx/remark-headings";
 
 export type { DocFrontmatter } from "@/lib/source/schema";
 export type {
@@ -39,42 +40,4 @@ export function getDocBySlug(slug: string[]) {
 
 export function getAdjacentDocs(slug: string[]) {
   return getDocs().getAdjacent(slug);
-}
-
-function slugifyHeading(text: string): string {
-  return text
-    .toLowerCase()
-    .trim()
-    .replace(/[^\w\s-]/g, "")
-    .replace(/\s+/g, "-");
-}
-
-export type DocHeading = {
-  id: string;
-  text: string;
-  level: 2 | 3;
-};
-
-export function extractHeadings(content: string): DocHeading[] {
-  const headings: DocHeading[] = [];
-  const slugger = new Map<string, number>();
-
-  const lines = content.split("\n");
-  for (const line of lines) {
-    const match = /^(#{2,3})\s+(.+)$/.exec(line.trim());
-    if (!match) continue;
-
-    const level = match[1].length as 2 | 3;
-    const text = match[2].replace(/#+$/, "").trim();
-    let id = slugifyHeading(text);
-    const count = slugger.get(id) ?? 0;
-    if (count > 0) {
-      id = `${id}-${count}`;
-    }
-    slugger.set(slugifyHeading(text), count + 1);
-
-    headings.push({ id, text, level });
-  }
-
-  return headings;
 }

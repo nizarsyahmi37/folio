@@ -51,7 +51,7 @@ export function DocsToc({ headings }: { headings: DocHeading[] }) {
           {headings.map((heading) => (
             <li
               key={heading.id}
-              className={cn(heading.level === 3 && "pl-3")}
+              className={cn(heading.depth === 3 && "pl-3")}
             >
               <a
                 href={`#${heading.id}`}
