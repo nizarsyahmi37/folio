@@ -45,8 +45,11 @@ npm publish                 # prepack rebuilds the template first
 
 ## Releasing
 
+Releases publish from GitHub Actions with [npm trusted publishing](https://docs.npmjs.com/trusted-publishers) (no npm token) via [`release-create-folio.yml`](../../.github/workflows/release-create-folio.yml).
+
 1. Bump the version: `npm version patch --no-git-tag-version` (or `minor` / `major`)
-2. Add the new version to [`CHANGELOG.md`](CHANGELOG.md)
+2. Add a `## <version> — <date>` entry to [`CHANGELOG.md`](CHANGELOG.md)
 3. Commit and push: `chore(release): create-folio <version>`
-4. Publish from this folder: `npm publish`
-5. Tag and release: `git tag create-folio@<version>`, push the tag, then create a GitHub release from `CHANGELOG.md`
+4. Tag and push: `git tag -a create-folio@<version> -m "create-folio <version>" && git push origin create-folio@<version>`
+
+The workflow checks the tag matches `package.json`, runs the smoke test, publishes to npm with provenance, and creates the GitHub release from the changelog entry.
