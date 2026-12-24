@@ -1,33 +1,7 @@
 import matter from "gray-matter";
+import { parseMeta, type FolderMeta, type MetaEntry } from "./meta";
+import { parseFrontmatter, type DocFrontmatter } from "./schema";
 import type { ContentSource } from "./types";
-
-export type DocFrontmatter = {
-  title?: string;
-  description?: string;
-  /** BCP 47 language tag for this page (WCAG 3.1.1). */
-  lang?: string;
-  /** Set `ads: false` to hide doc ad placements on this page. */
-  ads?: boolean;
-};
-
-type MetaEntry =
-  | string
-  | {
-      title?: string;
-      order?: number;
-      hidden?: boolean;
-    };
-
-type FolderMeta = { entries: Record<string, MetaEntry> };
-
-/** Reads a meta.json file; invalid JSON is treated as empty. */
-function parseMeta(raw: string): FolderMeta {
-  try {
-    return { entries: JSON.parse(raw) as Record<string, MetaEntry> };
-  } catch {
-    return { entries: {} };
-  }
-}
 
 export type DocPage = {
   slug: string[];
@@ -221,7 +195,8 @@ function flatten(items: NavItem[]): NavPage[] {
 
 /**
  * Reads every file from the source once and builds the page lookup, sidebar
- * tree and reading order.
+ * tree and reading order. Throws on invalid frontmatter or meta.json, naming
+ * the file.
  */
 export function createLoader(source: ContentSource): Loader {
   const root = newDir("", []);
@@ -234,7 +209,7 @@ export function createLoader(source: ContentSource): Loader {
 
     if (file.type === "meta") {
       const raw = source.read(file.path);
-      if (raw !== null) dir.meta = parseMeta(raw);
+      if (raw !== null) dir.meta = parseMeta(raw, source.locate(file.path));
       continue;
     }
 
@@ -264,7 +239,7 @@ export function createLoader(source: ContentSource): Loader {
     if (raw === null) continue;
     const filePath = source.locate(file);
     const { data, content } = matter(raw);
-    const frontmatter = data as DocFrontmatter;
+    const frontmatter = parseFrontmatter(data, filePath);
     const slug = pathToSlug(file);
     pages.set(key, {
       slug,

@@ -2,8 +2,8 @@ import path from "path";
 import { FileSystemSource } from "@/lib/source/fs";
 import { createLoader, type Loader, type NavPage } from "@/lib/source/loader";
 
+export type { DocFrontmatter } from "@/lib/source/schema";
 export type {
-  DocFrontmatter,
   DocPage,
   NavFolder,
   NavItem,
