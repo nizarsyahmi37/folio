@@ -5,6 +5,7 @@ import Link from "next/link";
 import { DocsSidebar } from "@/components/docs/docs-sidebar";
 import { ThemeToggle } from "@/components/docs/theme-toggle";
 import { FolioLogo } from "@/components/folio-logo";
+import { SearchButton } from "@/components/search/search-button";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -64,6 +65,7 @@ export function DocsShell({
           </Link>
 
           <div className="ml-auto flex items-center gap-1">
+            <SearchButton className="sm:w-56" />
             <Button
               variant="ghost"
               size="sm"

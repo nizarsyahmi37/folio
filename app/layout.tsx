@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { Source_Serif_4 } from "next/font/google";
 import { AdsenseScript } from "@/components/ads/adsense-script";
+import { SearchProviderRoot } from "@/components/search/search-dialog";
 import { SkipLink } from "@/components/skip-link";
 import { ThemeProvider } from "@/components/theme-provider";
 import { siteConfig } from "@/lib/site-config";
@@ -47,7 +48,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col bg-background font-sans text-foreground">
         <AdsenseScript />
         <SkipLink />
-        <ThemeProvider>{children}</ThemeProvider>
+        <ThemeProvider>
+          <SearchProviderRoot>{children}</SearchProviderRoot>
+        </ThemeProvider>
       </body>
     </html>
   );
