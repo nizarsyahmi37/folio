@@ -1,15 +1,10 @@
-import { compileMDX } from "next-mdx-remote/rsc";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import remarkGfm from "remark-gfm";
-import rehypeSlug from "rehype-slug";
-import rehypeAutolinkHeadings from "rehype-autolink-headings";
 import { DocPageSkeleton } from "@/components/docs/doc-page-skeleton";
 import { DocsBreadcrumb } from "@/components/docs/docs-breadcrumb";
 import { DocsPager } from "@/components/docs/docs-pager";
 import { DocsToc } from "@/components/docs/docs-toc";
 import { AdSlot } from "@/components/ads/ad-slot";
-import { mdxComponents } from "@/components/docs/mdx-components";
 import { hasAdsensePlacement } from "@/lib/ads-config";
 import {
   extractHeadings,
@@ -17,6 +12,7 @@ import {
   getAllDocSlugs,
   getDocBySlug,
 } from "@/lib/docs";
+import { compileDoc } from "@/lib/mdx/compile";
 
 type PageProps = {
   params: Promise<{ slug?: string[] }>;
@@ -67,19 +63,7 @@ async function DocPageContent({ params }: PageProps) {
   const sidebarAd = showDocAds && hasAdsensePlacement("docsSidebar");
   const articleAd = showDocAds && hasAdsensePlacement("docsArticle");
 
-  const { content } = await compileMDX({
-    source: doc.content,
-    components: mdxComponents,
-    options: {
-      mdxOptions: {
-        remarkPlugins: [remarkGfm],
-        rehypePlugins: [
-          rehypeSlug,
-          [rehypeAutolinkHeadings, { behavior: "wrap" }],
-        ],
-      },
-    },
-  });
+  const { content } = await compileDoc(doc.content);
 
   return (
     <div className="mx-auto flex w-full max-w-7xl gap-12 px-4 py-10 lg:px-10">
