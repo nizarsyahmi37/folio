@@ -42,3 +42,11 @@ npm test                    # pack, scaffold from the tarball, check the result
 npm test -- --build         # …and also install + next build the scaffolded site
 npm publish                 # prepack rebuilds the template first
 ```
+
+## Releasing
+
+1. Bump the version: `npm version patch --no-git-tag-version` (or `minor` / `major`)
+2. Add the new version to [`CHANGELOG.md`](CHANGELOG.md)
+3. Commit and push: `chore(release): create-folio <version>`
+4. Publish from this folder: `npm publish`
+5. Tag and release: `git tag create-folio@<version>`, push the tag, then create a GitHub release from `CHANGELOG.md`

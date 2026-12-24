@@ -20,7 +20,8 @@
   },
   "files": [
     "index.mjs",
-    "template"
+    "template",
+    "CHANGELOG.md"
   ],
   "scripts": {
     "build:template": "node scripts/build-template.mjs",
