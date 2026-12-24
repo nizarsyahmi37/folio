@@ -1,0 +1,7 @@
+{
+  "intro": { "order": 0 },
+  "guides": { "title": "Guides", "order": 1 },
+  "secret": { "hidden": true },
+  "drafts": { "hidden": true },
+  "ghost": { "title": "Ghost" }
+}

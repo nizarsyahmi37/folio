@@ -10,7 +10,8 @@
     "start": "next start",
     "lint": "eslint",
     "verify:a11y": "node scripts/verify-contrast.mjs && node scripts/verify-ui-source.mjs",
-    "typecheck": "next typegen && tsc --noEmit"
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "vitest run"
   },
   "engines": {
     "node": ">=20.9"
@@ -50,6 +51,7 @@
     "eslint": "^9",
     "eslint-config-next": "16.5.3",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^4.1.12"
   }
 }

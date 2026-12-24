@@ -118,6 +118,7 @@ npm run verify:a11y
 npm ci
 npm run lint
 npm run typecheck
+npm test
 npm run verify:a11y
 npm run build
 ```

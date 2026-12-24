@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   app:
-    name: Lint, type check, a11y and build
+    name: Lint, type check, test, a11y and build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -25,6 +25,7 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
+      - run: npm test
       - run: npm run verify:a11y
       - run: npm run build
 
