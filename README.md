@@ -1,8 +1,21 @@
 # Folio
 
+[![CI](https://github.com/nizarsyahmi37/folio/actions/workflows/ci.yml/badge.svg)](https://github.com/nizarsyahmi37/folio/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 Documentation starter: Next.js, MDX, Tailwind, and shadcn/ui. Write in `content/docs/`, ship a reading experience with sidebar, table of contents, and light/dark themes.
 
-## Quick start
+## Create a new site
+
+```bash
+npm create folio@latest my-docs
+cd my-docs
+npm run dev
+```
+
+Requires Node.js 20.9 or later. See [`packages/create-folio`](packages/create-folio) for options.
+
+## Quick start (this repo)
 
 ```bash
 npm install
@@ -86,3 +99,19 @@ High-contrast theme tokens and focus styles in light and dark mode. After changi
 ```bash
 npm run verify:a11y
 ```
+
+## Contributing
+
+```bash
+npm ci
+npm run lint
+npx tsc --noEmit
+npm run verify:a11y
+npm run build
+```
+
+CI runs these checks and the `create-folio` smoke test on every push and pull request.
+
+## License
+
+[MIT](LICENSE)
