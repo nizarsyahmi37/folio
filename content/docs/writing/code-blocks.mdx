@@ -68,3 +68,43 @@ export function greet(name: string) {
   return `Hello, ${name}`; // [!code ++]
 }
 ```
+
+## Tabs
+
+Wrap blocks in `<CodeGroup>` to show them as tabs, labelled by their titles:
+
+````mdx
+<CodeGroup>
+```ts title="TypeScript"
+const answer: number = 42;
+```
+```js title="JavaScript"
+const answer = 42;
+```
+</CodeGroup>
+````
+
+<CodeGroup>
+```ts title="TypeScript"
+const answer: number = 42;
+```
+```js title="JavaScript"
+const answer = 42;
+```
+</CodeGroup>
+
+Give groups the same `groupId` to switch them together. The reader's choice is remembered.
+
+## Package managers
+
+A block with the language `npm` becomes npm, pnpm, yarn and bun tabs. Readers pick once and every block on the site follows:
+
+````mdx
+```npm
+npm install -D vitest
+```
+````
+
+```npm
+npm install -D vitest
+```

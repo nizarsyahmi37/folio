@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
 import { MdxAd } from "@/components/ads/mdx-ad";
 import { CodeBlock } from "@/components/docs/code-block";
+import { CodeGroup } from "@/components/docs/code-group";
 import { FolioImage, FolioVideo } from "@/components/docs/mdx-authoring";
 import { cn } from "@/lib/utils";
 
@@ -170,6 +171,7 @@ export const mdxComponents: MDXComponents = {
   pre: CodeBlock,
   code: Code,
   Callout,
+  CodeGroup,
   FolioImage,
   FolioVideo,
   Ad: MdxAd,
