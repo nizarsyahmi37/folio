@@ -2,6 +2,8 @@
   "name": "create-folio",
   "version": "0.1.0",
   "description": "Scaffold a Folio documentation site — Next.js, MDX, Tailwind, and shadcn/ui",
+  "license": "MIT",
+  "author": "nizarsyahmi37",
   "keywords": [
     "folio",
     "documentation",
