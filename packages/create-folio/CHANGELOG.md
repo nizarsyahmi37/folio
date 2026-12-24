@@ -2,6 +2,18 @@
 
 All notable changes to `create-folio` are listed here. Versions follow [Semantic Versioning](https://semver.org).
 
+## 0.2.0 — 2026-12-24
+
+### Template
+
+- New content engine: pages load through a content source and loader (`lib/source`)
+- Frontmatter and `meta.json` are validated, with clear errors that name the file and field
+- `meta.json` `pages` array sets sidebar order, and supports `"..."` (rest of the pages), `"---Label---"` separators and `"[Text](url)"` links
+- Folder `meta.json` can set `title`, `defaultOpen` and `icon`
+- Heading ids match GitHub's, so table of contents links line up with heading anchors
+- Each page now has its headings and section text extracted, ready for search
+- Unit tests with Vitest (`npm test`), run in CI
+
 ## 0.1.0 — 2026-12-24
 
 First release.
