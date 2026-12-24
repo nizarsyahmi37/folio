@@ -11,6 +11,9 @@
     "lint": "eslint",
     "verify:a11y": "node scripts/verify-contrast.mjs && node scripts/verify-ui-source.mjs"
   },
+  "engines": {
+    "node": ">=20.9"
+  },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
     "@tailwindcss/typography": "^0.5.20",
