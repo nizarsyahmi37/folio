@@ -4,6 +4,11 @@ const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+  // lib/docs.ts reads MDX at runtime with paths Turbopack can't trace
+  // (marked turbopackIgnore), so ship the content with the docs routes.
+  outputFileTracingIncludes: {
+    "/docs/**/*": ["./content/docs/**/*"],
+  },
   turbopack: {
     rules: {
       "*.css": {

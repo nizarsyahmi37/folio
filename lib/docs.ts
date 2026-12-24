@@ -4,6 +4,11 @@ import matter from "gray-matter";
 
 const CONTENT_ROOT = path.join(process.cwd(), "content/docs");
 
+// Paths below are built at runtime from slugs, which Turbopack can't scope
+// statically, so it would trace the whole project into the server bundle.
+// Those calls carry `turbopackIgnore`; next.config.ts adds content/docs to
+// the trace explicitly via `outputFileTracingIncludes`.
+
 export type DocFrontmatter = {
   title?: string;
   description?: string;
@@ -69,12 +74,14 @@ function humanizeName(name: string): string {
 }
 
 function readMeta(dir: string): MetaJson {
-  const metaPath = path.join(dir, "meta.json");
-  if (!fs.existsSync(metaPath)) {
+  const metaPath = path.join(/*turbopackIgnore: true*/ dir, "meta.json");
+  if (!fs.existsSync(/*turbopackIgnore: true*/ metaPath)) {
     return {};
   }
   try {
-    return JSON.parse(fs.readFileSync(metaPath, "utf8")) as MetaJson;
+    return JSON.parse(
+      fs.readFileSync(/*turbopackIgnore: true*/ metaPath, "utf8")
+    ) as MetaJson;
   } catch {
     return {};
   }
@@ -138,8 +145,8 @@ function walkDocFiles(dir: string, base = CONTENT_ROOT): string[] {
 
 function findPageFile(dir: string, baseName: string): string | null {
   for (const ext of DOC_EXTENSIONS) {
-    const filePath = path.join(dir, `${baseName}${ext}`);
-    if (fs.existsSync(filePath)) {
+    const filePath = path.join(/*turbopackIgnore: true*/ dir, `${baseName}${ext}`);
+    if (fs.existsSync(/*turbopackIgnore: true*/ filePath)) {
       return filePath;
     }
   }
@@ -308,10 +315,10 @@ export function getDocBySlug(slug: string[]): DocPage | null {
   const relMd = rel.replace(".mdx", ".md");
 
   let filePath = path.join(CONTENT_ROOT, rel);
-  if (!fs.existsSync(filePath)) {
+  if (!fs.existsSync(/*turbopackIgnore: true*/ filePath)) {
     filePath = path.join(CONTENT_ROOT, relMd);
   }
-  if (!fs.existsSync(filePath)) {
+  if (!fs.existsSync(/*turbopackIgnore: true*/ filePath)) {
     const indexMdx = path.join(
       CONTENT_ROOT,
       normalized.length === 0 ? "index.mdx" : `${normalized.join("/")}/index.mdx`
@@ -326,7 +333,7 @@ export function getDocBySlug(slug: string[]): DocPage | null {
     }
   }
 
-  const raw = fs.readFileSync(filePath, "utf8");
+  const raw = fs.readFileSync(/*turbopackIgnore: true*/ filePath, "utf8");
   const { data, content } = matter(raw);
   const fileSlug = filePathToSlug(
     path.relative(CONTENT_ROOT, filePath).replace(/\\/g, "/")
