@@ -2,6 +2,14 @@
 
 All notable changes to `create-folio` are listed here. Versions follow [Semantic Versioning](https://semver.org).
 
+## 0.5.2 — 2026-12-25
+
+### Template
+
+- The shadcn CLI is no longer a dependency: its Tailwind CSS is copied into `app/shadcn.css`, removing 155 installed packages (add components with `npx shadcn add`)
+- `npm run update:shadcn-css` updates `app/shadcn.css` from shadcn's latest, or a given, version
+- The Socket overrides from 0.5.1 are removed, as their packages came only from shadcn
+
 ## 0.5.1 — 2026-12-25
 
 ### Template
