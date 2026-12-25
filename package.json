@@ -32,7 +32,7 @@
     "cn": "^0.5.0",
     "github-slugger": "^2.0.0",
     "gray-matter": "^4.0.3",
-    "image-size": "^1.2.1",
+    "image-size": "~2.1.0",
     "katex": "^0.19.1",
     "lucide-react": "^1.61.0",
     "mdast-util-to-string": "^4.0.0",
@@ -74,5 +74,10 @@
     "tsx": "^4.23.16",
     "typescript": "^5",
     "vitest": "^4.1.12"
+  },
+  "overrides": {
+    "is-interactive": "npm:@socketregistry/is-interactive@^1.0.6",
+    "is-unicode-supported": "npm:@socketregistry/is-unicode-supported@^1.0.5",
+    "yocto-spinner": "npm:@socketregistry/yocto-spinner@^1.0.25"
   }
 }
