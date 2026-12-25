@@ -1,0 +1,42 @@
+---
+title: MCP server
+description: Let AI assistants search and read the docs.
+---
+
+# MCP server
+
+Folio includes an [MCP](https://modelcontextprotocol.io) server, so assistants such as Claude, Cursor and VS Code can search the docs and read pages while they work. It runs at `/api/mcp` with the Streamable HTTP transport and needs no setup.
+
+## Tools
+
+| Tool | What it does |
+| --- | --- |
+| `list_pages` | Every page in reading order, with its path, title and description |
+| `search_docs` | Searches the docs, like the site search, and returns the matching sections with their text |
+| `get_page` | One page as Markdown, by path, such as `/docs/getting-started` |
+
+All three only read. Pages with `draft: true` are left out.
+
+## Add it to an assistant
+
+Use the address of your deployed site. In Claude Code:
+
+```bash
+claude mcp add --transport http my-docs https://docs.example.com/api/mcp
+```
+
+In Cursor, add it to `.cursor/mcp.json`:
+
+```json title=".cursor/mcp.json"
+{
+  "mcpServers": {
+    "my-docs": { "url": "https://docs.example.com/api/mcp" }
+  }
+}
+```
+
+In Claude on the web or desktop, add it as a custom connector with the same URL.
+
+## How it works
+
+The server is stateless: each request gets its own server, so it works on serverless hosts. It reads the same content as the site, and searches it with the same index as the search box.

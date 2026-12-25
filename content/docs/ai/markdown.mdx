@@ -1,0 +1,56 @@
+---
+title: Markdown for agents
+description: Every page as Markdown, llms.txt, and the Copy Markdown and Open in buttons.
+---
+
+# Markdown for agents
+
+AI tools read Markdown better than HTML. Folio serves every page both ways, and lists them all in `llms.txt`.
+
+## Pages as Markdown
+
+Add `.md` to a page's URL to get it as Markdown:
+
+```bash
+curl https://docs.example.com/docs/getting-started.md
+```
+
+Tools that ask for Markdown get it at the page's usual URL. A request whose `Accept` header prefers `text/markdown` over `text/html` is answered with Markdown; browsers never ask for it, so readers still get the page:
+
+```bash
+curl -H "Accept: text/markdown" https://docs.example.com/docs/getting-started
+```
+
+Each page also names its Markdown version in the HTML, as `<link rel="alternate" type="text/markdown">`.
+
+The Markdown is made at build time from the same MDX as the page:
+
+| In MDX | In Markdown |
+| --- | --- |
+| `<include>` | The included text or code |
+| Callouts, `:::note` blocks | GitHub alerts, such as `> [!NOTE]` |
+| `<Tabs>`, `<Accordion>` | Each panel under its label in bold |
+| `<Steps>` | Headings, or a numbered list for `<Step>` |
+| `<Cards>` | A list of links |
+| File trees | A text tree in a code block |
+| `<TypeTable>`, `<AutoTypeTable>` | A table |
+| ```` ```npm ````, `ts2js` and `twoslash` blocks | Plain code blocks |
+| `<InlineTOC>`, ads | Left out |
+
+Links and images that start with `/` get the site's URL, so they work wherever the Markdown ends up.
+
+## llms.txt
+
+`/llms.txt` follows the [llms.txt](https://llmstxt.org) format: the site's name and description, then the pages of each section with their descriptions and links to their Markdown. `/llms-full.txt` has every page's Markdown in one file, in sidebar order.
+
+Pages with `draft: true` and pages hidden from the sidebar are left out of `llms.txt`. Drafts are left out of `llms-full.txt` too.
+
+<Callout type="important" title="Set the site URL">
+  Links in the Markdown and in `llms.txt` use `NEXT_PUBLIC_SITE_URL`. Set it where the site is built, or they point to `http://localhost:3000`.
+</Callout>
+
+## Copy Markdown and Open in
+
+Above each page, **Copy Markdown** puts the page on the clipboard as Markdown, ready to paste into a chat. **Open in** opens the Markdown, or starts a chat in ChatGPT, Claude, Cursor or Scira AI that is asked to read the page.
+
+To remove the buttons, set `pageActions: false` in `lib/site-config.ts`.

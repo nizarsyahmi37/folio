@@ -3,5 +3,6 @@
   "getting-started": { "title": "Getting started", "order": 2 },
   "writing": { "title": "Writing", "order": 3 },
   "components": { "title": "Components", "order": 4 },
-  "site": { "title": "Site", "order": 5 }
+  "site": { "title": "Site", "order": 5 },
+  "ai": { "title": "AI and agents", "order": 6 }
 }

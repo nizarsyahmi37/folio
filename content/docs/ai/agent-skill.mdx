@@ -1,0 +1,17 @@
+---
+title: Agent skill
+description: Teach coding agents how to work with a Folio site.
+---
+
+# Agent skill
+
+`skills/folio/SKILL.md` describes Folio for coding agents: how to start a site, write pages and frontmatter, order the sidebar, use the components, and check the site before deploying. Agents that support skills load it when a task needs it.
+
+For Claude Code, copy it into the project's skills:
+
+```bash
+mkdir -p .claude/skills
+cp -r skills/folio .claude/skills/
+```
+
+Keep it up to date when you add your own components, so agents know about them too.

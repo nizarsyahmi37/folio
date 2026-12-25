@@ -1,0 +1,40 @@
+---
+title: Ask AI
+description: A chat panel that answers questions from the docs.
+---
+
+# Ask AI
+
+Ask AI adds a button to the header that opens a chat. Readers ask a question in their own words; Claude answers from the sections the site search finds for it, with links to the pages it used.
+
+It is off until you give the site an Anthropic API key.
+
+## Turn it on
+
+Set the key where the site is built and where it runs:
+
+```bash title=".env.local"
+ANTHROPIC_API_KEY=sk-ant-...
+```
+
+Get a key from the [Claude Console](https://platform.claude.com). Answers use Claude Opus 5.6; set `ASK_AI_MODEL` to use another model. Claude Opus 5.6 needs the default 30-day data retention on your Anthropic account; with zero data retention, set `ASK_AI_MODEL=claude-opus-5-5`.
+
+## What readers see
+
+- Answers stream in as they are written, with links to the pages they come from. **Searched sections** lists every section the answer was based on.
+- Follow-up questions keep the conversation. **New chat** starts over.
+- A note under the box says answers can be wrong.
+
+<Callout type="warning" title="Questions go to Anthropic">
+  Each question, the conversation so far and the matching docs sections are sent to the Anthropic API. Say so in your privacy policy.
+</Callout>
+
+## Limits
+
+- Each visitor can ask 10 questions a minute; the limit is kept per server instance.
+- A question can be up to 2,000 characters, and a conversation up to 12 messages.
+- Answers are short, up to about 4,000 tokens. You pay Anthropic for the tokens used.
+
+## How it works
+
+`POST /api/ask` searches the docs for the question, sends the best sections to Claude with the question, and streams the answer back. Claude is told to answer only from those sections and to say when the docs do not cover the question. If the model declines a question, another model answers it in the same request.
