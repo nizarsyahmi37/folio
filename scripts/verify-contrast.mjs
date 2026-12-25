@@ -70,6 +70,10 @@ function uiPairs(theme, t) {
     ["ring on background (focus)", t.ring, bg],
     ["diff-add marker on background", t["diff-add"], bg],
     ["diff-remove marker on background", t["diff-remove"], bg],
+    ...["info", "tip", "important", "warning", "danger"].flatMap((type) => [
+      [`callout-${type} border/icon on muted`, t[`callout-${type}`], t.muted],
+      [`callout-${type} border/icon on background`, t[`callout-${type}`], bg],
+    ]),
   ];
 }
 

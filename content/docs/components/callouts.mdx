@@ -1,0 +1,28 @@
+---
+title: Callouts
+description: Notes, tips and warnings that stand out from the text.
+---
+
+# Callouts
+
+A callout sets a short note apart from the text around it. There are five types. Each has its own color, icon and label, so the type never depends on color alone. Screen readers hear the label, such as "Warning:", before the text.
+
+## Types
+
+<Callout type="info">An **info** callout adds context the reader may want.</Callout>
+
+<Callout type="tip">A **tip** suggests a better or faster way.</Callout>
+
+<Callout type="important">An **important** callout is something the reader must not miss.</Callout>
+
+<Callout type="warning">A **warning** points out something that can go wrong.</Callout>
+
+<Callout type="danger">A **danger** callout warns of data loss or other harm.</Callout>
+
+```mdx
+<Callout type="warning" title="Back up first">
+  This deletes the database.
+</Callout>
+```
+
+`type` defaults to `info`. `title` is optional. The GitHub names `note` and `caution` work too, as `info` and `danger`.

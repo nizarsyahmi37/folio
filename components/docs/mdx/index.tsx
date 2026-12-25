@@ -1,42 +1,13 @@
 import type { MDXComponents } from "mdx/types";
 import Link from "next/link";
-import type { ComponentPropsWithoutRef, ReactNode } from "react";
+import type { ComponentPropsWithoutRef } from "react";
 import { MdxAd } from "@/components/ads/mdx-ad";
+import { Callout } from "@/components/docs/mdx/callout";
 import { CodeBlock } from "@/components/docs/mdx/code-block";
 import { CodeGroup } from "@/components/docs/mdx/code-group";
 import { InlineTOC } from "@/components/docs/mdx/inline-toc";
 import { FolioImage, FolioVideo } from "@/components/docs/mdx/media";
 import { cn } from "@/lib/utils";
-
-type CalloutProps = {
-  title?: string;
-  type?: "info" | "warning" | "tip";
-  children: ReactNode;
-};
-
-export function Callout({ title, type = "info", children }: CalloutProps) {
-  const accent = {
-    info: "border-l-border",
-    warning: "border-l-border",
-    tip: "border-l-border",
-  };
-
-  return (
-    <div
-      className={cn(
-        "my-8 rounded-md border border-border border-l-4 bg-muted px-5 py-4 text-sm not-prose",
-        accent[type]
-      )}
-    >
-      {title ? (
-        <p className="mb-1.5 font-medium text-foreground">{title}</p>
-      ) : null}
-      <div className="leading-relaxed text-foreground [&_p]:my-1">
-        {children}
-      </div>
-    </div>
-  );
-}
 
 /** Inline code. Code inside blocks is styled by `.folio-code` instead. */
 function Code({
