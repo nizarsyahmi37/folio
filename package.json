@@ -74,5 +74,11 @@
     "tsx": "^4.23.16",
     "typescript": "^5",
     "vitest": "^4.1.12"
+  },
+  "overrides": {
+    "es-define-property": "npm:@socketregistry/es-define-property@^1.0.7",
+    "object-assign": "npm:@socketregistry/object-assign@^1.0.5",
+    "safer-buffer": "npm:@socketregistry/safer-buffer@^1.0.10",
+    "side-channel": "npm:@socketregistry/side-channel@^1.0.10"
   }
 }
