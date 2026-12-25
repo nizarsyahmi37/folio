@@ -26,3 +26,36 @@ A callout sets a short note apart from the text around it. There are five types.
 ```
 
 `type` defaults to `info`. `title` is optional. The GitHub names `note` and `caution` work too, as `info` and `danger`.
+
+## GitHub alerts
+
+The alert syntax GitHub uses turns into the same callouts, so files read well on GitHub too:
+
+```md
+> [!NOTE]
+> Folio reads this as an info callout.
+
+> [!TIP]
+> And this as a tip.
+```
+
+> [!NOTE]
+> Folio reads this as an info callout.
+
+The names are `NOTE`, `TIP`, `IMPORTANT`, `WARNING` and `CAUTION`.
+
+## Directives
+
+Or write a callout as a `:::` block. A label in square brackets becomes the title:
+
+```md
+:::tip[Faster builds]
+Turn on caching in CI.
+:::
+```
+
+:::tip[Faster builds]
+Turn on caching in CI.
+:::
+
+Directive names are the types and their aliases: `note`, `info`, `tip`, `important`, `warning`, `caution` and `danger`. Text such as `10:30` or `a:b` stays as it is.
