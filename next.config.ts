@@ -10,11 +10,12 @@ const nextConfig: NextConfig = {
     "/docs/**/*": ["./content/docs/**/*"],
     "/docs-assets/**/*": ["./content/docs/**/*"],
     "/katex/**/*": ["./node_modules/katex/dist/**/*"],
-    // Markdown for agents. The MCP server reads pages per request.
+    // Markdown for agents. The MCP server and Ask AI read pages per request.
     "/llms.md/**/*": ["./content/**/*"],
     "/llms.txt": ["./content/**/*"],
     "/llms-full.txt": ["./content/**/*"],
     "/api/mcp": ["./content/**/*"],
+    "/api/ask": ["./content/**/*"],
   },
   // Used by MDX plugins at build time (TS to JS, AutoTypeTable, Twoslash);
   // loaded from node_modules rather than bundled.

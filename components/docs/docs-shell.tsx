@@ -4,6 +4,7 @@ import { Menu } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
+import { AskAi } from "@/components/docs/ask-ai";
 import { DocsSidebar, type SidebarIcons } from "@/components/docs/docs-sidebar";
 import { ThemeToggle } from "@/components/docs/theme-toggle";
 import { FolioLogo } from "@/components/folio-logo";
@@ -106,6 +107,7 @@ export function DocsShell({
   layout = "notebook",
   links,
   mobileLinks,
+  askAi,
   children,
 }: {
   tree: NavItem[];
@@ -115,8 +117,11 @@ export function DocsShell({
   links?: ReactNode;
   /** The same links for the mobile menu. */
   mobileLinks?: ReactNode;
+  /** Shows the Ask AI button; the site's origin, for links in answers. */
+  askAi?: { baseUrl: string };
   children: ReactNode;
 }) {
+  const ask = askAi ? <AskAi baseUrl={askAi.baseUrl} /> : null;
   const brand = (
     <>
       <FolioLogo />
@@ -160,6 +165,7 @@ export function DocsShell({
               <div className="flex items-center gap-3 lg:hidden">{brand}</div>
               <div className="ml-auto flex items-center gap-1">
                 <SearchButton className="lg:hidden" />
+                {ask}
                 <div className="hidden md:block">{links}</div>
                 <ThemeToggle />
               </div>
@@ -187,6 +193,7 @@ export function DocsShell({
           </div>
           <div className="ml-auto flex items-center gap-1">
             <SearchButton className="sm:w-56" />
+            {ask}
             <div className="hidden md:block">{links}</div>
             <ThemeToggle />
           </div>
