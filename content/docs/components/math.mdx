@@ -1,0 +1,28 @@
+---
+title: Math
+description: Formulas with KaTeX.
+---
+
+# Math
+
+Write formulas in LaTeX between dollar signs. They are rendered at build time with KaTeX, which also outputs MathML for screen readers.
+
+```md
+The mass–energy relation is $E = mc^2$.
+
+$$
+\int_0^1 x^2 \, dx = \frac{1}{3}
+$$
+```
+
+The mass–energy relation is $E = mc^2$.
+
+$$
+\int_0^1 x^2 \, dx = \frac{1}{3}
+$$
+
+Inline math goes between single dollar signs, display math between `$$` on their own lines. Wide formulas scroll sideways on small screens.
+
+To write a dollar sign that is not math, escape it: `\$5`.
+
+The KaTeX styles load only on pages that have math, from the site itself.

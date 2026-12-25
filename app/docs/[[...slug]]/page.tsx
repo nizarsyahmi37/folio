@@ -61,7 +61,7 @@ async function DocPageContent({ params }: PageProps) {
   const sidebarAd = showDocAds && hasAdsensePlacement("docsSidebar");
   const articleAd = showDocAds && hasAdsensePlacement("docsArticle");
 
-  const { content, headings } = await compileDoc(doc.content, doc.filePath);
+  const { content, headings, math } = await compileDoc(doc.content, doc.filePath);
   // `toc: false` hides the table of contents; `full: true` gives the article
   // the whole width (and drops the table of contents column).
   const showToc = doc.frontmatter.toc !== false && !doc.frontmatter.full;
@@ -81,6 +81,12 @@ async function DocPageContent({ params }: PageProps) {
       >
         <DocsBreadcrumb title={doc.frontmatter.title} crumbs={getBreadcrumbs(doc.slug)} />
         {showToc ? <DocsMobileToc headings={headings} /> : null}
+        {/* React moves the stylesheet into <head>; only math pages load it. */}
+        {math ? (
+          // eslint-disable-next-line @next/next/no-css-tags -- loaded only on pages with math
+          <link rel="stylesheet" href="/katex/katex.min.css" precedence="default" />
+        ) : null}
+        {doc.content.includes("twoslash") ? <TwoslashPopups /> : null}
         <div className={cn("folio-prose mt-8", full && "max-w-none")}>{content}</div>
         {articleAd ? (
           <AdSlot placement="docsArticle" className="mt-10 max-w-[70ch]" />

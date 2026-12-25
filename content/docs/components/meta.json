@@ -7,5 +7,6 @@
   "accordions": { "title": "Accordions", "order": 5 },
   "files": { "title": "File trees", "order": 6 },
   "type-tables": { "title": "Type tables", "order": 7 },
-  "images": { "title": "Images", "order": 8 }
+  "images": { "title": "Images", "order": 8 },
+  "math": { "title": "Math", "order": 9 }
 }

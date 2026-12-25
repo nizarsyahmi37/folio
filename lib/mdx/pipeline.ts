@@ -1,7 +1,9 @@
 import rehypeShiki from "@shikijs/rehype";
 import rehypeAutolinkHeadings from "rehype-autolink-headings";
+import rehypeKatex from "rehype-katex";
 import remarkDirective from "remark-directive";
 import remarkGfm from "remark-gfm";
+import remarkMath from "remark-math";
 import remarkMdx from "remark-mdx";
 import remarkParse from "remark-parse";
 import { unified, type PluggableList } from "unified";
@@ -10,6 +12,7 @@ import { shikiOptions } from "./rehype-code";
 import { rehypeTwoslashPopups } from "./rehype-twoslash-popups";
 import { remarkAdmonition } from "./remark-admonition";
 import { remarkAutoTypeTable } from "./remark-auto-type-table";
+import { remarkDiagrams } from "./remark-diagrams";
 import { remarkFiles } from "./remark-files";
 import { remarkHeadings } from "./remark-headings";
 import { remarkImage } from "./remark-image";
@@ -32,11 +35,13 @@ export const remarkPlugins: PluggableList = [
   remarkGfm,
   remarkDirective,
   remarkAdmonition,
+  remarkMath,
   remarkLiteralProps,
   remarkNpm,
   remarkTsToJs,
   remarkFiles,
   remarkSteps,
+  remarkDiagrams,
   remarkHeadings,
   remarkInlineToc,
   remarkStructure,
@@ -53,6 +58,8 @@ export const renderRemarkPlugins: PluggableList = [
 ];
 
 export const rehypePlugins: PluggableList = [
+  // Before shiki, which would otherwise color math as code.
+  rehypeKatex,
   [rehypeShiki, shikiOptions],
   rehypeTwoslashPopups,
   [rehypeAutolinkHeadings, { behavior: "wrap" }],

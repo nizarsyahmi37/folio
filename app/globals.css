@@ -400,6 +400,13 @@
   .folio-code .twoslash-popup-arrow {
     display: none;
   }
+
+  /* KaTeX display math scrolls instead of overflowing on narrow screens. */
+  .katex-display {
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 0.25rem 0;
+  }
 }
 
 /*

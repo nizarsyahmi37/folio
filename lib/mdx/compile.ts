@@ -16,8 +16,10 @@ async function compileCached(source: string, path: string | undefined, deps: str
   cacheLife("max");
 
   let structure: StructuredData = { headings: [], sections: [] };
+  let math = false;
   const collect = () => (_tree: unknown, file: VFile) => {
     if (file.data.structure) structure = file.data.structure;
+    math = file.data.math === true;
   };
 
   const { content } = await compileMDX({
@@ -31,13 +33,14 @@ async function compileCached(source: string, path: string | undefined, deps: str
     },
   });
 
-  return { content, headings: structure.headings, structure };
+  return { content, headings: structure.headings, structure, math };
 }
 
 /**
  * Renders a page's MDX with the shared pipeline and returns the React
- * content and the headings and section text the plugins collected.
- * `path` is the MDX file, for includes and relative paths.
+ * content, the headings and section text the plugins collected, and
+ * whether the page has math. `path` is the MDX file, for relative images
+ * and includes.
  */
 export async function compileDoc(source: string, path?: string) {
   const deps = path ? fingerprint(findDependencies(source, path)) : "";

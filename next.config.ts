@@ -9,6 +9,7 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/docs/**/*": ["./content/docs/**/*"],
     "/docs-assets/**/*": ["./content/docs/**/*"],
+    "/katex/**/*": ["./node_modules/katex/dist/**/*"],
   },
   // Used by MDX plugins at build time (TS to JS, AutoTypeTable, Twoslash);
   // loaded from node_modules rather than bundled.
