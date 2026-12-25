@@ -3,8 +3,10 @@ import Link from "next/link";
 import type { ComponentPropsWithoutRef } from "react";
 import { MdxAd } from "@/components/ads/mdx-ad";
 import { Callout } from "@/components/docs/mdx/callout";
+import { Card, Cards } from "@/components/docs/mdx/cards";
 import { CodeBlock } from "@/components/docs/mdx/code-block";
 import { CodeGroup } from "@/components/docs/mdx/code-group";
+import { GithubInfo } from "@/components/docs/mdx/github-info";
 import { InlineTOC } from "@/components/docs/mdx/inline-toc";
 import { FolioImage, FolioVideo } from "@/components/docs/mdx/media";
 import { Step, Steps } from "@/components/docs/mdx/steps";
@@ -146,7 +148,10 @@ export const mdxComponents: MDXComponents = {
   pre: CodeBlock,
   code: Code,
   Callout,
+  Card,
+  Cards,
   CodeGroup,
+  GithubInfo,
   InlineTOC,
   Step,
   Steps,

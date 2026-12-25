@@ -1,0 +1,55 @@
+---
+title: Cards
+description: Link cards and the GitHub repository card.
+---
+
+# Cards
+
+Cards link to other pages. The whole card is one link, named by its title, with a visible focus ring.
+
+```mdx
+<Cards>
+  <Card title="Code blocks" href="/docs/writing/code-blocks" icon="code">
+    Highlighting, titles and diffs.
+  </Card>
+  <Card title="Navigation" href="/docs/site/navigation" icon="compass" />
+</Cards>
+```
+
+<Cards>
+  <Card title="Code blocks" href="/docs/writing/code-blocks" icon="code">
+    Highlighting, titles and diffs.
+  </Card>
+  <Card title="Navigation" href="/docs/site/navigation" icon="compass">
+    Sidebar, tabs and links.
+  </Card>
+  <Card title="Callouts" href="/docs/components/callouts" icon="message-square">
+    Notes, tips and warnings.
+  </Card>
+  <Card title="Next.js" href="https://nextjs.org/docs" icon="external-link">
+    External links open in a new tab.
+  </Card>
+</Cards>
+
+`icon` takes a [Lucide](https://lucide.dev/icons) icon name. Without `href`, a card is plain content.
+
+<TypeTable
+  type={{
+    title: { type: "string", required: true, description: "Card title and link text." },
+    href: { type: "string", description: "Where the card links to." },
+    icon: { type: "string", description: "Lucide icon name, e.g. book-open." },
+    description: { type: "string", description: "Text below the title, instead of children." },
+  }}
+/>
+
+## GitHub repository
+
+`<GithubInfo>` links to a repository with its stars and forks, fetched at build time and refreshed hourly:
+
+```mdx
+<GithubInfo owner="vercel" repo="next.js" />
+```
+
+<GithubInfo owner="vercel" repo="next.js" />
+
+Set `GITHUB_TOKEN` in the environment to avoid GitHub's rate limit. Without network access the card shows only the link.

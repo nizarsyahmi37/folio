@@ -3,5 +3,6 @@
   "callouts": { "title": "Callouts", "order": 1 },
   "tabs": { "title": "Tabs", "order": 2 },
   "steps": { "title": "Steps", "order": 3 },
+  "cards": { "title": "Cards", "order": 4 },
   "type-tables": { "title": "Type tables", "order": 7 }
 }
