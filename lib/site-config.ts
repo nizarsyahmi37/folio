@@ -57,6 +57,8 @@ export const siteConfig: {
   github?: string;
   repo?: SiteRepo;
   banner?: SiteBanner;
+  /** "Copy Markdown" and "Open in" buttons above each page. */
+  pageActions: boolean;
 } = {
   name: "Folio",
   tagline: "A home for everything worth documenting.",
@@ -67,6 +69,7 @@ export const siteConfig: {
   links: [{ text: "Workspace", url: "/dashboard" }],
   github: repo ? `https://github.com/${repo.owner}/${repo.name}` : undefined,
   repo,
+  pageActions: true,
   // banner: { id: "v1", text: "Folio 1.0 is out.", link: { text: "Read more", url: "/docs" }, dismissible: true },
 };
 

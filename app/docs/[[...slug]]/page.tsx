@@ -6,12 +6,14 @@ import { DocsBreadcrumb } from "@/components/docs/docs-breadcrumb";
 import { DocsMobileToc } from "@/components/docs/docs-mobile-toc";
 import { DocsPager } from "@/components/docs/docs-pager";
 import { DocsToc } from "@/components/docs/docs-toc";
+import { PageActions } from "@/components/docs/page-actions";
 import { TwoslashPopups } from "@/components/docs/twoslash-popups";
 import { AdSlot } from "@/components/ads/ad-slot";
 import { hasAdsensePlacement } from "@/lib/ads-config";
 import { getAdjacentDocs, getAllDocSlugs, getBreadcrumbs, getDocBySlug } from "@/lib/docs";
-import { markdownHref } from "@/lib/markdown/llms";
+import { markdownHref, siteOrigin } from "@/lib/markdown/llms";
 import { compileDoc } from "@/lib/mdx/compile";
+import { siteConfig } from "@/lib/site-config";
 import { cn } from "@/lib/utils";
 
 type PageProps = {
@@ -82,7 +84,15 @@ async function DocPageContent({ params }: PageProps) {
         lang={doc.frontmatter.lang ?? undefined}
         className={cn("min-w-0 flex-1", full ? "max-w-none" : "max-w-[70ch]")}
       >
-        <DocsBreadcrumb title={doc.frontmatter.title} crumbs={getBreadcrumbs(doc.slug)} />
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+          <DocsBreadcrumb title={doc.frontmatter.title} crumbs={getBreadcrumbs(doc.slug)} />
+          {siteConfig.pageActions ? (
+            <PageActions
+              markdownPath={markdownHref(doc.href)}
+              markdownUrl={siteOrigin(siteConfig.url) + markdownHref(doc.href)}
+            />
+          ) : null}
+        </div>
         {showToc ? <DocsMobileToc headings={headings} /> : null}
         {/* React moves the stylesheet into <head>; only math pages load it. */}
         {math ? (
