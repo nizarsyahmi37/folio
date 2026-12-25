@@ -4,5 +4,6 @@
   "tabs": { "title": "Tabs", "order": 2 },
   "steps": { "title": "Steps", "order": 3 },
   "cards": { "title": "Cards", "order": 4 },
+  "accordions": { "title": "Accordions", "order": 5 },
   "type-tables": { "title": "Type tables", "order": 7 }
 }

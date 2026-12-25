@@ -1,0 +1,37 @@
+---
+title: Accordions
+description: Collapsible sections for FAQs and details.
+---
+
+# Accordions
+
+Accordions hide details until the reader asks for them, which suits FAQs.
+
+```mdx
+<Accordions>
+  <Accordion title="Is Folio free?">Yes, under the MIT license.</Accordion>
+  <Accordion title="Can I use my own components?" id="own-components">
+    Yes. Add them to `components/docs/mdx/index.tsx`.
+  </Accordion>
+</Accordions>
+```
+
+<Accordions>
+  <Accordion title="Is Folio free?">Yes, under the MIT license.</Accordion>
+  <Accordion title="Can I use my own components?" id="own-components">
+    Yes. Add them to `components/docs/mdx/index.tsx`.
+  </Accordion>
+  <Accordion title="Does search find text inside closed items?">
+    Yes. The site search indexes it, and the browser's find in page opens the item that holds a match.
+  </Accordion>
+</Accordions>
+
+Only one item is open at a time. Use `type="multiple"` to let several stay open, and `defaultValue` with a title or id to open one at first.
+
+## Headings
+
+Each title is a heading, `h3` by default, so it shows up when a screen reader lists the headings. Set `level` to fit the outline, for example `level={4}` under a `###` section.
+
+## Linking to an item
+
+Linking to an item's `id`, or to any id inside a closed item, opens it: [Can I use my own components?](#own-components)

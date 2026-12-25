@@ -2,6 +2,7 @@ import type { MDXComponents } from "mdx/types";
 import Link from "next/link";
 import type { ComponentPropsWithoutRef } from "react";
 import { MdxAd } from "@/components/ads/mdx-ad";
+import { Accordion, Accordions } from "@/components/docs/mdx/accordion";
 import { Callout } from "@/components/docs/mdx/callout";
 import { Card, Cards } from "@/components/docs/mdx/cards";
 import { CodeBlock } from "@/components/docs/mdx/code-block";
@@ -147,6 +148,8 @@ export const mdxComponents: MDXComponents = {
   ),
   pre: CodeBlock,
   code: Code,
+  Accordion,
+  Accordions,
   Callout,
   Card,
   Cards,
