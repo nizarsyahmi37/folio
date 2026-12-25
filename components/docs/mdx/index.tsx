@@ -7,6 +7,7 @@ import { CodeBlock } from "@/components/docs/mdx/code-block";
 import { CodeGroup } from "@/components/docs/mdx/code-group";
 import { InlineTOC } from "@/components/docs/mdx/inline-toc";
 import { FolioImage, FolioVideo } from "@/components/docs/mdx/media";
+import { Step, Steps } from "@/components/docs/mdx/steps";
 import { Tab, Tabs } from "@/components/docs/mdx/tabs";
 import { TypeTable } from "@/components/docs/mdx/type-table";
 import { cn } from "@/lib/utils";
@@ -147,6 +148,8 @@ export const mdxComponents: MDXComponents = {
   Callout,
   CodeGroup,
   InlineTOC,
+  Step,
+  Steps,
   Tab,
   Tabs,
   TypeTable,

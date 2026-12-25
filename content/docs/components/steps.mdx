@@ -1,0 +1,60 @@
+---
+title: Steps
+description: Numbered steps for a procedure.
+---
+
+# Steps
+
+Wrap a procedure in `<Steps>`. Each `###` heading inside starts a new step, numbered in order:
+
+````mdx
+<Steps>
+
+### Install
+
+```npm
+npm install
+```
+
+### Start the dev server
+
+Run `npm run dev` and open the site.
+
+</Steps>
+````
+
+<Steps>
+
+### Install
+
+```npm
+npm install
+```
+
+### Start the dev server
+
+Run `npm run dev` and open [localhost:3000](http://localhost:3000).
+
+### Write a page
+
+Add an `.mdx` file to `content/docs`.
+
+</Steps>
+
+The step headings are real headings: they appear in the table of contents and can be linked to. Leave a blank line after `<Steps>` and before `</Steps>`, so the content inside is read as Markdown.
+
+## Explicit steps
+
+To keep a step without a heading, wrap it in `<Step>`:
+
+```mdx
+<Steps>
+  <Step>Open the settings.</Step>
+  <Step>Turn on **Sync**.</Step>
+</Steps>
+```
+
+<Steps>
+  <Step>Open the settings.</Step>
+  <Step>Turn on **Sync**.</Step>
+</Steps>

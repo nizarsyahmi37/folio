@@ -2,5 +2,6 @@
   "title": "Components",
   "callouts": { "title": "Callouts", "order": 1 },
   "tabs": { "title": "Tabs", "order": 2 },
+  "steps": { "title": "Steps", "order": 3 },
   "type-tables": { "title": "Type tables", "order": 7 }
 }

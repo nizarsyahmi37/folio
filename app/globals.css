@@ -281,6 +281,41 @@
     font-weight: normal;
   }
 
+  /* <Steps>: numbered with a counter, joined by a line (components/docs/mdx/steps.tsx). */
+  .folio-steps {
+    counter-reset: step;
+    margin-left: 1rem;
+    border-left: 1px solid var(--border);
+    padding-left: 1.75rem;
+  }
+  .folio-step {
+    position: relative;
+    counter-increment: step;
+    padding-bottom: 1.5rem;
+  }
+  .folio-step:last-child {
+    padding-bottom: 0;
+  }
+  .folio-step::before {
+    content: counter(step);
+    position: absolute;
+    top: 0.1rem;
+    left: calc(-1.75rem - 0.875rem - 0.5px);
+    display: inline-flex;
+    width: 1.75rem;
+    height: 1.75rem;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border);
+    border-radius: 9999px;
+    background: var(--muted);
+    color: var(--foreground);
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+  .folio-step > :first-child {
+    margin-top: 0;
+  }
 }
 
 /*

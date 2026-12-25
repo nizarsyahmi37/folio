@@ -14,6 +14,7 @@ import { remarkInclude } from "./remark-include";
 import { remarkInlineToc } from "./remark-inline-toc";
 import { remarkLiteralProps } from "./remark-literal-props";
 import { remarkNpm } from "./remark-npm";
+import { remarkSteps } from "./remark-steps";
 import { remarkStructure, type StructuredData } from "./remark-structure";
 
 /**
@@ -29,6 +30,7 @@ export const remarkPlugins: PluggableList = [
   remarkAdmonition,
   remarkLiteralProps,
   remarkNpm,
+  remarkSteps,
   remarkHeadings,
   remarkInlineToc,
   remarkStructure,
