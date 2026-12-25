@@ -9,6 +9,7 @@ import { VFile } from "vfile";
 import { shikiOptions } from "./rehype-code";
 import { remarkAdmonition } from "./remark-admonition";
 import { remarkHeadings } from "./remark-headings";
+import { remarkInclude } from "./remark-include";
 import { remarkInlineToc } from "./remark-inline-toc";
 import { remarkLiteralProps } from "./remark-literal-props";
 import { remarkNpm } from "./remark-npm";
@@ -20,6 +21,8 @@ import { remarkStructure, type StructuredData } from "./remark-structure";
  * here applies everywhere.
  */
 export const remarkPlugins: PluggableList = [
+  // First, so included files go through everything below.
+  remarkInclude,
   remarkGfm,
   remarkDirective,
   remarkAdmonition,
@@ -39,9 +42,9 @@ export const rehypePlugins: PluggableList = [
  * Headings and section text of a page without rendering it, for search
  * indexes and other build-time tooling.
  */
-export function extractStructure(source: string): StructuredData {
+export function extractStructure(source: string, path?: string): StructuredData {
   const processor = unified().use(remarkParse).use(remarkMdx).use(remarkPlugins);
-  const file = new VFile(source);
+  const file = new VFile({ value: source, path });
   processor.runSync(processor.parse(file), file);
   return file.data.structure ?? { headings: [], sections: [] };
 }

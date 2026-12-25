@@ -60,7 +60,7 @@ async function DocPageContent({ params }: PageProps) {
   const sidebarAd = showDocAds && hasAdsensePlacement("docsSidebar");
   const articleAd = showDocAds && hasAdsensePlacement("docsArticle");
 
-  const { content, headings } = await compileDoc(doc.content);
+  const { content, headings } = await compileDoc(doc.content, doc.filePath);
   // `toc: false` hides the table of contents; `full: true` gives the article
   // the whole width (and drops the table of contents column).
   const showToc = doc.frontmatter.toc !== false && !doc.frontmatter.full;

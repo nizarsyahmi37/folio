@@ -1,0 +1,57 @@
+---
+title: Includes
+description: Reuse text and show code from real files.
+---
+
+# Includes
+
+`<include>` puts the contents of another file into the page at build time. Use it for text that several pages share, or to show code that lives in the project, so the docs never fall out of date.
+
+## Shared text
+
+Put shared MDX outside `content/docs`, so it does not become a page of its own, for example in `content/snippets`:
+
+```mdx
+<include>../../snippets/requirements.mdx</include>
+```
+
+<include>../../snippets/requirements.mdx</include>
+
+Included MDX can use every component and can include other files. Its front matter is ignored, and its headings join the page's table of contents.
+
+## Code from a file
+
+Any other file becomes a code block, with the language taken from the file extension:
+
+```mdx
+<include>lib/mdx/literal.ts</include>
+```
+
+To show part of a file, mark a region with comments and add its name after `#`:
+
+```ts
+// #region greet
+export function greet(name: string) {
+  return `Hello, ${name}`;
+}
+// #endregion
+```
+
+```mdx
+<include meta='title="lib/mdx/literal.ts"'>lib/mdx/literal.ts#literal-prop</include>
+```
+
+<include meta='title="lib/mdx/literal.ts"'>lib/mdx/literal.ts#literal-prop</include>
+
+Region markers work with any comment style (`//`, `#`, `<!-- -->`). Markers of nested regions are left out. Set `lang` or `meta` to change the code block:
+
+```mdx
+<include lang="text">notes.txt</include>
+```
+
+## Paths
+
+- `./x.mdx` or `../x.mdx`: relative to the page.
+- `lib/x.ts`: relative to the project root.
+
+When an included file changes, the pages that include it rebuild. A missing file or region fails the build with the page's name.

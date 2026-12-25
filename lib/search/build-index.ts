@@ -21,7 +21,7 @@ export function buildSearchIndex(pages: DocPage[]): SearchIndex {
 
   for (const page of pages) {
     if (page.frontmatter.draft) continue;
-    const { headings, sections } = extractStructure(page.content);
+    const { headings, sections } = extractStructure(page.content, page.filePath);
     const headingText = new Map(headings.map((h) => [h.id, h.text]));
 
     // Text under the page title (#) or a #### heading stays with the

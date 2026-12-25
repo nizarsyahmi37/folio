@@ -1,17 +1,17 @@
 import { cacheLife } from "next/cache";
 import { compileMDX } from "next-mdx-remote/rsc";
-import type { VFile } from "vfile";
+import { VFile } from "vfile";
 import { mdxComponents } from "@/components/docs/mdx";
+import { findDependencies, fingerprint } from "./dependencies";
 import { rehypePlugins, remarkPlugins } from "./pipeline";
 import type { StructuredData } from "./remark-structure";
 
-/**
- * Renders a page's MDX with the shared pipeline and returns the React
- * content plus the headings and section text the plugins collected.
- */
-export async function compileDoc(source: string) {
-  // Cached for good: the output only depends on the source text. This also
-  // lets shiki's tokenizer read the clock, which a prerender may not do.
+// `deps` is only part of the cache key.
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+async function compileCached(source: string, path: string | undefined, deps: string) {
+  // Cached for good: the output only depends on the source text, the page's
+  // path and the files it includes (`deps` changes when they do). This
+  // also lets shiki's tokenizer read the clock, which a prerender may not do.
   "use cache";
   cacheLife("max");
 
@@ -21,7 +21,7 @@ export async function compileDoc(source: string) {
   };
 
   const { content } = await compileMDX({
-    source,
+    source: new VFile({ value: source, path }),
     components: mdxComponents,
     options: {
       mdxOptions: {
@@ -32,4 +32,14 @@ export async function compileDoc(source: string) {
   });
 
   return { content, headings: structure.headings, structure };
+}
+
+/**
+ * Renders a page's MDX with the shared pipeline and returns the React
+ * content and the headings and section text the plugins collected.
+ * `path` is the MDX file, for includes and relative paths.
+ */
+export async function compileDoc(source: string, path?: string) {
+  const deps = path ? fingerprint(findDependencies(source, path)) : "";
+  return compileCached(source, path, deps);
 }
