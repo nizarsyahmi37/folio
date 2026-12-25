@@ -2,6 +2,12 @@
 
 All notable changes to `create-folio` are listed here. Versions follow [Semantic Versioning](https://semver.org).
 
+## 0.5.4 — 2026-12-26
+
+### Template
+
+- `postcss-selector-parser` (used by `@tailwindcss/typography`) patched to 6.1.6 through `overrides`, fixing two denial-of-service bugs in selector parsing (GHSA-67xj-gfww-g738, GHSA-rj75-hqrm-r3gf)
+
 ## 0.5.3 — 2026-12-26
 
 ### Template
