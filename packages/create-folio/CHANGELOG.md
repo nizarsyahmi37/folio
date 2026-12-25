@@ -2,6 +2,12 @@
 
 All notable changes to `create-folio` are listed here. Versions follow [Semantic Versioning](https://semver.org).
 
+## 0.5.3 — 2026-12-26
+
+### Template
+
+- `es-define-property`, `object-assign`, `safer-buffer` and `side-channel` replaced with Socket's maintained versions through `overrides`
+
 ## 0.5.2 — 2026-12-25
 
 ### Template
