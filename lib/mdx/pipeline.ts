@@ -9,6 +9,7 @@ import { VFile } from "vfile";
 import { shikiOptions } from "./rehype-code";
 import { remarkAdmonition } from "./remark-admonition";
 import { remarkAutoTypeTable } from "./remark-auto-type-table";
+import { remarkFiles } from "./remark-files";
 import { remarkHeadings } from "./remark-headings";
 import { remarkInclude } from "./remark-include";
 import { remarkInlineToc } from "./remark-inline-toc";
@@ -30,6 +31,7 @@ export const remarkPlugins: PluggableList = [
   remarkAdmonition,
   remarkLiteralProps,
   remarkNpm,
+  remarkFiles,
   remarkSteps,
   remarkHeadings,
   remarkInlineToc,

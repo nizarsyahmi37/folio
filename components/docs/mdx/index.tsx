@@ -7,6 +7,7 @@ import { Callout } from "@/components/docs/mdx/callout";
 import { Card, Cards } from "@/components/docs/mdx/cards";
 import { CodeBlock } from "@/components/docs/mdx/code-block";
 import { CodeGroup } from "@/components/docs/mdx/code-group";
+import { File, Files, Folder } from "@/components/docs/mdx/files";
 import { GithubInfo } from "@/components/docs/mdx/github-info";
 import { InlineTOC } from "@/components/docs/mdx/inline-toc";
 import { FolioImage, FolioVideo } from "@/components/docs/mdx/media";
@@ -154,6 +155,9 @@ export const mdxComponents: MDXComponents = {
   Card,
   Cards,
   CodeGroup,
+  File,
+  Files,
+  Folder,
   GithubInfo,
   InlineTOC,
   Step,

@@ -1,0 +1,60 @@
+---
+title: File trees
+description: Show the layout of a project.
+---
+
+# File trees
+
+Write a file tree as a ```` ```files ```` block, in the format `tree` prints or with plain indentation. A name ending in `/`, or with entries below it, is a folder.
+
+````md
+```files
+app/
+├── layout.tsx
+└── docs/
+    └── [[...slug]]/
+        └── page.tsx
+content/
+  docs/
+    index.mdx
+package.json
+```
+````
+
+```files
+app/
+├── layout.tsx
+└── docs/
+    └── [[...slug]]/
+        └── page.tsx
+content/
+  docs/
+    index.mdx
+package.json
+```
+
+Folders open and close with a click, Enter or Space.
+
+## Components
+
+For more control, such as folders that start closed, use the components:
+
+```mdx
+<Files>
+  <Folder name="lib" defaultOpen>
+    <File name="docs.ts" />
+    <Folder name="mdx">
+      <File name="compile.ts" />
+    </Folder>
+  </Folder>
+</Files>
+```
+
+<Files>
+  <Folder name="lib" defaultOpen>
+    <File name="docs.ts" />
+    <Folder name="mdx">
+      <File name="compile.ts" />
+    </Folder>
+  </Folder>
+</Files>
