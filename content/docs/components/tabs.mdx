@@ -1,0 +1,75 @@
+---
+title: Tabs
+description: Switch between versions of the same content.
+---
+
+# Tabs
+
+Tabs show one of several panels, such as instructions for each operating system.
+
+```mdx
+<Tabs items={["macOS", "Windows", "Linux"]}>
+  <Tab value="macOS">Press **⌘ Space** and type Terminal.</Tab>
+  <Tab value="Windows">Press **Win** and type PowerShell.</Tab>
+  <Tab value="Linux">Press **Ctrl Alt T**.</Tab>
+</Tabs>
+```
+
+<Tabs items={["macOS", "Windows", "Linux"]} label="Operating system">
+  <Tab value="macOS">Press **⌘ Space** and type Terminal.</Tab>
+  <Tab value="Windows">Press **Win** and type PowerShell.</Tab>
+  <Tab value="Linux">Press **Ctrl Alt T**.</Tab>
+</Tabs>
+
+Tabs work with the keyboard: Tab moves to the selected tab, and the arrow keys move between tabs. Give `label` to name the tab list for screen readers.
+
+## Props
+
+<TypeTable
+  type={{
+    items: { type: "string[]", description: "Tab labels, in order. A Tab's own value takes precedence." },
+    groupId: { type: "string", description: "Tabs with the same groupId switch together." },
+    persist: { type: "boolean", default: "false", description: "Remember the choice across visits (needs groupId)." },
+    defaultIndex: { type: "number", default: "0", description: "The tab shown first." },
+    label: { type: "string", default: '"Tabs"', description: "Accessible name of the tab list." },
+  }}
+/>
+
+## Synced tabs
+
+Tabs with the same `groupId` switch together. Add `persist` to remember the choice:
+
+```mdx
+<Tabs items={["npm", "pnpm"]} groupId="pm-demo" persist>…</Tabs>
+```
+
+<Tabs items={["JavaScript", "Python"]} groupId="lang-demo">
+  <Tab value="JavaScript">`console.log("hi")`</Tab>
+  <Tab value="Python">`print("hi")`</Tab>
+</Tabs>
+
+<Tabs items={["JavaScript", "Python"]} groupId="lang-demo">
+  <Tab value="JavaScript">Runs in Node.js or the browser.</Tab>
+  <Tab value="Python">Runs with `python3`.</Tab>
+</Tabs>
+
+## Linking to a tab
+
+Give a tab an `id` to link to it. Opening the link selects the tab, and selecting the tab updates the URL:
+
+```mdx
+<Tab value="Python" id="python-setup">…</Tab>
+```
+
+```mdx
+[Python setup](#python-setup)
+```
+
+<Tabs items={["JavaScript", "Python"]}>
+  <Tab value="JavaScript" id="javascript-setup">Install Node.js 20 or later.</Tab>
+  <Tab value="Python" id="python-setup">Install Python 3.12 or later.</Tab>
+</Tabs>
+
+Try it: [Python setup](#python-setup).
+
+For code, use [CodeGroup](/docs/writing/code-blocks#tabs) instead.
