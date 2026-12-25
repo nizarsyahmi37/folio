@@ -74,9 +74,13 @@ Or list the order explicitly, with separators and links:
 
 `"..."` adds every page not listed; without it, unlisted pages stay out of the sidebar (they still have URLs). Add `"root": true` to a top-level folder's `meta.json` to make it a section with its own tab. Invalid frontmatter or `meta.json` fails the build with the file and field named.
 
-**Code blocks** — highlighted at build time in both themes, at 7:1 contrast. `title="file.ts"`, `lineNumbers`, `{1,3-5}` line highlights and `// [!code ++]` notation work in the fence; ```` ```npm ```` blocks become npm / pnpm / yarn / bun tabs.
+**Code blocks** — highlighted at build time in both themes, at 7:1 contrast. `title="file.ts"`, `lineNumbers`, `{1,3-5}` line highlights and `// [!code ++]` notation work in the fence; ```` ```npm ```` blocks become npm / pnpm / yarn / bun tabs, ```` ```ts ts2js ```` adds a JavaScript tab and ```` ```ts twoslash ```` shows types on hover.
 
-**MDX components** — `Callout`, `CodeGroup`, `InlineTOC`, `FolioImage`, `FolioVideo`, `<Ad />` (see [`components/docs/mdx/index.tsx`](components/docs/mdx/index.tsx)).
+**MDX components** — `Callout`, `Tabs`, `Steps`, `Cards`, `Accordions`, `Files`, `TypeTable`, `AutoTypeTable`, `GithubInfo`, `CodeGroup`, `InlineTOC`, `FolioImage`, `FolioVideo`, `<Ad />` (see [`components/docs/mdx/index.tsx`](components/docs/mdx/index.tsx)). GitHub alerts (`> [!NOTE]`) and `:::tip` blocks become callouts; ```` ```files ```` blocks become file trees; ```` ```mermaid ```` blocks become diagrams; `$…$` is math (KaTeX).
+
+**Images and includes** — images get their size at build time and open full size on click; `./image.png` next to a page works. `<include>./shared.mdx</include>` or `<include>lib/x.ts#region</include>` pulls in other files.
+
+**Link checking** — `npm run validate-links` (also run before every build) fails on links to missing pages or `#anchors`; add `-- --external` to check external links.
 
 **Search** — ⌘K / Ctrl K or `/`. Runs in the browser from an index built at `/api/search`; no service needed.
 
