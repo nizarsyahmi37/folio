@@ -6,6 +6,7 @@ import { DocsBreadcrumb } from "@/components/docs/docs-breadcrumb";
 import { DocsMobileToc } from "@/components/docs/docs-mobile-toc";
 import { DocsPager } from "@/components/docs/docs-pager";
 import { DocsToc } from "@/components/docs/docs-toc";
+import { TwoslashPopups } from "@/components/docs/twoslash-popups";
 import { AdSlot } from "@/components/ads/ad-slot";
 import { hasAdsensePlacement } from "@/lib/ads-config";
 import { getAdjacentDocs, getAllDocSlugs, getBreadcrumbs, getDocBySlug } from "@/lib/docs";

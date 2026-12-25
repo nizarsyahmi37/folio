@@ -128,3 +128,23 @@ export function total(prices: number[]): number {
 ```
 
 The choice of language is shared by every such block and remembered.
+
+## Type information
+
+Add `twoslash` to a TypeScript block to check it with the TypeScript compiler and show types on hover. Tokens with a type can be focused with the keyboard, which shows the type too; Esc hides it.
+
+````mdx
+```ts twoslash
+const user = { name: "Ada", admin: true };
+const label = user.admin ? "Admin" : user.name;
+//    ^?
+```
+````
+
+```ts twoslash
+const user = { name: "Ada", admin: true };
+const label = user.admin ? "Admin" : user.name;
+//    ^?
+```
+
+`// ^?` under a name shows its type on the page. A type error fails the build, so examples stay correct. Twoslash runs the compiler for every block, so use it where types help the reader.

@@ -10,9 +10,9 @@ const nextConfig: NextConfig = {
     "/docs/**/*": ["./content/docs/**/*"],
     "/docs-assets/**/*": ["./content/docs/**/*"],
   },
-  // Used by MDX plugins at build time (TS to JS, AutoTypeTable);
+  // Used by MDX plugins at build time (TS to JS, AutoTypeTable, Twoslash);
   // loaded from node_modules rather than bundled.
-  serverExternalPackages: ["typescript"],
+  serverExternalPackages: ["typescript", "twoslash"],
   turbopack: {
     rules: {
       "*.css": {

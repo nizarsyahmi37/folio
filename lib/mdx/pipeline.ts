@@ -7,6 +7,7 @@ import remarkParse from "remark-parse";
 import { unified, type PluggableList } from "unified";
 import { VFile } from "vfile";
 import { shikiOptions } from "./rehype-code";
+import { rehypeTwoslashPopups } from "./rehype-twoslash-popups";
 import { remarkAdmonition } from "./remark-admonition";
 import { remarkAutoTypeTable } from "./remark-auto-type-table";
 import { remarkFiles } from "./remark-files";
@@ -53,6 +54,7 @@ export const renderRemarkPlugins: PluggableList = [
 
 export const rehypePlugins: PluggableList = [
   [rehypeShiki, shikiOptions],
+  rehypeTwoslashPopups,
   [rehypeAutolinkHeadings, { behavior: "wrap" }],
 ];
 

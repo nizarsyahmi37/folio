@@ -7,6 +7,7 @@ import {
   transformerNotationHighlight,
   transformerNotationWordHighlight,
 } from "@shikijs/transformers";
+import { rendererRich, transformerTwoslash } from "@shikijs/twoslash";
 import type { ShikiTransformer } from "shiki";
 import { codeThemes } from "./code-themes";
 
@@ -53,5 +54,17 @@ export const shikiOptions: RehypeShikiOptions = {
     transformerNotationHighlight(),
     transformerNotationWordHighlight(),
     transformerNotationFocus(),
+    // Type information on hover, only for blocks marked `twoslash`: it runs
+    // the TypeScript compiler, so it is slow. Tokens with a popup take
+    // keyboard focus, and the popup shows on focus as well as hover.
+    transformerTwoslash({
+      explicitTrigger: true,
+      renderer: rendererRich({
+        hast: {
+          hoverToken: { properties: { tabindex: 0 } },
+          hoverPopup: { properties: { role: "tooltip" } },
+        },
+      }),
+    }),
   ],
 };

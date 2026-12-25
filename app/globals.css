@@ -316,6 +316,90 @@
   .folio-step > :first-child {
     margin-top: 0;
   }
+
+  /*
+   * Twoslash type popups (lib/mdx/rehype-code.ts). They show on hover and
+   * on keyboard focus, and stay while the pointer is over them.
+   */
+  .folio-code .twoslash-hover {
+    position: relative;
+    border-bottom: 1px dotted var(--muted-foreground);
+  }
+  .folio-code .twoslash-hover:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 1px;
+    border-radius: 2px;
+  }
+  .folio-code .twoslash-popup-container {
+    /* Placed by components/docs/twoslash-popups.tsx, outside the scroll box. */
+    position: fixed;
+    z-index: 40;
+    display: none;
+    width: max-content;
+    max-width: min(36rem, 80vw);
+    border: 1px solid var(--border);
+    border-radius: 0.375rem;
+    background: var(--muted);
+    padding: 0.375rem 0.625rem;
+    white-space: normal;
+    box-shadow: 0 4px 16px rgb(0 0 0 / 0.12);
+  }
+  .folio-code .twoslash-hover:hover .twoslash-popup-container,
+  .folio-code .twoslash-hover:focus .twoslash-popup-container,
+  .folio-code .twoslash-hover:focus-within .twoslash-popup-container {
+    display: block;
+  }
+  .folio-code .twoslash-hover.twoslash-dismissed .twoslash-popup-container {
+    display: none;
+  }
+  .folio-code .twoslash-popup-docs,
+  .folio-code .twoslash-popup-docs-tags {
+    margin-top: 0.375rem;
+    border-top: 1px solid var(--border);
+    padding-top: 0.375rem;
+    font-family: var(--font-sans);
+    color: var(--foreground);
+  }
+  .folio-code .twoslash-error {
+    text-decoration: underline wavy var(--callout-danger);
+  }
+  .folio-code .twoslash-error-line,
+  .folio-code .twoslash-tag-line {
+    display: block;
+    margin: 0.25rem 0;
+    border-left: 3px solid var(--callout-danger);
+    padding-left: 0.5rem;
+    font-family: var(--font-sans);
+    color: var(--foreground);
+    white-space: pre-wrap;
+  }
+  .folio-code .twoslash-block {
+    display: block;
+  }
+  .folio-code .twoslash-popup-container .line {
+    display: block;
+    min-width: 0;
+    padding: 0;
+    white-space: pre-wrap;
+  }
+  .folio-code .twoslash-meta-line {
+    display: block;
+  }
+  /* `// ^?` results: always shown, on the line below the token. */
+  .folio-code .line:has(.twoslash-query-persisted) {
+    padding-bottom: 2.25em;
+  }
+  .folio-code .twoslash-query-persisted .twoslash-popup-container {
+    position: absolute;
+    top: calc(100% + 0.25em);
+    left: 0;
+    z-index: 10;
+    display: block;
+    box-shadow: none;
+  }
+  .folio-code .twoslash-popup-arrow {
+    display: none;
+  }
 }
 
 /*
