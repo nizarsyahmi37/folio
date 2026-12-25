@@ -12,6 +12,18 @@ const SCHEMA = {
  * first query, so pages that never open search pay nothing.
  */
 export function createBuiltinSearch(indexUrl = "/api/search"): SearchProvider {
+  return createOramaSearch(async () => {
+    const response = await fetch(indexUrl);
+    if (!response.ok) throw new Error(`Search index: HTTP ${response.status}`);
+    return (await response.json()) as SearchIndex;
+  });
+}
+
+/**
+ * Orama search over an index from `loadIndex`, loaded on the first query.
+ * The browser fetches the index; the server (MCP, Ask AI) builds it.
+ */
+export function createOramaSearch(loadIndex: () => Promise<SearchIndex>): SearchProvider {
   let ready: Promise<{
     orama: typeof import("@orama/orama");
     db: unknown;
@@ -20,12 +32,8 @@ export function createBuiltinSearch(indexUrl = "/api/search"): SearchProvider {
 
   function load() {
     ready ??= (async () => {
-      const [orama, response] = await Promise.all([
-        import("@orama/orama"),
-        fetch(indexUrl),
-      ]);
-      if (!response.ok) throw new Error(`Search index: HTTP ${response.status}`);
-      const documents = toDocuments((await response.json()) as SearchIndex);
+      const [orama, index] = await Promise.all([import("@orama/orama"), loadIndex()]);
+      const documents = toDocuments(index);
       const db = orama.create({ schema: SCHEMA });
       await orama.insertMultiple(
         db,
