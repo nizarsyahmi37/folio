@@ -2,6 +2,13 @@
 
 All notable changes to `create-folio` are listed here. Versions follow [Semantic Versioning](https://semver.org).
 
+## 0.5.1 — 2026-12-25
+
+### Template
+
+- `image-size` upgraded to 2.1, fixing two denial-of-service bugs in its image parsers (CVE-2025-71329, CVE-2025-71330)
+- `is-interactive`, `is-unicode-supported` and `yocto-spinner` replaced with Socket's maintained versions through `overrides`
+
 ## 0.5.0 — 2026-12-25
 
 ### Template
