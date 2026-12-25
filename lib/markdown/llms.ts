@@ -1,0 +1,125 @@
+import type { DocPage, NavItem, NavPage } from "@/lib/source/loader";
+import { pageToMarkdown } from "./to-markdown";
+
+/** `/docs` → `/docs.md`, `/docs/a/b` → `/docs/a/b.md`. */
+export function markdownHref(href: string): string {
+  return `${href}.md`;
+}
+
+/** The site URL without a trailing slash. */
+export function siteOrigin(url: string): string {
+  return url.replace(/\/+$/, "");
+}
+
+/** Pages that agents may read: everything but drafts. */
+export function publicPages(pages: DocPage[]): DocPage[] {
+  return pages.filter((page) => !page.frontmatter.draft);
+}
+
+const rendered = new Map<string, Promise<string>>();
+
+/**
+ * A page as Markdown. Production builds render each page once; in
+ * development every call renders again, so edits show up.
+ */
+export function getPageMarkdown(
+  page: DocPage,
+  baseUrl: string,
+  { withUrl = false }: { withUrl?: boolean } = {}
+): Promise<string> {
+  const render = () =>
+    pageToMarkdown(
+      {
+        title: page.frontmatter.title,
+        description: page.frontmatter.description,
+        content: page.content,
+        filePath: page.filePath,
+        url: withUrl ? baseUrl + page.href : undefined,
+      },
+      baseUrl
+    );
+  if (process.env.NODE_ENV !== "production") return render();
+  const key = `${page.filePath}\0${baseUrl}\0${withUrl}`;
+  let result = rendered.get(key);
+  if (!result) {
+    result = render();
+    // A failed render is not kept, so the next request tries again.
+    result.catch(() => rendered.delete(key));
+    rendered.set(key, result);
+  }
+  return result;
+}
+
+type Site = { name: string; description: string; baseUrl: string };
+
+function entry(title: string, href: string, description: string | undefined, site: Site) {
+  const link = `[${title}](${site.baseUrl}${markdownHref(href)})`;
+  return description ? `${link}: ${description}` : link;
+}
+
+/**
+ * `llms.txt` (https://llmstxt.org): the site name and summary, then one
+ * section per top-level folder listing its pages with links to their
+ * Markdown. Hidden pages, drafts, separators and links are left out.
+ */
+export function buildLlmsTxt(tree: NavItem[], pages: DocPage[], site: Site): string {
+  const byHref = new Map(publicPages(pages).map((page) => [page.href, page]));
+
+  const line = (item: NavPage | { title: string; href?: string }, depth: number) => {
+    const page = item.href ? byHref.get(item.href) : undefined;
+    const indent = "  ".repeat(depth);
+    if (!page) return `${indent}- ${item.title}`;
+    return `${indent}- ${entry(page.frontmatter.title, page.href, page.frontmatter.description, site)}`;
+  };
+
+  const list = (items: NavItem[], depth: number): string[] =>
+    items.flatMap((item) => {
+      if (item.hidden) return [];
+      if (item.type === "page") return byHref.has(item.href) ? [line(item, depth)] : [];
+      if (item.type !== "folder") return [];
+      const children = list(item.children, depth + 1);
+      const own = item.href && byHref.has(item.href);
+      if (!own && children.length === 0) return [];
+      return [line(item, depth), ...children];
+    });
+
+  const loose: string[] = [];
+  const sections: string[] = [];
+  // The docs home (`/docs`) is not in the sidebar tree.
+  const home = byHref.get("/docs");
+  if (home) loose.push(line({ title: home.frontmatter.title, href: home.href }, 0));
+  for (const item of tree) {
+    if (item.hidden) continue;
+    if (item.type === "folder") {
+      const own = item.href && byHref.has(item.href) ? [line(item, 0)] : [];
+      const lines = [...own, ...list(item.children, 0)];
+      if (lines.length) sections.push(`## ${item.title}\n\n${lines.join("\n")}`);
+    } else if (item.type === "page" && byHref.has(item.href) && item.href !== "/docs") {
+      loose.push(line(item, 0));
+    }
+  }
+  if (loose.length) sections.unshift(`## Docs\n\n${loose.join("\n")}`);
+
+  return [
+    `# ${site.name}`,
+    `> ${site.description}`,
+    `Every page is also available as Markdown: add \`.md\` to its URL, or ask for \`text/markdown\` in the \`Accept\` header. All pages in one file: ${site.baseUrl}/llms-full.txt`,
+    ...sections,
+  ].join("\n\n") + "\n";
+}
+
+/** The docs home, pages in sidebar order, then the ones the sidebar does not list. */
+export function readingOrder(flat: NavPage[], pages: DocPage[]): DocPage[] {
+  const visible = publicPages(pages);
+  const byHref = new Map(visible.map((page) => [page.href, page]));
+  const home = byHref.get("/docs");
+  const ordered = [...(home ? [home] : []), ...flat.flatMap((item) => (item.href === "/docs" ? [] : byHref.get(item.href) ?? []))];
+  const listed = new Set(ordered);
+  return [...ordered, ...visible.filter((page) => !listed.has(page))];
+}
+
+/** `llms-full.txt`: every page's Markdown in reading order. */
+export async function buildLlmsFull(pages: DocPage[], baseUrl: string): Promise<string> {
+  const parts = await Promise.all(pages.map((page) => getPageMarkdown(page, baseUrl, { withUrl: true })));
+  return parts.join("\n---\n\n");
+}

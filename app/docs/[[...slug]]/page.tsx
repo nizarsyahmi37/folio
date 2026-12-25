@@ -10,6 +10,7 @@ import { TwoslashPopups } from "@/components/docs/twoslash-popups";
 import { AdSlot } from "@/components/ads/ad-slot";
 import { hasAdsensePlacement } from "@/lib/ads-config";
 import { getAdjacentDocs, getAllDocSlugs, getBreadcrumbs, getDocBySlug } from "@/lib/docs";
+import { markdownHref } from "@/lib/markdown/llms";
 import { compileDoc } from "@/lib/mdx/compile";
 import { cn } from "@/lib/utils";
 
@@ -37,6 +38,8 @@ export async function generateMetadata({ params }: PageProps) {
   return {
     title: doc.frontmatter.title,
     description: doc.frontmatter.description,
+    // <link rel="alternate" type="text/markdown">, for agents.
+    alternates: { types: { "text/markdown": markdownHref(doc.href) } },
   };
 }
 
