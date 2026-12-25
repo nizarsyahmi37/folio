@@ -12,6 +12,7 @@ import { GithubInfo } from "@/components/docs/mdx/github-info";
 import { DocImage } from "@/components/docs/mdx/image";
 import { InlineTOC } from "@/components/docs/mdx/inline-toc";
 import { FolioImage, FolioVideo } from "@/components/docs/mdx/media";
+import { Mermaid } from "@/components/docs/mdx/mermaid";
 import { Step, Steps } from "@/components/docs/mdx/steps";
 import { Tab, Tabs } from "@/components/docs/mdx/tabs";
 import { TypeTable } from "@/components/docs/mdx/type-table";
@@ -162,6 +163,7 @@ export const mdxComponents: MDXComponents = {
   Folder,
   GithubInfo,
   InlineTOC,
+  Mermaid,
   Step,
   Steps,
   Tab,

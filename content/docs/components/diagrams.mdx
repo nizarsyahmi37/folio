@@ -1,0 +1,40 @@
+---
+title: Diagrams
+description: Flowcharts and other diagrams with Mermaid.
+---
+
+# Diagrams
+
+A ```` ```mermaid ```` block becomes a diagram:
+
+The diagram below shows a build that deploys only when every link is valid, and otherwise goes back to writing.
+
+````md
+```mermaid
+flowchart LR
+  A[Write MDX] --> B[Build]
+  B --> C{Links valid?}
+  C -- Yes --> D[Deploy]
+  C -- No --> A
+```
+````
+
+```mermaid
+flowchart LR
+  A[Write MDX] --> B[Build]
+  B --> C{Links valid?}
+  C -- Yes --> D[Deploy]
+  C -- No --> A
+```
+
+See the [Mermaid docs](https://mermaid.js.org/intro/) for every diagram type.
+
+## How it works
+
+Diagrams are drawn in the browser. Mermaid loads only on pages that have a diagram, and the diagram redraws in the new colors when the theme changes. Until it is drawn, and without JavaScript, the source shows instead.
+
+Drawing diagrams at build time would need a headless browser in every build, so Folio does not.
+
+## Accessibility
+
+A diagram is an image. Explain what it shows in the text around it, as this page does, so readers who cannot see it get the same information.

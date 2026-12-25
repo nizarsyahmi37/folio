@@ -1,0 +1,62 @@
+"use client";
+
+import { useTheme } from "next-themes";
+import { useEffect, useId, useState } from "react";
+
+/**
+ * A Mermaid diagram from a ```` ```mermaid ```` block. Mermaid (a large
+ * library) loads only on pages that have one, and the diagram redraws when
+ * the theme changes. Until then, and without JavaScript, the source shows.
+ */
+export function Mermaid({ chart, title }: { chart: string; title?: string }) {
+  const id = useId().replace(/[^a-zA-Z0-9_-]/g, "");
+  const { resolvedTheme } = useTheme();
+  const [result, setResult] = useState<{ svg: string; key: string } | { error: string; key: string } | null>(null);
+  const key = `${resolvedTheme}:${chart}`;
+
+  useEffect(() => {
+    let cancelled = false;
+    import("mermaid").then(async ({ default: mermaid }) => {
+      mermaid.initialize({
+        startOnLoad: false,
+        securityLevel: "strict",
+        theme: resolvedTheme === "dark" ? "dark" : "neutral",
+        fontFamily: "inherit",
+      });
+      try {
+        const { svg } = await mermaid.render(`mermaid-${id}`, chart);
+        if (!cancelled) setResult({ svg, key });
+      } catch (error) {
+        if (!cancelled) setResult({ error: error instanceof Error ? error.message : String(error), key });
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [chart, id, key, resolvedTheme]);
+
+  const current = result?.key === key ? result : null;
+  if (current && "svg" in current) {
+    return (
+      <figure
+        role="img"
+        aria-label={title ?? "Diagram"}
+        className="not-prose my-6 flex justify-center overflow-x-auto rounded-lg border border-border bg-background p-4 [&_svg]:h-auto [&_svg]:max-w-full"
+        dangerouslySetInnerHTML={{ __html: current.svg }}
+      />
+    );
+  }
+
+  return (
+    <figure className="not-prose my-6 overflow-x-auto rounded-lg border border-border bg-muted p-4">
+      <pre className="font-mono text-sm text-foreground">
+        <code>{chart}</code>
+      </pre>
+      {current && "error" in current ? (
+        <figcaption role="alert" className="mt-2 text-sm text-foreground">
+          This diagram could not be drawn: {current.error}
+        </figcaption>
+      ) : null}
+    </figure>
+  );
+}
