@@ -11,6 +11,7 @@ import { remarkAdmonition } from "./remark-admonition";
 import { remarkAutoTypeTable } from "./remark-auto-type-table";
 import { remarkFiles } from "./remark-files";
 import { remarkHeadings } from "./remark-headings";
+import { remarkImage } from "./remark-image";
 import { remarkInclude } from "./remark-include";
 import { remarkInlineToc } from "./remark-inline-toc";
 import { remarkLiteralProps } from "./remark-literal-props";
@@ -45,6 +46,7 @@ export const remarkPlugins: PluggableList = [
 export const renderRemarkPlugins: PluggableList = [
   ...remarkPlugins,
   remarkAutoTypeTable,
+  remarkImage,
 ];
 
 export const rehypePlugins: PluggableList = [

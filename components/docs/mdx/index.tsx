@@ -9,6 +9,7 @@ import { CodeBlock } from "@/components/docs/mdx/code-block";
 import { CodeGroup } from "@/components/docs/mdx/code-group";
 import { File, Files, Folder } from "@/components/docs/mdx/files";
 import { GithubInfo } from "@/components/docs/mdx/github-info";
+import { DocImage } from "@/components/docs/mdx/image";
 import { InlineTOC } from "@/components/docs/mdx/inline-toc";
 import { FolioImage, FolioVideo } from "@/components/docs/mdx/media";
 import { Step, Steps } from "@/components/docs/mdx/steps";
@@ -149,6 +150,7 @@ export const mdxComponents: MDXComponents = {
   ),
   pre: CodeBlock,
   code: Code,
+  img: DocImage,
   Accordion,
   Accordions,
   Callout,

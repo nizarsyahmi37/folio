@@ -1,0 +1,38 @@
+---
+title: Images
+description: Images that keep their space and open full size.
+---
+
+# Images
+
+Write images in Markdown. Folio measures each one at build time and sets its width and height, so the page does not jump as images load.
+
+```md
+![A docs page with a sidebar and a code block](./images/example.svg)
+```
+
+![A docs page with a sidebar and a code block](./images/example.svg)
+
+Click an image, or focus it and press Enter, to see it full size. Esc or the close button closes it.
+
+## Where images live
+
+- `./images/a.png` or `../a.png`: next to the MDX file, inside `content/docs`.
+- `/a.png`: in `public/`.
+- `https://…`: remote. The size is fetched at build time; if that fails, the image still shows.
+
+Local images are served through `next/image`, which resizes them for each screen.
+
+## Alt text
+
+Describe what the image shows, as you would to someone who cannot see it. Use empty alt text, `![](./divider.png)`, only for images that are purely decorative.
+
+## Captions and options
+
+`<FolioImage>` adds a caption. `zoom={false}` turns off the full-size view:
+
+```mdx
+<FolioImage src="./images/example.svg" alt="A docs page" caption="The default layout." zoom={false} />
+```
+
+<FolioImage src="./images/example.svg" alt="A docs page with a sidebar and a code block" caption="The default layout." zoom={false} />

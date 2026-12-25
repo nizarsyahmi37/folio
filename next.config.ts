@@ -8,6 +8,7 @@ const nextConfig: NextConfig = {
   // (marked turbopackIgnore), so ship the content with the docs routes.
   outputFileTracingIncludes: {
     "/docs/**/*": ["./content/docs/**/*"],
+    "/docs-assets/**/*": ["./content/docs/**/*"],
   },
   // Used by MDX plugins at build time (AutoTypeTable);
   // loaded from node_modules rather than bundled.

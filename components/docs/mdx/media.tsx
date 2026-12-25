@@ -1,17 +1,19 @@
 import type { ReactNode } from "react";
-import { cn } from "@/lib/utils";
+import { DocImage } from "@/components/docs/mdx/image";
 
 export type FolioImageProps = {
   src: string;
   /** Required. Use "" only for purely decorative images. */
   alt: string;
-  width?: number;
-  height?: number;
+  width?: number | string;
+  height?: number | string;
   caption?: string;
   className?: string;
+  /** Click to enlarge. On unless `zoom={false}`. */
+  zoom?: boolean | string;
 };
 
-/** MDX image with required `alt` text. */
+/** MDX image with required `alt` text and an optional caption. */
 export function FolioImage({
   src,
   alt,
@@ -19,6 +21,7 @@ export function FolioImage({
   height,
   caption,
   className,
+  zoom,
 }: FolioImageProps) {
   if (alt === undefined || alt === null) {
     throw new Error("FolioImage: `alt` is required.");
@@ -26,15 +29,7 @@ export function FolioImage({
 
   return (
     <figure className="my-8 not-prose">
-      <img
-        src={src}
-        alt={alt}
-        width={width}
-        height={height}
-        loading="lazy"
-        decoding="async"
-        className={cn("max-w-full rounded-md border border-border", className)}
-      />
+      <DocImage src={src} alt={alt} width={width} height={height} className={className} zoom={zoom} />
       {caption ? (
         <figcaption className="mt-2 text-sm text-foreground">
           {caption}
