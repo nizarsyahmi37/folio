@@ -108,3 +108,23 @@ npm install -D vitest
 ```npm
 npm install -D vitest
 ```
+
+## TypeScript and JavaScript
+
+Add `ts2js` to a `ts` or `tsx` block to show it as TypeScript and JavaScript tabs. The JavaScript is generated at build time, with the types taken out:
+
+````mdx
+```ts ts2js
+export function total(prices: number[]): number {
+  return prices.reduce((sum, price) => sum + price, 0);
+}
+```
+````
+
+```ts ts2js
+export function total(prices: number[]): number {
+  return prices.reduce((sum, price) => sum + price, 0);
+}
+```
+
+The choice of language is shared by every such block and remembered.

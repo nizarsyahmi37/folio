@@ -18,6 +18,7 @@ import { remarkLiteralProps } from "./remark-literal-props";
 import { remarkNpm } from "./remark-npm";
 import { remarkSteps } from "./remark-steps";
 import { remarkStructure, type StructuredData } from "./remark-structure";
+import { remarkTsToJs } from "./remark-ts-to-js";
 
 /**
  * The one list of MDX plugins. Everything that renders or indexes a page
@@ -32,6 +33,7 @@ export const remarkPlugins: PluggableList = [
   remarkAdmonition,
   remarkLiteralProps,
   remarkNpm,
+  remarkTsToJs,
   remarkFiles,
   remarkSteps,
   remarkHeadings,
