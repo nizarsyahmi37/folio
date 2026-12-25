@@ -6,12 +6,14 @@
   "license": "MIT",
   "scripts": {
     "dev": "next dev",
+    "prebuild": "npm run validate-links",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
     "verify:a11y": "node scripts/verify-contrast.mjs && node scripts/verify-ui-source.mjs",
     "typecheck": "next typegen && tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "validate-links": "tsx scripts/validate-links.mts"
   },
   "engines": {
     "node": ">=20.9"

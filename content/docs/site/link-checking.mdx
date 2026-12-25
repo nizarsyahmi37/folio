@@ -1,0 +1,36 @@
+---
+title: Link checking
+description: Catch broken links before they ship.
+---
+
+# Link checking
+
+Every build checks the links in `content/docs` first. A link to a page that does not exist, or to a `#heading` that is not on the page, fails the build with the file and line:
+
+```text
+✗ content/docs/guides/setup.mdx:12  /docs/instal  (no page at /docs/instal)
+✗ content/docs/index.mdx:30  /docs/guides#confg  (no #confg on /docs/guides)
+```
+
+Run the check on its own:
+
+```npm
+npm run validate-links
+```
+
+## What is checked
+
+- Markdown links and `href` props, such as those of `<Card>`.
+- Relative links (`../setup`) and links within the page (`#install`).
+- Anchors: heading ids and any `id` prop, such as those of `<Tab>` and `<Accordion>`.
+- Links to other routes of the app and to files in `public/` must exist.
+
+## External links
+
+External links are not requested by default, so builds work offline. To check them too:
+
+```npm
+npm run validate-links -- --external
+```
+
+Some sites refuse automated requests, so treat a failure there as a hint to look, not proof.
