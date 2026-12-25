@@ -9,6 +9,9 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/docs/**/*": ["./content/docs/**/*"],
   },
+  // Used by MDX plugins at build time (AutoTypeTable);
+  // loaded from node_modules rather than bundled.
+  serverExternalPackages: ["typescript"],
   turbopack: {
     rules: {
       "*.css": {

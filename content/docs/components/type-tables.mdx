@@ -1,0 +1,40 @@
+---
+title: Type tables
+description: Document props and options, by hand or from TypeScript.
+---
+
+# Type tables
+
+`<TypeTable>` lists props or options with their type, default and description.
+
+```mdx
+<TypeTable
+  type={{
+    size: { type: '"sm" | "md" | "lg"', default: '"md"', description: "How big the button is." },
+    label: { type: "string", required: true, description: "Text on the button." },
+  }}
+/>
+```
+
+<TypeTable
+  type={{
+    size: { type: '"sm" | "md" | "lg"', default: '"md"', description: "How big the button is." },
+    label: { type: "string", required: true, description: "Text on the button." },
+  }}
+/>
+
+Required props are marked with an asterisk, read as "required" by screen readers. Each entry can also have `deprecated: true`.
+
+MDX in Folio cannot run JavaScript, but plain data in props, like the object above, is kept.
+
+## From TypeScript
+
+`<AutoTypeTable>` reads an exported interface or type at build time with the TypeScript compiler. Descriptions come from JSDoc comments and defaults from `@default` tags:
+
+```mdx
+<AutoTypeTable path="lib/mdx/type-table.ts" name="TypeTableEntry" />
+```
+
+<AutoTypeTable path="lib/mdx/type-table.ts" name="TypeTableEntry" />
+
+A `path` that starts with `./` or `../` is relative to the page; others start at the project root. Results are cached by the file's contents, and the page rebuilds when the file changes.

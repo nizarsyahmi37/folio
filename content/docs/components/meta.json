@@ -1,4 +1,5 @@
 {
   "title": "Components",
-  "callouts": { "title": "Callouts", "order": 1 }
+  "callouts": { "title": "Callouts", "order": 1 },
+  "type-tables": { "title": "Type tables", "order": 7 }
 }

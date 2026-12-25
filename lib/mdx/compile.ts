@@ -3,7 +3,7 @@ import { compileMDX } from "next-mdx-remote/rsc";
 import { VFile } from "vfile";
 import { mdxComponents } from "@/components/docs/mdx";
 import { findDependencies, fingerprint } from "./dependencies";
-import { rehypePlugins, remarkPlugins } from "./pipeline";
+import { rehypePlugins, renderRemarkPlugins } from "./pipeline";
 import type { StructuredData } from "./remark-structure";
 
 // `deps` is only part of the cache key.
@@ -25,7 +25,7 @@ async function compileCached(source: string, path: string | undefined, deps: str
     components: mdxComponents,
     options: {
       mdxOptions: {
-        remarkPlugins: [...remarkPlugins, collect],
+        remarkPlugins: [...renderRemarkPlugins, collect],
         rehypePlugins,
       },
     },

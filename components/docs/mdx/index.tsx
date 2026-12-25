@@ -7,6 +7,7 @@ import { CodeBlock } from "@/components/docs/mdx/code-block";
 import { CodeGroup } from "@/components/docs/mdx/code-group";
 import { InlineTOC } from "@/components/docs/mdx/inline-toc";
 import { FolioImage, FolioVideo } from "@/components/docs/mdx/media";
+import { TypeTable } from "@/components/docs/mdx/type-table";
 import { cn } from "@/lib/utils";
 
 /** Inline code. Code inside blocks is styled by `.folio-code` instead. */
@@ -145,6 +146,7 @@ export const mdxComponents: MDXComponents = {
   Callout,
   CodeGroup,
   InlineTOC,
+  TypeTable,
   FolioImage,
   FolioVideo,
   Ad: MdxAd,
