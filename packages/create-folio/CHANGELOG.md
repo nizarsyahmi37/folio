@@ -2,6 +2,18 @@
 
 All notable changes to `create-folio` are listed here. Versions follow [Semantic Versioning](https://semver.org).
 
+## 0.5.0 — 2026-12-25
+
+### Template
+
+- Every docs page is also served as Markdown: add `.md` to its URL, or send `Accept: text/markdown`
+- `/llms.txt` lists every page, and `/llms-full.txt` holds them all in one file
+- "Copy Markdown" and "Open in" (ChatGPT, Claude, Cursor, Scira AI) buttons above each page; turn them off with `pageActions` in the site config
+- A read-only MCP server at `/api/mcp` with `list_pages`, `search_docs` and `get_page` tools
+- Ask AI: a chat panel that answers from the docs with Claude and links its sources; on when `ANTHROPIC_API_KEY` is set
+- An agent skill (`skills/folio/SKILL.md`) that teaches coding agents to write Folio docs
+- New "AI and agents" docs section
+
 ## 0.4.0 — 2026-12-25
 
 ### Template
