@@ -34,6 +34,7 @@ npm run dev
 2. **Navigation** — `links`, `layout` (`"notebook"` or `"docs"`) and `banner` in the same file.
 3. **Logo** — [`components/folio-logo.tsx`](components/folio-logo.tsx).
 4. **Environment** — copy [`.env.example`](.env.example) to `.env.local`: `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_GITHUB_REPO` (GitHub link and "Edit this page"), `FEEDBACK_WEBHOOK_URL` (page feedback).
+5. **shadcn/ui** — add components with `npx shadcn add <name>`. shadcn's Tailwind CSS is copied into [`app/shadcn.css`](app/shadcn.css) rather than installed; update it with `npm run update:shadcn-css`.
 
 ## Write docs
 

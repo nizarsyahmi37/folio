@@ -13,7 +13,8 @@
     "verify:a11y": "node scripts/verify-contrast.mjs && node scripts/verify-ui-source.mjs",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
-    "validate-links": "tsx scripts/validate-links.mts"
+    "validate-links": "tsx scripts/validate-links.mts",
+    "update:shadcn-css": "node scripts/update-shadcn-css.mjs"
   },
   "engines": {
     "node": ">=20.9"

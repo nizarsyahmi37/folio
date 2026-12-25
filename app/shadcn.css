@@ -3,6 +3,7 @@
  * Copied from shadcn@4.24.1 (dist/tailwind.css, MIT License,
  * https://github.com/shadcn-ui/ui), so the shadcn CLI and its dependencies
  * are not installed with the site. Use the CLI with `npx shadcn add`.
+ * Update with `npm run update:shadcn-css`.
  */
 
 @theme inline {

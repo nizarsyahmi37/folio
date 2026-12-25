@@ -1,0 +1,66 @@
+name: Update shadcn CSS
+
+# Weekly: copies shadcn's latest dist/tailwind.css into app/shadcn.css and,
+# if it changed, opens a pull request (or an issue, if Actions may not open
+# pull requests in this repo).
+on:
+  schedule:
+    - cron: "0 3 * * 1" # Mondays, 03:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: update-shadcn-css
+  cancel-in-progress: false
+
+jobs:
+  update:
+    name: Check for a new shadcn CSS
+    runs-on: ubuntu-latest
+    env:
+      BRANCH: chore/update-shadcn-css
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      - id: update
+        run: node scripts/update-shadcn-css.mjs
+
+      - name: Open a pull request
+        env:
+          VERSION: ${{ steps.update.outputs.version }}
+        run: |
+          if git diff --quiet -- app/shadcn.css; then
+            echo "No change."
+            exit 0
+          fi
+
+          title="chore(deps): update shadcn CSS to $VERSION"
+          body="Copies \`dist/tailwind.css\` from shadcn@$VERSION into \`app/shadcn.css\` (\`npm run update:shadcn-css\`). Check the diff and that the site still looks right."
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -C "$BRANCH"
+          git commit -m "$title" -- app/shadcn.css
+          git push --force origin "$BRANCH"
+
+          if gh pr view "$BRANCH" --json state -q .state 2>/dev/null | grep -qx OPEN; then
+            gh pr edit "$BRANCH" --title "$title" --body "$body"
+          elif ! gh pr create --head "$BRANCH" --title "$title" --body "$body"; then
+            # Actions may not be allowed to open pull requests here: open an
+            # issue that links the branch instead.
+            compare="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...$BRANCH"
+            existing=$(gh issue list --state open --search "in:title \"update shadcn CSS\"" --json number -q '.[0].number')
+            if [ -n "$existing" ]; then
+              gh issue comment "$existing" --body "shadcn@$VERSION is ready: $compare"
+            else
+              gh issue create --title "$title" --body "$body"$'\n\n'"Open a pull request from the branch: $compare"
+            fi
+          fi
