@@ -2,10 +2,10 @@ import type { MDXComponents } from "mdx/types";
 import Link from "next/link";
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
 import { MdxAd } from "@/components/ads/mdx-ad";
-import { CodeBlock } from "@/components/docs/code-block";
-import { CodeGroup } from "@/components/docs/code-group";
-import { InlineTOC } from "@/components/docs/inline-toc";
-import { FolioImage, FolioVideo } from "@/components/docs/mdx-authoring";
+import { CodeBlock } from "@/components/docs/mdx/code-block";
+import { CodeGroup } from "@/components/docs/mdx/code-group";
+import { InlineTOC } from "@/components/docs/mdx/inline-toc";
+import { FolioImage, FolioVideo } from "@/components/docs/mdx/media";
 import { cn } from "@/lib/utils";
 
 type CalloutProps = {

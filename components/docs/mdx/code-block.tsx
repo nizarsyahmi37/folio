@@ -1,5 +1,5 @@
 import { cloneElement, isValidElement, type ComponentPropsWithoutRef } from "react";
-import { CopyButton } from "@/components/docs/copy-button";
+import { CopyButton } from "@/components/docs/mdx/copy-button";
 import { cn } from "@/lib/utils";
 
 type PreProps = ComponentPropsWithoutRef<"pre"> & {

@@ -1,7 +1,7 @@
 import { cacheLife } from "next/cache";
 import { compileMDX } from "next-mdx-remote/rsc";
 import type { VFile } from "vfile";
-import { mdxComponents } from "@/components/docs/mdx-components";
+import { mdxComponents } from "@/components/docs/mdx";
 import { rehypePlugins, remarkPlugins } from "./pipeline";
 import type { StructuredData } from "./remark-structure";
 

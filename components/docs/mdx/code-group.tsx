@@ -5,7 +5,7 @@ import {
   type ReactElement,
   type ReactNode,
 } from "react";
-import { CodeGroupTabs } from "@/components/docs/code-group-tabs";
+import { CodeGroupTabs } from "@/components/docs/mdx/code-group-tabs";
 
 type CodeChildProps = {
   "data-title"?: string;

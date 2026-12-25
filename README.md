@@ -76,7 +76,7 @@ Or list the order explicitly, with separators and links:
 
 **Code blocks** — highlighted at build time in both themes, at 7:1 contrast. `title="file.ts"`, `lineNumbers`, `{1,3-5}` line highlights and `// [!code ++]` notation work in the fence; ```` ```npm ```` blocks become npm / pnpm / yarn / bun tabs.
 
-**MDX components** — `Callout`, `CodeGroup`, `InlineTOC`, `FolioImage`, `FolioVideo`, `<Ad />` (see [`components/docs/mdx-components.tsx`](components/docs/mdx-components.tsx)).
+**MDX components** — `Callout`, `CodeGroup`, `InlineTOC`, `FolioImage`, `FolioVideo`, `<Ad />` (see [`components/docs/mdx/index.tsx`](components/docs/mdx/index.tsx)).
 
 **Search** — ⌘K / Ctrl K or `/`. Runs in the browser from an index built at `/api/search`; no service needed.
 
