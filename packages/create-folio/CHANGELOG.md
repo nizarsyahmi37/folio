@@ -2,6 +2,23 @@
 
 All notable changes to `create-folio` are listed here. Versions follow [Semantic Versioning](https://semver.org).
 
+## 0.4.0 — 2026-12-25
+
+### Template
+
+- Callouts have their own color and icon per type (info, tip, important, warning, danger), with the type read out to screen readers
+- GitHub alerts (`> [!NOTE]`) and `:::note` blocks become callouts
+- New MDX components: `<Tabs>`, `<Steps>`, `<Cards>`, `<GithubInfo>`, `<Accordions>`, `<Files>` and `<TypeTable>`
+- `<AutoTypeTable>` builds a props table from a TypeScript type at build time
+- ```` ```files ```` blocks become file trees, and `### headings` inside `<Steps>` become steps
+- `<include>` pulls in another file, or one `#region` of it
+- Images are sized at build time (no layout shift) and open full size on click
+- ```` ```ts ts2js ```` blocks show TypeScript and JavaScript tabs
+- ```` ```ts twoslash ```` blocks show type information on hover and focus
+- Math with KaTeX (`$…$` and `$$…$$`), with its CSS loaded only on pages that use it
+- ```` ```mermaid ```` blocks drawn as diagrams that follow the light/dark theme
+- Docs links and `#anchors` are checked before every build (`npm run validate-links`)
+
 ## 0.3.0 — 2026-12-24
 
 ### Template
