@@ -37,6 +37,30 @@ pnpm ignores npm's `overrides` and blocks install scripts it has not been told a
 
 Inside an existing pnpm workspace, pnpm only reads these settings from the workspace root, so create-folio prints them for you to add there instead of writing the file.
 
+## Upgrading
+
+Run this in your site's folder to bring it up to the latest Folio:
+
+```bash
+npx create-folio@latest upgrade
+```
+
+It compares three versions of every file: the template your site was made from, your site as it is now, and the new template.
+
+- Files you never changed are replaced with the new ones, and files Folio added or removed are added or removed.
+- Files you changed are merged with Folio's changes. Where you both changed the same lines, the file gets conflict markers (`<<<<<<<`) to resolve.
+- `package.json` is merged key by key: new dependencies, scripts and overrides are added, and versions you changed are kept.
+- `content/` is yours and is never touched.
+
+Commit your work first: the command refuses to run with uncommitted changes, so you can review the upgrade with `git diff` and undo it with `git checkout`. Then run `npm install` and `npm run build`.
+
+| Option | Description |
+| --- | --- |
+| `--dry-run` | Show what would change without writing anything |
+| `--from <version>` | The version the site was made with. Sites record it in `package.json` (`folio.version`); for older sites it is detected by comparing your files with each release |
+| `--force` | Run with uncommitted changes, or outside git |
+| `-y`, `--yes` | Accept the detected version without asking |
+
 ## Developing this package
 
 The template is generated from the Folio app at the repo root (git-tracked files only) and is not committed.

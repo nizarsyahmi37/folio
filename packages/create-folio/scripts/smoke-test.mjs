@@ -39,6 +39,7 @@ try {
   check(packed.includes("template/.env.example"), "tarball keeps .env.example");
   check(!packed.some((p) => /(^|\/)\.env(\.local)?$/.test(p)), "tarball has no real .env files");
   check(!packed.some((p) => p.includes("node_modules/") || p.includes(".next/")), "tarball has no build output");
+  check(["lib/merge.mjs", "lib/upgrade.mjs", "lib/pnpm.mjs"].every((f) => packed.includes(f)), "tarball has the upgrade command");
 
   const tarball = join(work, filename);
   // Same entry point users get from `npm create folio`.
@@ -47,6 +48,7 @@ try {
   const site = join(work, "my-site");
   const pkg = JSON.parse(readFileSync(join(site, "package.json"), "utf8"));
   check(pkg.name === "my-site", "package.json name is set from the directory");
+  check(pkg.folio?.version === JSON.parse(readFileSync(join(pkgDir, "package.json"), "utf8")).version, "package.json records the Folio version");
   check(existsSync(join(site, ".gitignore")), ".gitignore is restored");
   check(!existsSync(join(site, "_gitignore")), "_gitignore placeholder is removed");
   check(existsSync(join(site, "content/docs/index.mdx")), "starter content is present");
