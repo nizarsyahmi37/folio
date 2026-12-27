@@ -44,6 +44,8 @@ type PageMetadata = {
   modified?: Date;
   authors?: string[];
   tags?: string[];
+  /** The page's language, for `og:locale` on multilingual sites. */
+  lang?: string;
 };
 
 /**
@@ -65,6 +67,7 @@ export function pageMetadata(page: PageMetadata): Metadata {
       url: page.href,
       siteName: siteConfig.name,
       images,
+      ...(page.lang && { locale: page.lang.replace("-", "_") }),
       ...(article && {
         publishedTime: page.published?.toISOString(),
         modifiedTime: page.modified?.toISOString(),

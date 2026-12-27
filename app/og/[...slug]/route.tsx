@@ -12,9 +12,9 @@ import { sitePages } from "@/lib/site-pages";
 
 const FONTS = path.join(packageDir("@fontsource/source-serif-4"), "files");
 
-function font(weight: 400 | 500 | 600) {
+function font(weight: 400 | 500 | 600, subset: "latin" | "latin-ext" = "latin") {
   // WOFF, not WOFF2: the image renderer reads TTF, OTF and WOFF.
-  return fs.readFileSync(path.join(FONTS, `source-serif-4-latin-${weight}-normal.woff`));
+  return fs.readFileSync(path.join(FONTS, `source-serif-4-${subset}-${weight}-normal.woff`));
 }
 
 // Theme colors from app/globals.css (`:root`), as hex.
@@ -30,13 +30,15 @@ function clip(text: string, max: number): string {
 }
 
 export function generateStaticParams() {
-  return sitePages().map((page) => ({ slug: ogSegments(page.href) }));
+  return sitePages()
+    .filter((page) => page.image !== false)
+    .map((page) => ({ slug: ogSegments(page.href) }));
 }
 
 export async function GET(_request: Request, { params }: { params: Promise<{ slug: string[] }> }) {
   const { slug } = await params;
   const href = hrefFromOgSegments(slug);
-  const page = href ? sitePages().find((p) => p.href === href) : undefined;
+  const page = href ? sitePages().find((p) => p.href === href && p.image !== false) : undefined;
   if (!page) return new Response("Not found", { status: 404 });
 
   const title = clip(page.title, 90);
@@ -98,6 +100,10 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
         { name: "Source Serif", data: font(400), weight: 400, style: "normal" },
         { name: "Source Serif", data: font(500), weight: 500, style: "normal" },
         { name: "Source Serif", data: font(600), weight: 600, style: "normal" },
+        // Accented letters beyond Latin-1, for translated pages (ő, ș, ł…).
+        { name: "Source Serif", data: font(400, "latin-ext"), weight: 400, style: "normal" },
+        { name: "Source Serif", data: font(500, "latin-ext"), weight: 500, style: "normal" },
+        { name: "Source Serif", data: font(600, "latin-ext"), weight: 600, style: "normal" },
       ],
     }
   );
