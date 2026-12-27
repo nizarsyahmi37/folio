@@ -1,0 +1,87 @@
+---
+title: Internationalization
+description: Translate the docs, show untranslated pages in the default language, and support right-to-left languages.
+---
+
+# Internationalization
+
+A Folio site starts in one language, and nothing about translations appears until you add a second one. Languages are set in `lib/i18n.ts`:
+
+```ts title="lib/i18n.ts"
+export const i18n: I18nConfig = {
+  defaultLanguage: "en",
+  languages: ["en", "fr", "ar"],
+  parser: "dot",
+  hideLocale: "default-locale",
+};
+```
+
+The default language stays at `/docs`, and every other language gets its own prefix: `/fr/docs`, `/ar/docs`. Set `hideLocale: "never"` to give the default language a prefix too (`/en/docs`). Visits to `/docs` are then redirected there.
+
+## Translating pages
+
+Translations live in `content/docs`, laid out in one of two ways. `parser` picks which.
+
+With `"dot"`, the default, a translation sits next to the page it translates:
+
+```files
+content/docs/
+├── index.mdx
+├── index.fr.mdx
+└── guides/
+    ├── meta.json
+    ├── meta.fr.json
+    ├── setup.mdx
+    └── setup.fr.mdx
+```
+
+With `"dir"`, each language has its own folder: `content/docs/en/guides/setup.mdx` and `content/docs/fr/guides/setup.mdx`. Files outside the language folders are ignored.
+
+In both layouts a page has the same address in every language: `guides/setup.fr.mdx` is served at `/fr/docs/guides/setup`. A translated `meta.json` (`meta.fr.json`, or `fr/…/meta.json`) gives the folder titles and order in that language.
+
+Links to `/docs/…` inside a page keep the reader in their language: on a French page, `/docs/guides/setup` points to `/fr/docs/guides/setup`.
+
+## Pages that are not translated yet
+
+Every page exists in every language. When a page has no translation, its default-language version is shown, with a note at the top saying the page is not available in that language yet. That page's canonical URL points to the original, and it is left out of the sitemap, so search engines don't index the same text twice.
+
+## Choosing a language
+
+With more than one language, the header shows a language menu. It links each page to the same page in the other language, and to that language's home when the page has no translation there. Folio remembers the choice in a `folio-language` cookie.
+
+On a visit to `/docs/…` without a prefix, Folio sends the reader to the language they chose before, or to the first language their browser asks for that the site has. Readers whose browser prefers a language the site doesn't have see the default language.
+
+Pages also list their translations as `hreflang` links, both in the page and in `sitemap.xml`.
+
+## Interface text
+
+Labels such as "On this page", "Search" and "Next" come from `lib/i18n/messages/`. Folio ships English, French, German, Spanish, Japanese, Chinese and Arabic. To add a language, copy `en.ts` to a new file named after the language (`pt.ts`), translate it, and list it in `lib/i18n/messages/index.ts`. A message that is missing from a translation is shown in English.
+
+Regional tags use their language's messages when they have none of their own: `pt-BR` uses `pt-BR.ts`, then `pt.ts`, then English.
+
+`names` in `lib/i18n.ts` sets what the language menu calls each language. By default each language is named in its own language ("Français").
+
+## Right-to-left languages
+
+Arabic, Hebrew, Persian and other right-to-left languages get `dir="rtl"` on the page, and the layout mirrors: the sidebar moves to the right, and arrows point the other way. Code blocks still read left to right. An untranslated page shown on a right-to-left page keeps its own direction.
+
+## Language of a page
+
+`<html lang>` follows the page's language, so screen readers use the right voice. A page written in another language than its folder suggests can say so in its frontmatter:
+
+```mdx title="content/docs/guides/quote.mdx"
+---
+title: A quote
+lang: de
+---
+```
+
+## Search
+
+Each language has its own search index (`/api/search-index/fr`), which holds that language's pages, untranslated ones included. Search follows the language's word rules, such as French and German stemming. Chinese and Japanese, which are written without spaces, are searched by pairs of characters.
+
+## Limits
+
+- Ask AI, the MCP server, `llms.txt`, the print page, and the PDF and EPUB exports use the default language. Translated pages are available as Markdown at `/fr/docs/….md`.
+- Don't name a top-level docs folder after one of your languages (`content/docs/fr/` with the `"dot"` layout): its Markdown versions (`/docs/fr/a.md`) would be read as the French translation of `a`.
+- A static export has no server to read the browser's language, so `/docs` always shows the default language. The language menu still works.

@@ -85,6 +85,8 @@ Or list the order explicitly, with separators and links:
 
 **Search** — ⌘K / Ctrl K or `/`. Runs in the browser from an index built at `/api/search`; no service needed.
 
+**Translations** — list languages in [`lib/i18n.ts`](lib/i18n.ts) and add `page.fr.mdx` next to `page.mdx` (or a folder per language). Translated docs live at `/fr/docs`; untranslated pages show the default language with a note. The header gets a language menu, pages get `hreflang` links, and right-to-left languages are mirrored. Interface text is in [`lib/i18n/messages/`](lib/i18n/messages/).
+
 **Blog and changelog** — MDX in [`content/blog/`](content/blog/) (`date`, `author`, `tags`) and [`content/changelog/`](content/changelog/) (`version`, `date`) become `/blog`, tag pages and a `/changelog` timeline, with RSS and Atom feeds at `/blog/rss.xml`, `/blog/atom.xml` and `/changelog/rss.xml`.
 
 **SEO** — canonical URLs, Open Graph and Twitter cards, a generated social image per page (`/og/…png`), JSON-LD, `/sitemap.xml` and `/robots.txt`. Set `NEXT_PUBLIC_SITE_URL` so they point at your domain.
@@ -99,8 +101,10 @@ content/blog/     # Blog posts
 content/changelog/ # One file per release
 lib/docs.ts       # Loads content from disk (swap for CMS/API later)
 lib/site-config.ts
+lib/i18n.ts       # Languages
 components/docs/  # Sidebar, TOC, pager, MDX
-app/              # Routes: home, docs, blog, changelog, dashboard
+app/(site)/       # Routes: home, docs, blog, changelog, dashboard
+app/[lang]/       # Translated docs (/fr/docs), when there are languages
 ```
 
 **pnpm** — pnpm ignores npm's `overrides`, so sites made by `create-folio` include a `pnpm-workspace.yaml` with the same overrides in pnpm's form, and allow esbuild's install script. In a pnpm workspace those settings belong in the workspace root's `pnpm-workspace.yaml`. If TypeScript still reports a module as missing after you install it, delete `tsconfig.tsbuildinfo`: the incremental cache can keep an earlier failed lookup.
@@ -113,7 +117,7 @@ Sites made with `create-folio` hold their own copy of Folio. To bring one up to 
 npx create-folio@latest upgrade
 ```
 
-Files you haven't changed are updated, your changes are merged with Folio's (conflicts are marked), and `content/` is left alone. Add `--dry-run` to see the changes first.
+Files you haven't changed are updated, your changes are merged with Folio's (conflicts are marked), files Folio moved are moved with your changes, and `content/` is left alone. Add `--dry-run` to see the changes first.
 
 ## Deploy
 
