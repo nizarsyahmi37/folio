@@ -1,4 +1,5 @@
 import { getDocs } from "@/lib/docs";
+import { i18n } from "@/lib/i18n";
 import { buildSearchIndex } from "./build-index";
 import { createOramaSearch } from "./builtin";
 import { toDocuments, type SearchProvider, type SearchResult } from "./types";
@@ -15,7 +16,7 @@ type ServerSearch = {
 function create(): ServerSearch {
   const index = buildSearchIndex(getDocs().pages);
   const content = new Map(toDocuments(index).map((doc) => [doc.id, doc.content]));
-  const provider: SearchProvider = createOramaSearch(async () => index);
+  const provider: SearchProvider = createOramaSearch(async () => index, i18n.defaultLanguage);
   return {
     async query(query, limit = 8) {
       const results = await provider.query(query, { limit });

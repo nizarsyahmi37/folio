@@ -57,7 +57,7 @@ export type SearchResult = {
 };
 
 export type SearchOptions = {
-  /** For multi-language sites (later phase). */
+  /** Not used by the built-in search, which loads one index per language. */
   locale?: string;
   /** Restrict to a section or tag (later phase). */
   tag?: string;
