@@ -51,6 +51,14 @@ try {
   check(!existsSync(join(site, "_gitignore")), "_gitignore placeholder is removed");
   check(existsSync(join(site, "content/docs/index.mdx")), "starter content is present");
   check(!existsSync(join(site, "packages")), "monorepo packages are not copied");
+  const pnpmYaml = existsSync(join(site, "pnpm-workspace.yaml"))
+    ? readFileSync(join(site, "pnpm-workspace.yaml"), "utf8")
+    : "";
+  check(/allowBuilds:\n {2}"esbuild": true/.test(pnpmYaml), "pnpm-workspace.yaml allows esbuild's build script");
+  check(
+    Object.keys(pkg.overrides ?? {}).every((name) => pnpmYaml.includes(`"${name}`)),
+    "pnpm-workspace.yaml repeats the npm overrides"
+  );
 
   if (withBuild) {
     console.log("\nInstalling and building the scaffolded site…");

@@ -15,6 +15,10 @@ import fs from "node:fs";
 import net from "node:net";
 import os from "node:os";
 import path from "node:path";
+import { createRequire } from "node:module";
+
+// Resolved like any import, so it is found when a workspace installs Next.js above the site.
+const NEXT_BIN = createRequire(import.meta.url).resolve("next/dist/bin/next");
 
 const args = process.argv.slice(2);
 const option = (name) => {
@@ -160,7 +164,7 @@ try {
   if (!site) {
     if (!fs.existsSync(".next/BUILD_ID")) throw new Error("No build found. Run `npm run build` first, or pass --url.");
     const port = await freePort();
-    server = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-p", String(port)], {
+    server = spawn(process.execPath, [NEXT_BIN, "start", "-p", String(port)], {
       stdio: "ignore",
     });
     site = `http://127.0.0.1:${port}`;

@@ -97,6 +97,8 @@ components/docs/  # Sidebar, TOC, pager, MDX
 app/              # Routes: home, docs, dashboard
 ```
 
+**pnpm** — pnpm ignores npm's `overrides`, so sites made by `create-folio` include a `pnpm-workspace.yaml` with the same overrides in pnpm's form, and allow esbuild's install script. In a pnpm workspace those settings belong in the workspace root's `pnpm-workspace.yaml`. If TypeScript still reports a module as missing after you install it, delete `tsconfig.tsbuildinfo`: the incremental cache can keep an earlier failed lookup.
+
 ## Deploy
 
 ```bash

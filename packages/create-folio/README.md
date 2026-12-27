@@ -31,6 +31,12 @@ Open http://localhost:3000/docs and write in `content/docs/`.
 
 Requires Node.js 20.9 or later.
 
+### pnpm
+
+pnpm ignores npm's `overrides` and blocks install scripts it has not been told about, so the new site gets a `pnpm-workspace.yaml` that allows esbuild's script and repeats the overrides in pnpm's form. npm, Yarn and Bun skip the file.
+
+Inside an existing pnpm workspace, pnpm only reads these settings from the workspace root, so create-folio prints them for you to add there instead of writing the file.
+
 ## Developing this package
 
 The template is generated from the Folio app at the repo root (git-tracked files only) and is not committed.

@@ -69,6 +69,46 @@ function detectPackageManager() {
   return "npm";
 }
 
+/** Dependencies whose install scripts pnpm should run (it blocks them by default). */
+const PNPM_ALLOW_BUILDS = ["esbuild"];
+
+/**
+ * npm's `overrides` in pnpm's form. pnpm ignores the package.json field, so
+ * without this the patched versions Folio pins would quietly not apply:
+ * `{ a: { b: "1" } }` becomes `{ "a>b": "1" }`.
+ */
+function pnpmOverrides(overrides = {}, parent = "") {
+  const out = {};
+  for (const [name, value] of Object.entries(overrides)) {
+    if (name === ".") {
+      if (parent) out[parent] = value;
+      continue;
+    }
+    const key = parent ? `${parent}>${name}` : name;
+    if (value && typeof value === "object") Object.assign(out, pnpmOverrides(value, key));
+    else out[key] = value;
+  }
+  return out;
+}
+
+/** pnpm settings for the site, as YAML lines (JSON strings are valid YAML). */
+function pnpmSettings(pkg) {
+  const lines = ["allowBuilds:", ...PNPM_ALLOW_BUILDS.map((name) => `  ${JSON.stringify(name)}: true`)];
+  const overrides = Object.entries(pnpmOverrides(pkg.overrides));
+  if (overrides.length) {
+    lines.push("overrides:", ...overrides.map(([k, v]) => `  ${JSON.stringify(k)}: ${JSON.stringify(v)}`));
+  }
+  return lines;
+}
+
+/** The pnpm workspace `dir` would belong to, if any. */
+function findPnpmWorkspace(dir) {
+  for (let current = dir; ; current = dirname(current)) {
+    if (existsSync(join(current, "pnpm-workspace.yaml"))) return current;
+    if (dirname(current) === current) return null;
+  }
+}
+
 function toPackageName(dirName) {
   const name = dirName
     .trim()
@@ -152,6 +192,32 @@ async function main() {
 
   const shownDir = relative(process.cwd(), targetDir) || ".";
   console.log(`\n✓ Created a Folio site in ${shownDir}`);
+
+  // pnpm reads overrides and allowed build scripts from pnpm-workspace.yaml
+  // at the workspace root. Inside an existing workspace that file is the
+  // user's, so say what to add rather than writing to it.
+  const settings = pnpmSettings(pkg);
+  const workspace = findPnpmWorkspace(dirname(targetDir));
+  if (workspace) {
+    console.log(
+      `\n! ${shownDir} is inside a pnpm workspace. Add these settings to ${join(
+        relative(process.cwd(), workspace) || ".",
+        "pnpm-workspace.yaml"
+      )}\n  (merge them with any you already have), or pnpm install fails on esbuild's build\n  script and skips the patched dependency versions:\n\n${settings
+        .map((line) => `    ${line}`)
+        .join("\n")}`
+    );
+  } else {
+    writeFileSync(
+      join(targetDir, "pnpm-workspace.yaml"),
+      [
+        "# Settings for pnpm. It ignores npm's \"overrides\" in package.json, so the",
+        "# same overrides are here; keep the two in step. npm, Yarn and Bun skip this file.",
+        ...settings,
+        "",
+      ].join("\n")
+    );
+  }
 
   // 3. Optional install.
   if (install) {

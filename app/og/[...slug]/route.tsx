@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { ImageResponse } from "next/og";
+import { packageDir } from "@/lib/package-dir";
 import { hrefFromOgSegments, ogSegments, origin } from "@/lib/seo";
 import { siteConfig } from "@/lib/site-config";
 import { sitePages } from "@/lib/site-pages";
@@ -9,7 +10,7 @@ import { sitePages } from "@/lib/site-pages";
 // `/og/docs/getting-started.png` for `/docs/getting-started`.
 // Frontmatter `image` replaces a page's image in its metadata.
 
-const FONTS = path.join(process.cwd(), "node_modules/@fontsource/source-serif-4/files");
+const FONTS = path.join(packageDir("@fontsource/source-serif-4"), "files");
 
 function font(weight: 400 | 500 | 600) {
   // WOFF, not WOFF2: the image renderer reads TTF, OTF and WOFF.
