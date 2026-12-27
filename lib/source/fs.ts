@@ -2,7 +2,7 @@ import { execFileSync } from "child_process";
 import fs from "fs";
 import path from "path";
 import {
-  isMetaPath,
+  isMetaPath, isTranslatedMetaPath,
   isPagePath,
   type ContentSource,
   type SourceFile,
@@ -68,7 +68,7 @@ export class FileSystemSource implements ContentSource {
         if (!entry.isFile()) continue;
         const rel = path.relative(this.root, full).split(path.sep).join("/");
         if (isPagePath(rel)) files.push({ path: rel, type: "page" });
-        else if (isMetaPath(rel)) files.push({ path: rel, type: "meta" });
+        else if (isMetaPath(rel) || isTranslatedMetaPath(rel)) files.push({ path: rel, type: "meta" });
       }
     };
     walk(this.root);

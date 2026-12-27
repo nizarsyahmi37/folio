@@ -1,5 +1,6 @@
 import {
   isMetaPath,
+  isTranslatedMetaPath,
   isPagePath,
   type ContentSource,
   type SourceFile,
@@ -11,7 +12,7 @@ export function memorySource(files: Record<string, string>): ContentSource {
     list: () =>
       Object.keys(files).flatMap((path): SourceFile[] => {
         if (isPagePath(path)) return [{ path, type: "page" }];
-        if (isMetaPath(path)) return [{ path, type: "meta" }];
+        if (isMetaPath(path) || isTranslatedMetaPath(path)) return [{ path, type: "meta" }];
         return [];
       }),
     read: (path) => files[path] ?? null,

@@ -6,13 +6,15 @@ import type { ContentSource } from "./types";
 export type DocPage = {
   slug: string[];
   href: string;
-  /** Path inside the source, e.g. `guides/setup.mdx`. */
+  /** Path inside the content folder, e.g. `guides/setup.mdx` or `guides/setup.fr.mdx`. */
   path: string;
   /** Where the file lives (absolute path for the file system source). */
   filePath: string;
   frontmatter: DocFrontmatter & { title: string };
   content: string;
   lastModified?: Date;
+  /** The language the page is written in, when the source has translations. */
+  language?: string;
 };
 
 export type NavPage = {
@@ -95,8 +97,8 @@ export function humanizeName(name: string): string {
   return name.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
-export function slugToHref(slug: string[]): string {
-  return slug.length === 0 ? "/docs" : `/docs/${slug.join("/")}`;
+export function slugToHref(slug: string[], baseUrl = "/docs"): string {
+  return slug.length === 0 ? baseUrl : `${baseUrl}/${slug.join("/")}`;
 }
 
 /** `guides/setup.mdx` → `["guides", "setup"]`; `guides/index.mdx` → `["guides"]`. */
@@ -154,7 +156,7 @@ function dirFor(root: Dir, parts: string[]): Dir {
 
 type IconOf = (file: string) => string | undefined;
 
-function buildTree(dir: Dir, iconOf: IconOf): NavItem[] {
+function buildTree(dir: Dir, iconOf: IconOf, baseUrl: string): NavItem[] {
   const { meta } = dir;
   const items: NavItem[] = [];
 
@@ -163,7 +165,7 @@ function buildTree(dir: Dir, iconOf: IconOf): NavItem[] {
       meta.entries[name],
       child.meta.title ?? humanizeName(name)
     );
-    const children = buildTree(child, iconOf);
+    const children = buildTree(child, iconOf, baseUrl);
     const folder: NavFolder = {
       type: "folder",
       id: child.path,
@@ -174,7 +176,7 @@ function buildTree(dir: Dir, iconOf: IconOf): NavItem[] {
       children,
     };
     if (child.index) {
-      folder.href = slugToHref(child.slug);
+      folder.href = slugToHref(child.slug, baseUrl);
       folder.slug = child.slug;
     }
     if (child.meta.root) folder.root = true;
@@ -194,7 +196,7 @@ function buildTree(dir: Dir, iconOf: IconOf): NavItem[] {
       type: "page",
       name,
       title: entry.title,
-      href: slugToHref(slug),
+      href: slugToHref(slug, baseUrl),
       slug,
       order: entry.order,
       hidden: entry.hidden,
@@ -290,12 +292,17 @@ function findTrail(items: NavItem[], key: string, trail: NavFolder[] = []): NavF
   return null;
 }
 
+export type LoaderOptions = {
+  /** Where the pages are served, e.g. `/docs` or `/fr/docs`. */
+  baseUrl?: string;
+};
+
 /**
  * Reads every file from the source once and builds the page lookup, sidebar
  * tree and reading order. Throws on invalid frontmatter or meta.json, naming
  * the file.
  */
-export function createLoader(source: ContentSource): Loader {
+export function createLoader(source: ContentSource, { baseUrl = "/docs" }: LoaderOptions = {}): Loader {
   const root = newDir("", []);
   const bySlug = new Map<string, { file: string; rank: number }>();
 
@@ -305,6 +312,8 @@ export function createLoader(source: ContentSource): Loader {
     const dir = dirFor(root, parts);
 
     if (file.type === "meta") {
+      // `meta.fr.json` is read through a localized source, as `meta.json`.
+      if (base !== "meta.json") continue;
       const raw = source.read(file.path);
       if (raw !== null) dir.meta = parseMeta(raw, source.locate(file.path));
       continue;
@@ -331,6 +340,7 @@ export function createLoader(source: ContentSource): Loader {
   }
 
   const pages = new Map<string, DocPage>();
+  const byFile = new Map<string, DocPage>();
   for (const [key, { file }] of bySlug) {
     const raw = source.read(file);
     if (raw === null) continue;
@@ -338,10 +348,10 @@ export function createLoader(source: ContentSource): Loader {
     const { data, content } = matter(raw);
     const frontmatter = parseFrontmatter(data, filePath);
     const slug = pathToSlug(file);
-    pages.set(key, {
+    const page: DocPage = {
       slug,
-      href: slugToHref(slug),
-      path: file,
+      href: slugToHref(slug, baseUrl),
+      path: source.resolve?.(file) ?? file,
       filePath,
       frontmatter: {
         ...frontmatter,
@@ -351,11 +361,14 @@ export function createLoader(source: ContentSource): Loader {
       },
       content,
       lastModified: source.lastModified?.(file),
-    });
+    };
+    const language = source.languageOf?.(file);
+    if (language) page.language = language;
+    pages.set(key, page);
+    byFile.set(file, page);
   }
 
-  const byFile = new Map([...pages.values()].map((p) => [p.path, p]));
-  const tree = buildTree(root, (file) => byFile.get(file)?.frontmatter.icon);
+  const tree = buildTree(root, (file) => byFile.get(file)?.frontmatter.icon, baseUrl);
   const flat = flatten(tree);
 
   return {

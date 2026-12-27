@@ -15,6 +15,10 @@ export interface ContentSource {
   locate(path: string): string;
   /** When the file last changed, when the source knows it. */
   lastModified?(path: string): Date | undefined;
+  /** The file's path in the underlying source, when this source maps paths (translations). */
+  resolve?(path: string): string;
+  /** The language the file is written in, for sources with translations. */
+  languageOf?(path: string): string;
 }
 
 export type SourceFile = {
@@ -30,4 +34,9 @@ export function isPagePath(path: string): boolean {
 
 export function isMetaPath(path: string): boolean {
   return path === "meta.json" || path.endsWith("/meta.json");
+}
+
+/** A translated meta file, `meta.fr.json` (see lib/source/i18n.ts). */
+export function isTranslatedMetaPath(path: string): boolean {
+  return /(^|\/)meta\.[a-z]{2,3}(-[A-Za-z0-9]{2,8})*\.json$/.test(path);
 }
