@@ -35,6 +35,7 @@ const nextConfig: NextConfig = {
     "/llms-full.txt": ["./content/**/*"],
     "/api/mcp": ["./content/**/*"],
     "/api/ask": ["./content/**/*"],
+    "/og/**/*": ["./content/**/*", "./node_modules/@fontsource/source-serif-4/files/*-latin-*-normal.woff"],
   },
   // Used by MDX plugins at build time (TS to JS, AutoTypeTable, Twoslash);
   // loaded from node_modules rather than bundled.

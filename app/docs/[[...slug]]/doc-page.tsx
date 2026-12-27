@@ -13,6 +13,7 @@ import { hasAdsensePlacement } from "@/lib/ads-config";
 import { getAdjacentDocs, getAllDocSlugs, getBreadcrumbs, getDocBySlug } from "@/lib/docs";
 import { markdownHref, siteOrigin } from "@/lib/markdown/llms";
 import { compileDoc } from "@/lib/mdx/compile";
+import { articleData, breadcrumbList, graph, jsonLd, pageMetadata } from "@/lib/seo";
 import { siteConfig } from "@/lib/site-config";
 import { cn } from "@/lib/utils";
 
@@ -32,11 +33,24 @@ export async function generateMetadata({ params }: PageProps) {
     return { title: "Not found" };
   }
 
+  const { frontmatter } = doc;
+  const metadata = pageMetadata({
+    title: frontmatter.title,
+    description: frontmatter.description,
+    href: doc.href,
+    type: "article",
+    image: frontmatter.image,
+    keywords: frontmatter.keywords,
+    draft: frontmatter.draft,
+    modified: doc.lastModified,
+  });
   return {
-    title: doc.frontmatter.title,
-    description: doc.frontmatter.description,
-    // <link rel="alternate" type="text/markdown">, for agents.
-    alternates: { types: { "text/markdown": markdownHref(doc.href) } },
+    ...metadata,
+    alternates: {
+      ...metadata.alternates,
+      // <link rel="alternate" type="text/markdown">, for agents.
+      types: { "text/markdown": markdownHref(doc.href) },
+    },
   };
 }
 
@@ -57,6 +71,24 @@ async function DocPageContent({ params }: PageProps) {
   }
 
   const { prev, next } = getAdjacentDocs(doc.slug);
+  const crumbs = getBreadcrumbs(doc.slug);
+  const structuredData = graph(
+    articleData({
+      type: "TechArticle",
+      title: doc.frontmatter.title,
+      description: doc.frontmatter.description,
+      href: doc.href,
+      image: doc.frontmatter.image,
+      modified: doc.lastModified,
+      keywords: doc.frontmatter.keywords,
+      lang: doc.frontmatter.lang,
+    }),
+    breadcrumbList([
+      { title: "Knowledge", href: "/docs" },
+      ...crumbs,
+      { title: doc.frontmatter.title, href: doc.href },
+    ])
+  );
   const showDocAds = doc.frontmatter.ads !== false;
   const sidebarAd = showDocAds && hasAdsensePlacement("docsSidebar");
   const articleAd = showDocAds && hasAdsensePlacement("docsArticle");
@@ -80,7 +112,7 @@ async function DocPageContent({ params }: PageProps) {
         className={cn("min-w-0 flex-1", full ? "max-w-none" : "max-w-[70ch]")}
       >
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
-          <DocsBreadcrumb title={doc.frontmatter.title} crumbs={getBreadcrumbs(doc.slug)} />
+          <DocsBreadcrumb title={doc.frontmatter.title} crumbs={crumbs} />
           {siteConfig.pageActions ? (
             <PageActions
               markdownPath={markdownHref(doc.href)}
@@ -88,6 +120,11 @@ async function DocPageContent({ params }: PageProps) {
             />
           ) : null}
         </div>
+        <script
+          type="application/ld+json"
+          // JSON-LD for search engines; `jsonLd` escapes `<`.
+          dangerouslySetInnerHTML={{ __html: jsonLd(structuredData) }}
+        />
         {showToc ? <DocsMobileToc headings={headings} /> : null}
         {/* React moves the stylesheet into <head>; only math pages load it. */}
         {math ? (
