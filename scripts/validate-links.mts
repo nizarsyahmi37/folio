@@ -9,7 +9,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { getAllPosts, getTags } from "../lib/blog";
 import { getChangelog } from "../lib/changelog";
-import { getDocs } from "../lib/docs";
+import { getDocs, isFallback } from "../lib/docs";
+import { i18n } from "../lib/i18n";
 import { checkExternal, collectLinks, validateLinks, type PageLinks } from "../lib/mdx/links";
 import { ASSET_ROOTS, IMAGE_EXTENSIONS } from "../lib/mdx/remark-image";
 import { listFiles } from "../lib/static-files";
@@ -53,12 +54,26 @@ const changelogLinks: PageLinks = {
   links: [],
 };
 
+// Translations: each language's own pages are checked. Untranslated pages
+// (shown from the default language) are only link targets.
+const translated = i18n.languages
+  .filter((lang) => lang !== i18n.defaultLanguage)
+  .flatMap((lang) => getDocs(lang).pages.map((doc) => ({ doc, fallback: isFallback(doc, lang) })));
+
 const pages = [
   ...getDocs().pages.map((doc) => page(doc.href, doc.filePath, doc.content)),
+  ...translated.filter((t) => !t.fallback).map(({ doc }) => page(doc.href, doc.filePath, doc.content)),
   ...getAllPosts().map((post) => page(post.href, post.filePath, post.content)),
 ];
+const targets = translated
+  .filter((t) => t.fallback)
+  .map(({ doc }) => {
+    const { ids } = collectLinks(doc.content, doc.filePath);
+    return { href: doc.href, filePath: path.relative(root, doc.filePath), links: { ids, links: [] } };
+  });
 const checked = [
   ...pages,
+  ...targets,
   { href: "/changelog", filePath: "content/changelog", links: changelogLinks },
   // Each entry checks its own links, resolved against the shared page.
   ...changelog.map(({ filePath, links }) => ({ href: "/changelog", filePath, links: { ids: changelogLinks.ids, links: links.links } })),
