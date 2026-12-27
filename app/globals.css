@@ -238,6 +238,12 @@
     position: relative;
     background: var(--background);
   }
+  /* Code reads left to right, also on right-to-left pages. */
+  pre.folio-code,
+  .folio-code pre {
+    direction: ltr;
+    text-align: left;
+  }
   .folio-code .line.diff.add {
     box-shadow: inset 3px 0 0 var(--diff-add);
   }
@@ -284,9 +290,9 @@
   /* <Steps>: numbered with a counter, joined by a line (components/docs/mdx/steps.tsx). */
   .folio-steps {
     counter-reset: step;
-    margin-left: 1rem;
-    border-left: 1px solid var(--border);
-    padding-left: 1.75rem;
+    margin-inline-start: 1rem;
+    border-inline-start: 1px solid var(--border);
+    padding-inline-start: 1.75rem;
   }
   .folio-step {
     position: relative;
@@ -300,7 +306,7 @@
     content: counter(step);
     position: absolute;
     top: 0.1rem;
-    left: calc(-1.75rem - 0.875rem - 0.5px);
+    inset-inline-start: calc(-1.75rem - 0.875rem - 0.5px);
     display: inline-flex;
     width: 1.75rem;
     height: 1.75rem;
@@ -367,8 +373,8 @@
   .folio-code .twoslash-tag-line {
     display: block;
     margin: 0.25rem 0;
-    border-left: 3px solid var(--callout-danger);
-    padding-left: 0.5rem;
+    border-inline-start: 3px solid var(--callout-danger);
+    padding-inline-start: 0.5rem;
     font-family: var(--font-sans);
     color: var(--foreground);
     white-space: pre-wrap;
