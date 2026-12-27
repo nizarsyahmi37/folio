@@ -1,0 +1,69 @@
+---
+title: Upgrading
+description: Bring your site up to the latest Folio without losing your changes.
+---
+
+# Upgrading
+
+A Folio site is your own copy of Folio's code, so you can change anything. To take a new version, run the upgrade in your site's folder:
+
+```npm
+npx create-folio@latest upgrade
+```
+
+<Steps>
+
+### Commit your work
+
+The upgrade refuses to run with uncommitted changes. Starting from a commit means you can review everything it changed with `git diff`, and undo it with `git checkout -- . && git clean -fd`.
+
+### Run the upgrade
+
+Add `--dry-run` first to see what would change without writing anything.
+
+### Resolve conflicts
+
+Files where you and Folio changed the same lines get conflict markers. Search for `<<<<<<<`, keep what you want, and delete the markers.
+
+### Install and build
+
+```npm
+npm install
+```
+
+```npm
+npm run build
+```
+
+</Steps>
+
+## What happens to each file
+
+| Your file | Folio's change | Result |
+| --- | --- | --- |
+| Unchanged | Changed | Replaced with the new version |
+| Changed | Changed | Merged; conflicts are marked |
+| Changed | Removed | Kept, and listed in the summary |
+| Deleted | Changed | Stays deleted |
+| Added a file at the same path | Added | Folio's copy is saved next to yours as `<file>.folio-new` |
+
+Some files are handled differently:
+
+- `content/` is never touched. The sample pages it came with are yours to keep or delete.
+- `package.json` is merged key by key: new dependencies, scripts and overrides are added, and a version you changed is kept. The summary lists any key where your choice and Folio's differ.
+- `README.md`, once you've changed it, is kept; Folio's new one is saved as `README.md.folio-new`.
+- A `pnpm-workspace.yaml` written by create-folio is updated to match the new overrides.
+
+## Which version you're on
+
+New sites record it in `package.json`:
+
+```json title="package.json"
+"folio": { "version": "0.7.0" }
+```
+
+The upgrade updates it. For a site made before Folio recorded it, the upgrade compares your files with each release and starts from the closest one. If it guesses wrong, name the version:
+
+```npm
+npx create-folio@latest upgrade --from 0.5.4
+```

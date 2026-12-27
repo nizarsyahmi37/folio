@@ -1,4 +1,5 @@
 {
   "index": { "title": "Overview", "order": 1 },
-  "your-first-page": { "title": "Your first page", "order": 2 }
+  "your-first-page": { "title": "Your first page", "order": 2 },
+  "upgrading": { "title": "Upgrading", "order": 3 }
 }

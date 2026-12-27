@@ -105,6 +105,16 @@ app/              # Routes: home, docs, blog, changelog, dashboard
 
 **pnpm** — pnpm ignores npm's `overrides`, so sites made by `create-folio` include a `pnpm-workspace.yaml` with the same overrides in pnpm's form, and allow esbuild's install script. In a pnpm workspace those settings belong in the workspace root's `pnpm-workspace.yaml`. If TypeScript still reports a module as missing after you install it, delete `tsconfig.tsbuildinfo`: the incremental cache can keep an earlier failed lookup.
 
+## Upgrade
+
+Sites made with `create-folio` hold their own copy of Folio. To bring one up to the latest version, commit your work and run:
+
+```bash
+npx create-folio@latest upgrade
+```
+
+Files you haven't changed are updated, your changes are merged with Folio's (conflicts are marked), and `content/` is left alone. Add `--dry-run` to see the changes first.
+
 ## Deploy
 
 ```bash
