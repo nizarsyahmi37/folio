@@ -2,6 +2,19 @@
 
 All notable changes to `create-folio` are listed here. Versions follow [Semantic Versioning](https://semver.org).
 
+## 0.7.0 — 2026-12-27
+
+### CLI
+
+- `npx create-folio@latest upgrade` brings an existing site up to this version: files you haven't changed are replaced, your changes are merged with Folio's (conflicts are marked), `package.json` is merged key by key, and `content/` is left alone
+- `--dry-run` shows the changes first, `--from <version>` names the starting version, and the command refuses to run with uncommitted changes unless `--force` is given
+- New sites record their Folio version in `package.json` (`folio.version`); older sites are matched against each release
+
+### Template
+
+- A site with no blog posts builds again (0.6.0 required at least one)
+- An "Upgrading" docs page
+
 ## 0.6.0 — 2026-12-27
 
 ### Template
