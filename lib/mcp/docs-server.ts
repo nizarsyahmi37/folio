@@ -16,10 +16,11 @@ export function findPage(pages: DocPage[], input: string): DocPage | null {
     // Not a URL; a path or slug.
   }
   path = path.replace(/\.md$/, "").replace(/\/+$/, "").replace(/^\/+/, "");
+  // `en/docs/a` when every language has a prefix.
+  path = path.replace(/^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*\/(?=docs(\/|$))/, "");
   if (path === "docs") path = "";
   else if (path.startsWith("docs/")) path = path.slice("docs/".length);
-  const href = path ? `/docs/${path}` : "/docs";
-  return publicPages(pages).find((page) => page.href === href) ?? null;
+  return publicPages(pages).find((page) => page.slug.join("/") === path) ?? null;
 }
 
 const text = (value: string) => ({ content: [{ type: "text" as const, text: value }] });

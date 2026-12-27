@@ -1,4 +1,5 @@
 import { getAllDocSlugs, getDocBySlug } from "@/lib/docs";
+import { i18n, prefixedLanguages } from "@/lib/i18n";
 import {
   getPageMarkdown,
   markdownFileSlug,
@@ -11,14 +12,27 @@ import { isStaticExport } from "@/lib/static-export";
 // Each page's Markdown, built at build time. Reached as `/docs/x.md` or
 // with `Accept: text/markdown` (see proxy.server.ts). A static export writes
 // files ending in `.md` instead (`/llms.md/x.md`), which hosts serve as is.
+// Translations start with their language: `/llms.md/fr/x`.
 export function generateStaticParams() {
-  const slugs = getAllDocSlugs();
-  return isStaticExport ? slugs.map(({ slug }) => ({ slug: markdownFileSlug(slug) })) : slugs;
+  const all = [
+    ...(prefixedLanguages().includes(i18n.defaultLanguage) ? [] : getAllDocSlugs()),
+    ...prefixedLanguages().flatMap((lang) => getAllDocSlugs(lang).map(({ slug }) => ({ slug: [lang, ...slug] }))),
+  ];
+  return isStaticExport ? all.map(({ slug }) => ({ slug: markdownFileSlug(slug) })) : all;
+}
+
+/** `["fr", "a"]` → the French page `a`; anything else is in the default language. */
+function findPage(slug: string[]) {
+  const [first, ...rest] = slug;
+  if (first && prefixedLanguages().includes(first)) {
+    return getDocBySlug(pageSlugFromMarkdown(rest.length ? rest : []), first);
+  }
+  return getDocBySlug(pageSlugFromMarkdown(slug));
 }
 
 export async function GET(_request: Request, { params }: { params: Promise<{ slug?: string[] }> }) {
   const { slug } = await params;
-  const page = getDocBySlug(pageSlugFromMarkdown(slug ?? []));
+  const page = findPage(slug ?? []);
   if (!page) {
     return new Response("Not found\n", {
       status: 404,

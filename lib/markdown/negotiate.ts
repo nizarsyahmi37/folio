@@ -1,3 +1,5 @@
+import { splitLanguage } from "@/lib/i18n";
+
 /** Where the Markdown version of the docs is served from. */
 export const MARKDOWN_ROUTE = "/llms.md";
 
@@ -30,11 +32,14 @@ export function prefersMarkdown(accept: string | null | undefined): boolean {
  * when the `Accept` header prefers it.
  */
 export function markdownRewrite(pathname: string, accept: string | null | undefined): string | null {
-  if (pathname === "/docs.md") return MARKDOWN_ROUTE;
-  const suffixed = /^\/docs\/(.+)\.md$/.exec(pathname);
-  if (suffixed) return `${MARKDOWN_ROUTE}/${suffixed[1]}`;
-  if ((pathname === "/docs" || pathname.startsWith("/docs/")) && prefersMarkdown(accept)) {
-    return MARKDOWN_ROUTE + pathname.slice("/docs".length).replace(/\/$/, "");
+  // Translations: `/fr/docs/x.md` → `/llms.md/fr/x`.
+  const { lang, path } = splitLanguage(pathname);
+  const route = path === pathname ? MARKDOWN_ROUTE : `${MARKDOWN_ROUTE}/${lang}`;
+  if (path === "/docs.md") return route;
+  const suffixed = /^\/docs\/(.+)\.md$/.exec(path);
+  if (suffixed) return `${route}/${suffixed[1]}`;
+  if ((path === "/docs" || path.startsWith("/docs/")) && prefersMarkdown(accept)) {
+    return route + path.slice("/docs".length).replace(/\/$/, "");
   }
   return null;
 }

@@ -3,7 +3,8 @@ import { isStaticExport } from "@/lib/static-export";
 import { createRateLimiter } from "./rate-limit";
 
 export const feedbackSchema = z.object({
-  url: z.string().startsWith("/docs").max(500),
+  // `/docs/…`, or a translation such as `/fr/docs/…`.
+  url: z.string().regex(/^(\/[a-z]{2,3}(-[A-Za-z0-9]{2,8})*)?\/docs(\/|$)/).max(500),
   helpful: z.boolean(),
   comment: z.string().trim().max(2000).optional(),
 });

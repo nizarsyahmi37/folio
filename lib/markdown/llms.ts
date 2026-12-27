@@ -1,4 +1,5 @@
 import type { DocPage, NavItem, NavPage } from "@/lib/source/loader";
+import { splitLanguage } from "@/lib/i18n";
 import { isStaticExport } from "@/lib/static-export";
 import { pageToMarkdown } from "./to-markdown";
 
@@ -6,11 +7,15 @@ import { pageToMarkdown } from "./to-markdown";
  * Where a page's Markdown is linked: `/docs` → `/docs.md`, `/docs/a/b` →
  * `/docs/a/b.md` (rewritten by the proxy). A static export has no proxy, so
  * there it is the file itself: `/llms.md/index.md`, `/llms.md/a/b.md`.
+ * Translations keep their language: `/fr/docs/a` → `/fr/docs/a.md`, or
+ * `/llms.md/fr/a.md`.
  */
 export function markdownHref(href: string, staticExport = isStaticExport): string {
   if (!staticExport) return `${href}.md`;
-  const rest = href.replace(/^\/docs\/?/, "");
-  return `/llms.md/${rest || "index"}.md`;
+  const { lang, path } = splitLanguage(href);
+  const prefix = path === href ? "" : `${lang}/`;
+  const rest = path.replace(/^\/docs\/?/, "");
+  return `/llms.md/${prefix}${rest || "index"}.md`;
 }
 
 /** Slug segments for the Markdown route in a static export, ending in `.md`. */
@@ -107,7 +112,7 @@ export function buildLlmsTxt(tree: NavItem[], pages: DocPage[], site: Site): str
   const loose: string[] = [];
   const sections: string[] = [];
   // The docs home (`/docs`) is not in the sidebar tree.
-  const home = byHref.get("/docs");
+  const home = publicPages(pages).find((page) => page.slug.length === 0);
   if (home) loose.push(line({ title: home.frontmatter.title, href: home.href }, 0));
   for (const item of tree) {
     if (item.hidden) continue;
@@ -115,7 +120,7 @@ export function buildLlmsTxt(tree: NavItem[], pages: DocPage[], site: Site): str
       const own = item.href && byHref.has(item.href) ? [line(item, 0)] : [];
       const lines = [...own, ...list(item.children, 0)];
       if (lines.length) sections.push(`## ${item.title}\n\n${lines.join("\n")}`);
-    } else if (item.type === "page" && byHref.has(item.href) && item.href !== "/docs") {
+    } else if (item.type === "page" && byHref.has(item.href) && item.href !== home?.href) {
       loose.push(line(item, 0));
     }
   }
@@ -135,8 +140,8 @@ export function buildLlmsTxt(tree: NavItem[], pages: DocPage[], site: Site): str
 export function readingOrder(flat: NavPage[], pages: DocPage[]): DocPage[] {
   const visible = publicPages(pages);
   const byHref = new Map(visible.map((page) => [page.href, page]));
-  const home = byHref.get("/docs");
-  const ordered = [...(home ? [home] : []), ...flat.flatMap((item) => (item.href === "/docs" ? [] : byHref.get(item.href) ?? []))];
+  const home = visible.find((page) => page.slug.length === 0);
+  const ordered = [...(home ? [home] : []), ...flat.flatMap((item) => (item.href === home?.href ? [] : byHref.get(item.href) ?? []))];
   const listed = new Set(ordered);
   return [...ordered, ...visible.filter((page) => !listed.has(page))];
 }
