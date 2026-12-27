@@ -1,9 +1,6 @@
 import Link from "next/link";
 import { AdSlot } from "@/components/ads/ad-slot";
-import { ThemeToggle } from "@/components/docs/theme-toggle";
-import { FolioLogo } from "@/components/folio-logo";
-import { SearchButton } from "@/components/search/search-button";
-import { SiteLinks } from "@/components/site-links";
+import { SiteFooter, SiteHeader } from "@/components/site-header";
 import { Button } from "@/components/ui/button";
 import { hasAdsensePlacement } from "@/lib/ads-config";
 import { siteConfig } from "@/lib/site-config";
@@ -28,28 +25,7 @@ export default function HomePage() {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="border-b border-border">
-        <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-6">
-          <FolioLogo />
-          <nav aria-label="Primary" className="flex items-center gap-1">
-            <Button
-              variant="ghost"
-              size="sm"
-              nativeButton={false}
-              render={<Link href="/docs" />}
-            >
-              Read
-            </Button>
-            <SiteLinks
-              links={siteConfig.links}
-              github={siteConfig.github}
-              className="hidden sm:flex"
-            />
-            <SearchButton />
-            <ThemeToggle />
-          </nav>
-        </div>
-      </header>
+      <SiteHeader />
 
       <main id="main-content" tabIndex={-1} className="flex-1">
         <section className="mx-auto max-w-5xl px-6 pb-20 pt-24 md:pt-32">
@@ -93,11 +69,7 @@ export default function HomePage() {
         </section>
       </main>
 
-      <footer className="border-t border-border py-8">
-        <p className="text-center text-sm text-muted-foreground">
-          {siteConfig.name} — write once, read beautifully.
-        </p>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

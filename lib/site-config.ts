@@ -66,7 +66,11 @@ export const siteConfig: {
     "Folio is documentation for teams who care about clarity—beautiful writing, organized knowledge, and a calm reading experience.",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
   layout: "notebook",
-  links: [{ text: "Workspace", url: "/dashboard" }],
+  links: [
+    { text: "Blog", url: "/blog" },
+    { text: "Changelog", url: "/changelog" },
+    { text: "Workspace", url: "/dashboard" },
+  ],
   github: repo ? `https://github.com/${repo.owner}/${repo.name}` : undefined,
   repo,
   pageActions: true,

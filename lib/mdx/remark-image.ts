@@ -9,6 +9,13 @@ import type { VFile } from "vfile";
 /** Where images that sit next to the MDX files are served from. */
 export const CONTENT_DIR = path.join(process.cwd(), "content/docs");
 export const CONTENT_ASSET_PREFIX = "/docs-assets";
+
+/** Content folders whose images are served, and the route serving each. */
+export const ASSET_ROOTS = [
+  { dir: CONTENT_DIR, prefix: CONTENT_ASSET_PREFIX },
+  { dir: path.join(process.cwd(), "content/blog"), prefix: "/blog-assets" },
+  { dir: path.join(process.cwd(), "content/changelog"), prefix: "/changelog-assets" },
+];
 export const IMAGE_EXTENSIONS = new Set([".png", ".jpg", ".jpeg", ".gif", ".webp", ".avif", ".svg"]);
 
 type Size = { width: number; height: number };
@@ -48,11 +55,14 @@ export function resolveImage(src: string, page?: string): { file?: string; url: 
   if (src.startsWith("/")) return { file: path.join(process.cwd(), "public", decodeURI(src)), url: src };
   if (!page) return { url: src };
   const file = path.resolve(path.dirname(page), decodeURI(src.split(/[?#]/)[0]));
-  const rel = path.relative(CONTENT_DIR, file);
-  if (rel.startsWith("..") || path.isAbsolute(rel)) {
-    throw new Error(`${page}: image ${src} is outside content/docs`);
+  // An image must sit in the same content folder as its page.
+  const root = ASSET_ROOTS.find(({ dir }) => path.resolve(page).startsWith(dir + path.sep));
+  const rel = root ? path.relative(root.dir, file) : "..";
+  if (!root || rel.startsWith("..") || path.isAbsolute(rel)) {
+    const folder = root ? path.relative(process.cwd(), root.dir) : "the content folders";
+    throw new Error(`${page}: image ${src} is outside ${folder}`);
   }
-  return { file, url: `${CONTENT_ASSET_PREFIX}/${rel.split(path.sep).map(encodeURIComponent).join("/")}` };
+  return { file, url: `${root.prefix}/${rel.split(path.sep).map(encodeURIComponent).join("/")}` };
 }
 
 async function measure(src: string, page?: string) {

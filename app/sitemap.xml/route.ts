@@ -1,12 +1,9 @@
+import { xml } from "@/lib/feed/feed";
 import { absoluteUrl } from "@/lib/seo";
 import { sitePages } from "@/lib/site-pages";
 
 // A route handler rather than app/sitemap.ts: metadata routes can't be
 // written as files by `output: "export"` while Cache Components are on.
-
-function xml(text: string): string {
-  return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-}
 
 /** `/sitemap.xml`: every published page, with its last change when known. */
 export function GET() {

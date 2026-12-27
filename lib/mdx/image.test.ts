@@ -14,4 +14,12 @@ describe("images", () => {
     expect(resolveImage("https://x.dev/a.png", page)).toEqual({ url: "https://x.dev/a.png" });
     expect(() => resolveImage("../../../secret.png", page)).toThrow(/outside content\/docs/);
   });
+
+  it("serves blog and changelog images from their own routes", () => {
+    const post = path.join(process.cwd(), "content/blog/hello.mdx");
+    expect(resolveImage("./hello/cover.png", post).url).toBe("/blog-assets/hello/cover.png");
+    const entry = path.join(process.cwd(), "content/changelog/1-0-0.mdx");
+    expect(resolveImage("./shot.png", entry).url).toBe("/changelog-assets/shot.png");
+    expect(() => resolveImage("../docs/a.png", post)).toThrow(/outside content\/blog/);
+  });
 });

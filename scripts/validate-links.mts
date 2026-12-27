@@ -1,15 +1,17 @@
 /**
- * Checks the links in content/docs: every internal link must reach a page
- * (or another route of the app, or a file in public/), and every #anchor a
- * heading or `id` on that page. `--external` also requests external URLs.
+ * Checks the links in content/docs, content/blog and content/changelog:
+ * every internal link must reach a page (or another route of the app, or a
+ * file in public/), and every #anchor a heading or `id` on that page. `--external` also requests external URLs.
  *
  *   npm run validate-links [-- --external]
  */
 import fs from "node:fs";
 import path from "node:path";
+import { getAllPosts, getTags } from "../lib/blog";
+import { getChangelog } from "../lib/changelog";
 import { getDocs } from "../lib/docs";
-import { checkExternal, collectLinks, validateLinks } from "../lib/mdx/links";
-import { CONTENT_ASSET_PREFIX, CONTENT_DIR } from "../lib/mdx/remark-image";
+import { checkExternal, collectLinks, validateLinks, type PageLinks } from "../lib/mdx/links";
+import { ASSET_ROOTS, IMAGE_EXTENSIONS } from "../lib/mdx/remark-image";
 import { listFiles } from "../lib/static-files";
 
 const root = process.cwd();
@@ -34,30 +36,50 @@ function appRoutes(dir: string, prefix = ""): string[] {
 const routes = new Set<string>([
   ...appRoutes(path.join(root, "app")),
   ...listFiles(path.join(root, "public"), new Set([".png", ".jpg", ".jpeg", ".gif", ".webp", ".avif", ".svg", ".ico", ".txt", ".xml", ".json", ".pdf", ".webmanifest"])).map((s) => `/${s.join("/")}`),
-  ...listFiles(CONTENT_DIR, new Set([".png", ".jpg", ".jpeg", ".gif", ".webp", ".avif", ".svg"])).map((s) => `${CONTENT_ASSET_PREFIX}/${s.join("/")}`),
+  ...ASSET_ROOTS.flatMap(({ dir, prefix }) => listFiles(dir, IMAGE_EXTENSIONS).map((s) => `${prefix}/${s.join("/")}`)),
+  ...getTags().map((tag) => `/blog/tags/${tag.slug}`),
 ]);
 
-const pages = getDocs().pages.map((page) => ({
-  href: page.href,
-  filePath: path.relative(root, page.filePath),
-  links: collectLinks(page.content, page.filePath),
-}));
+const page = (href: string, filePath: string, content: string) => ({
+  href,
+  filePath: path.relative(root, filePath),
+  links: collectLinks(content, filePath),
+});
 
-const problems = validateLinks(pages, routes);
+// The changelog is one page: its anchors are the entries' ids and headings.
+const changelog = getChangelog().map((entry) => ({ entry, ...page("/changelog", entry.filePath, entry.content) }));
+const changelogLinks: PageLinks = {
+  ids: new Set(changelog.flatMap(({ entry, links }) => [entry.id, ...links.ids])),
+  links: [],
+};
+
+const pages = [
+  ...getDocs().pages.map((doc) => page(doc.href, doc.filePath, doc.content)),
+  ...getAllPosts().map((post) => page(post.href, post.filePath, post.content)),
+];
+const checked = [
+  ...pages,
+  { href: "/changelog", filePath: "content/changelog", links: changelogLinks },
+  // Each entry checks its own links, resolved against the shared page.
+  ...changelog.map(({ filePath, links }) => ({ href: "/changelog", filePath, links: { ids: changelogLinks.ids, links: links.links } })),
+];
+
+const problems = validateLinks(checked, routes);
 for (const p of problems) console.error(`✗ ${p.page}${p.line ? `:${p.line}` : ""}  ${p.url}  (${p.reason})`);
 
 let externalFailures = 0;
 if (process.argv.includes("--external")) {
-  const external = pages.flatMap((p) => p.links.links.map((l) => l.url)).filter((u) => /^https?:\/\//.test(u));
+  const external = checked.flatMap((p) => p.links.links.map((l) => l.url)).filter((u) => /^https?:\/\//.test(u));
   const failed = await checkExternal(external);
   for (const f of failed) console.error(`✗ ${f.url}  (${f.reason})`);
   externalFailures = failed.length;
   console.log(`Checked ${new Set(external).size} external links.`);
 }
 
-const count = pages.reduce((n, p) => n + p.links.links.length, 0);
+const count = checked.reduce((n, p) => n + p.links.links.length, 0);
+const files = pages.length + changelog.length;
 if (problems.length || externalFailures) {
-  console.error(`\n${problems.length + externalFailures} broken link(s) in ${pages.length} pages.`);
+  console.error(`\n${problems.length + externalFailures} broken link(s) in ${files} files.`);
   process.exit(1);
 }
-console.log(`✓ ${count} links in ${pages.length} pages are valid.`);
+console.log(`✓ ${count} links in ${files} files are valid.`);
