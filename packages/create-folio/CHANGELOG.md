@@ -2,6 +2,22 @@
 
 All notable changes to `create-folio` are listed here. Versions follow [Semantic Versioning](https://semver.org).
 
+## 0.6.0 — 2026-12-27
+
+### Template
+
+- Search and social: canonical URLs, Open Graph and Twitter cards, a generated social image per page (`/og/…png`), JSON-LD, `/sitemap.xml` and `/robots.txt`; drafts get `noindex`
+- A blog in `content/blog/` with tag pages, and a changelog in `content/changelog/` with an anchor per entry; RSS and Atom feeds for both
+- `npm run build:static` writes the whole site as plain files to `out/`; feedback, Ask AI and the MCP server are left out there
+- `/print` shows every docs page on one page; `npm run export:pdf` turns it into a PDF with the installed Chrome, Chromium or Edge, and `npm run export:epub` writes an EPUB
+- `@types/mdx` and `mdast-util-directive`, imported directly, are now declared, so pnpm can resolve them
+- KaTeX, the social-image fonts and Next.js are found when a workspace installs them above the site
+
+### CLI
+
+- New sites get a `pnpm-workspace.yaml` that allows esbuild's install script and repeats the npm `overrides` in pnpm's form
+- Inside an existing pnpm workspace, the CLI prints those settings for the workspace root instead of writing the file
+
 ## 0.5.4 — 2026-12-26
 
 ### Template
