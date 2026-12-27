@@ -11,7 +11,9 @@ import { cn } from "@/lib/utils";
 type Props = { params: Promise<{ slug: string }> };
 
 export function generateStaticParams() {
-  return getAllPosts().map((post) => ({ slug: post.slug }));
+  const posts = getAllPosts().map((post) => ({ slug: post.slug }));
+  // The build needs at least one path; this one answers 404.
+  return posts.length ? posts : [{ slug: "none" }];
 }
 
 export async function generateMetadata({ params }: Props) {
