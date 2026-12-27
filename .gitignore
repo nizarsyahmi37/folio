@@ -43,3 +43,7 @@ yarn-error.log*
 # create-folio: generated template and local pack output
 /packages/create-folio/template/
 *.tgz
+
+# npm run export:pdf / export:epub
+/*.pdf
+/*.epub

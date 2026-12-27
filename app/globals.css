@@ -416,3 +416,36 @@
 [data-banner-hidden] .folio-banner {
   display: none;
 }
+
+/* Printing (`/print`, `npm run export:pdf`): each docs page starts a new sheet. */
+@media print {
+  @page {
+    size: A4;
+    margin: 18mm 16mm 20mm;
+  }
+  html,
+  body {
+    background: #fff;
+  }
+  .folio-print-cover {
+    break-after: page;
+    padding-top: 30vh;
+  }
+  .folio-print-toc {
+    break-after: page;
+  }
+  .folio-print-page {
+    break-before: page;
+    margin-top: 0;
+  }
+  .folio-print pre,
+  .folio-print figure,
+  .folio-print table,
+  .folio-print img {
+    break-inside: avoid;
+  }
+  .folio-print h2,
+  .folio-print h3 {
+    break-after: avoid;
+  }
+}

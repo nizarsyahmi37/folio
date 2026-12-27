@@ -23,7 +23,7 @@ export function Banner({ banner }: { banner?: SiteBanner }) {
       <div
         role="region"
         aria-label="Announcement"
-        className="folio-banner relative flex min-h-11 items-center justify-center border-b border-border bg-muted px-12 py-2 text-center text-sm text-foreground"
+        className="folio-banner relative flex print:hidden min-h-11 items-center justify-center border-b border-border bg-muted px-12 py-2 text-center text-sm text-foreground"
       >
         <p>
           {banner.text}

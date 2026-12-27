@@ -46,7 +46,7 @@ export function CopyButton({ className }: { className?: string }) {
         className={cn(
           touchTarget,
           focusRing,
-          "rounded-md text-muted-foreground transition-colors hover:bg-background hover:text-foreground",
+          "rounded-md text-muted-foreground transition-colors hover:bg-background hover:text-foreground print:hidden",
           className
         )}
       >
