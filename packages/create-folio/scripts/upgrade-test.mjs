@@ -7,7 +7,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { mergePackageJson, upgradeFiles } from "../lib/merge.mjs";
+import { findRenames, listTemplate, mergePackageJson, similarity, upgradeFiles } from "../lib/merge.mjs";
 import { pnpmOverrides } from "../lib/pnpm.mjs";
 
 function tree(root, files) {
@@ -144,4 +144,75 @@ test("mergePackageJson keeps your changes and notes clashes", () => {
 
 test("pnpmOverrides flattens nested npm overrides", () => {
   assert.deepEqual(pnpmOverrides({ a: "1", b: { c: "2", ".": "3" } }), { a: "1", "b>c": "2", b: "3" });
+});
+
+test("upgradeFiles moves files Folio moved, with the site's changes", () => {
+  const work = mkdtempSync(join(tmpdir(), "folio-upgrade-test-"));
+  try {
+    const page = lines("export default function Page() {", "  return <main>Home</main>;", "}");
+    const doc = lines("import a from 'a';", "export function DocPage() {", "  return 1;", "}", "// docs");
+    const base = tree(join(work, "base"), {
+      "app/page.tsx": page,
+      "app/layout.tsx": lines("root", "layout"),
+      "app/docs/doc-page.tsx": doc,
+      "app/dashboard/page.tsx": "dash\n",
+      "app/about/page.tsx": "about\n",
+      "content/docs/a.mdx": "a\n",
+    });
+    const next = tree(join(work, "next"), {
+      "app/(site)/page.tsx": page,
+      "app/(site)/layout.tsx": lines("root", "layout", "with i18n"),
+      "app/_docs/doc-page.tsx": doc.replace("return 1;", "return 2;"),
+      "app/(site)/dashboard/page.tsx": "dash\n",
+      "app/(site)/about/page.tsx": "about, new\n",
+      "app/unrelated/page.tsx": "new\n",
+      "content/docs/b/a.mdx": "a\n",
+    });
+    const site = tree(join(work, "site"), {
+      "app/page.tsx": page.replace("Home", "Acme"),
+      "app/layout.tsx": lines("root", "layout"),
+      "app/docs/doc-page.tsx": doc.replace("// docs", "// my docs"),
+      "app/about/page.tsx": "about, mine\n",
+      "content/docs/a.mdx": "a\n",
+    });
+
+    assert.equal(findRenames(listTemplate(base), listTemplate(next)).get("app/docs/doc-page.tsx"), "app/_docs/doc-page.tsx");
+    const report = upgradeFiles({ baseDir: base, nextDir: next, siteDir: site, from: "0.1.0", to: "0.2.0" });
+    const at = (path) => (existsSync(join(site, path)) ? readFileSync(join(site, path), "utf8") : null);
+
+    // Unchanged: moved and updated.
+    assert.equal(at("app/layout.tsx"), null);
+    assert.equal(at("app/(site)/layout.tsx"), lines("root", "layout", "with i18n"));
+    // Changed by the site: moved with its changes.
+    assert.equal(at("app/page.tsx"), null);
+    assert.match(at("app/(site)/page.tsx"), /Acme/);
+    // Moved and edited on both sides: merged.
+    assert.equal(at("app/docs/doc-page.tsx"), null);
+    assert.equal(at("app/_docs/doc-page.tsx"), doc.replace("return 1;", "return 2;").replace("// docs", "// my docs"));
+    // Both changed the same line: conflict markers at the new path.
+    assert.equal(at("app/about/page.tsx"), null);
+    assert.match(at("app/(site)/about/page.tsx"), /<<<<<<< yours/);
+    // Deleted by the site: stays deleted.
+    assert.equal(at("app/(site)/dashboard/page.tsx"), null);
+    // Folders the moves left empty are gone.
+    assert.equal(existsSync(join(site, "app/docs")), false);
+    // Not a move.
+    assert.equal(at("app/unrelated/page.tsx"), "new\n");
+    // content/ is the site's.
+    assert.equal(at("content/docs/b/a.mdx"), null);
+    assert.equal(at("content/docs/a.mdx"), "a\n");
+
+    assert.deepEqual(report.moved.sort(), ["app/layout.tsx → app/(site)/layout.tsx", "app/page.tsx → app/(site)/page.tsx"]);
+    assert.deepEqual(report.merged, ["app/docs/doc-page.tsx → app/_docs/doc-page.tsx"]);
+    assert.deepEqual(report.conflicts, ["app/about/page.tsx → app/(site)/about/page.tsx"]);
+    assert.ok(report.kept.some((line) => line.startsWith("app/(site)/dashboard/page.tsx")));
+  } finally {
+    rmSync(work, { recursive: true, force: true });
+  }
+});
+
+test("similarity compares lines", () => {
+  assert.equal(similarity("a\nb\n", "a\nb\n"), 1);
+  assert.equal(similarity("a\nb\n", "c\nd\n"), 0);
+  assert.equal(similarity("a\nb\n", "a\nc\n"), 0.5);
 });

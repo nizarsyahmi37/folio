@@ -135,6 +135,63 @@ export function mergePackageJson(base, yours, next) {
   return { json: out, notes };
 }
 
+/** A path without route groups: `app/(site)/page.tsx` → `app/page.tsx`. */
+function withoutGroups(path) {
+  return path.replace(/\/\([^/]+\)(?=\/)/g, "");
+}
+
+/** How alike two texts are, 0 to 1, by the lines they share. */
+export function similarity(a, b) {
+  const count = (text) => {
+    const lines = new Map();
+    for (const line of text.toString().split("\n")) {
+      const key = line.trim();
+      if (key) lines.set(key, (lines.get(key) ?? 0) + 1);
+    }
+    return lines;
+  };
+  const [x, y] = [count(a), count(b)];
+  let shared = 0;
+  let total = 0;
+  for (const [line, n] of x) shared += Math.min(n, y.get(line) ?? 0);
+  for (const n of [...x.values(), ...y.values()]) total += n;
+  return total ? (2 * shared) / total : 1;
+}
+
+/**
+ * Files Folio moved between versions: `old → new` for each path that left
+ * the template while another arrived that is the same file. A move into a
+ * route group (`app/page.tsx` → `app/(site)/page.tsx`) always counts; other
+ * moves need the same file name and mostly the same lines, or the same
+ * contents.
+ */
+export function findRenames(base, next) {
+  const gone = [...base.keys()].filter((path) => !next.has(path));
+  const arrived = new Set([...next.keys()].filter((path) => !base.has(path)));
+  const renames = new Map();
+  for (const from of gone) {
+    const before = read(base.get(from));
+    let best;
+    let bestScore = 0;
+    for (const to of arrived) {
+      const after = read(next.get(to));
+      let score = 0;
+      if (withoutGroups(to) === withoutGroups(from)) score = 2;
+      else if (same(before, after)) score = 1.5;
+      else if (to.split("/").pop() === from.split("/").pop() && !isBinary(before) && !isBinary(after)) {
+        const s = similarity(before, after);
+        if (s >= 0.5) score = s;
+      }
+      if (score > bestScore) [best, bestScore] = [to, score];
+    }
+    if (best) {
+      renames.set(from, best);
+      arrived.delete(best);
+    }
+  }
+  return renames;
+}
+
 /**
  * Works out, and unless `dryRun` applies, what the upgrade does to each
  * file. Returns lists of paths by outcome.
@@ -148,6 +205,7 @@ export function upgradeFiles({ baseDir, nextDir, siteDir, from, to, dryRun = fal
     removed: [],
     merged: [],
     conflicts: [],
+    moved: [],
     kept: [],
     newCopies: [],
     skipped: 0,
@@ -160,7 +218,14 @@ export function upgradeFiles({ baseDir, nextDir, siteDir, from, to, dryRun = fal
     writeFileSync(file, data);
   };
   const remove = (path) => {
-    if (!dryRun) rmSync(join(siteDir, path));
+    if (dryRun) return;
+    rmSync(join(siteDir, path));
+    // Folders left empty go too (a moved route leaves its old folder behind).
+    for (let dir = dirname(path); dir !== "."; dir = dirname(dir)) {
+      const full = join(siteDir, dir);
+      if (!existsSync(full) || readdirSync(full).length) break;
+      rmSync(full, { recursive: true });
+    }
   };
   // A file the site has its own version of: put Folio's next to it.
   const offer = (path, data) => {
@@ -168,8 +233,48 @@ export function upgradeFiles({ baseDir, nextDir, siteDir, from, to, dryRun = fal
     report.newCopies.push(path);
   };
 
+  // Files Folio moved: the site's version (with its changes) moves too, so
+  // the old path does not linger next to the new one (two routes for one URL).
+  const handled = new Set();
+  for (const [from, to] of findRenames(base, next)) {
+    if (SKIP.some((re) => re.test(from) || re.test(to))) continue;
+    const y = read(join(siteDir, from));
+    if (read(join(siteDir, to)) !== null) continue; // Already there: merged as usual.
+    handled.add(from).add(to);
+    if (y === null) {
+      report.kept.push(`${to} (you deleted ${from}, so it stays deleted)`);
+      continue;
+    }
+    const b = read(base.get(from));
+    const n = read(next.get(to));
+    const label = `${from} → ${to}`;
+    if (same(y, b) || same(y, n)) {
+      write(to, n);
+      report.moved.push(label);
+    } else if (same(b, n)) {
+      write(to, y); // Only moved: yours as it is.
+      report.moved.push(label);
+    } else if (isBinary(y) || isBinary(b) || isBinary(n)) {
+      write(to, y);
+      offer(to, n);
+      report.moved.push(label);
+    } else {
+      const result = merge(y, b, n, ["yours", `folio ${from}`, `folio ${to}`]);
+      if (!result) {
+        write(to, y);
+        offer(to, n);
+        report.moved.push(label);
+      } else {
+        write(to, result.text);
+        (result.conflicts ? report.conflicts : report.merged).push(label);
+      }
+    }
+    remove(from);
+  }
+
   const paths = [...new Set([...base.keys(), ...next.keys()])].sort();
   for (const path of paths) {
+    if (handled.has(path)) continue;
     if (SKIP.some((re) => re.test(path))) {
       report.skipped += 1;
       continue;

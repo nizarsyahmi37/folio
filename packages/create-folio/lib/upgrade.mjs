@@ -196,6 +196,7 @@ export async function upgrade(argv, { version, templateDir }) {
     list("Updated", report.updated);
     list("Added", report.added);
     list("Removed", report.removed);
+    list("Moved by Folio, with your changes", report.moved);
     list("Merged with your changes", report.merged);
     list("Conflicts: both you and Folio changed the same lines (look for <<<<<<<)", report.conflicts);
     list("Folio's version saved next to yours as <file>.folio-new, to compare by hand", report.newCopies);
@@ -214,7 +215,12 @@ export async function upgrade(argv, { version, templateDir }) {
 
     if (opts.dryRun) return console.log("\nDry run: nothing was written.");
     const changed =
-      report.updated.length + report.added.length + report.removed.length + report.merged.length + report.conflicts.length;
+      report.updated.length +
+      report.added.length +
+      report.removed.length +
+      report.moved.length +
+      report.merged.length +
+      report.conflicts.length;
     console.log(`\n✓ Folio ${from} → ${version}: ${changed} files changed.`);
     console.log(`
 Next:
