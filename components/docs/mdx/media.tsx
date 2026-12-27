@@ -47,6 +47,8 @@ export type FolioVideoProps = {
   /** Plain-text or markdown path for transcript (WCAG 1.2.8 AAA). */
   transcript?: ReactNode;
   poster?: string;
+  /** "Transcript" in the page's language. */
+  transcriptLabel?: string;
 };
 
 /** MDX video with optional captions (`captionsSrc`) and transcript. */
@@ -56,6 +58,7 @@ export function FolioVideo({
   captionsSrc,
   transcript,
   poster,
+  transcriptLabel = "Transcript",
 }: FolioVideoProps) {
   return (
     <figure className="my-8 not-prose space-y-3">
@@ -74,7 +77,7 @@ export function FolioVideo({
       <figcaption className="text-sm font-medium text-foreground">{title}</figcaption>
       {transcript ? (
         <div className="rounded-md border border-border bg-muted p-4 text-sm leading-relaxed">
-          <p className="mb-2 font-medium text-foreground">Transcript</p>
+          <p className="mb-2 font-medium text-foreground">{transcriptLabel}</p>
           <div className="text-foreground">{transcript}</div>
         </div>
       ) : null}

@@ -2,6 +2,7 @@
 
 import { Check, ChevronDown, Copy, ExternalLink, FileText } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useT } from "@/components/i18n-provider";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -53,6 +54,7 @@ export function PageActions({
   markdownUrl: string;
 }) {
   const [state, setState] = useState<CopyState>("idle");
+  const t = useT();
 
   useEffect(() => {
     if (state === "idle") return;
@@ -75,16 +77,16 @@ export function PageActions({
     <div className="flex items-center gap-2">
       <Button variant="outline" size="sm" onClick={copy}>
         {state === "copied" ? <Check aria-hidden /> : <Copy aria-hidden />}
-        {state === "copied" ? "Copied" : "Copy Markdown"}
+        {state === "copied" ? t("copied") : t("copyMarkdown")}
       </Button>
       <span role="status" aria-live="polite" className="sr-only">
-        {state === "copied" ? "Page copied as Markdown" : state === "failed" ? "Could not copy the page" : ""}
+        {state === "copied" ? t("copiedMarkdown") : state === "failed" ? t("copyFailed") : ""}
       </span>
       <DropdownMenu>
         <DropdownMenuTrigger
           render={
-            <Button variant="outline" size="sm">
-              Open in<span className="sr-only"> a chat app</span>
+            <Button variant="outline" size="sm" aria-label={t("openInChat")}>
+              {t("openIn")}
               <ChevronDown aria-hidden data-icon="inline-end" />
             </Button>
           }
@@ -92,8 +94,8 @@ export function PageActions({
         <DropdownMenuContent align="end" className="w-auto min-w-48">
           <DropdownMenuLinkItem href={markdownPath} target="_blank" rel="noopener">
             <FileText aria-hidden />
-            View as Markdown
-            <span className="sr-only"> (opens in new tab)</span>
+            {t("viewMarkdown")}
+            <span className="sr-only"> {t("newTab")}</span>
           </DropdownMenuLinkItem>
           <DropdownMenuSeparator />
           {OPEN_IN.map((app) => (
@@ -104,8 +106,8 @@ export function PageActions({
               rel="noopener noreferrer"
             >
               <ExternalLink aria-hidden />
-              Open in {app.name}
-              <span className="sr-only"> (opens in new tab)</span>
+              {t("openInApp", { app: app.name })}
+              <span className="sr-only"> {t("newTab")}</span>
             </DropdownMenuLinkItem>
           ))}
         </DropdownMenuContent>

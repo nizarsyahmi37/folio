@@ -3,6 +3,7 @@
 import { Dialog } from "@base-ui/react/dialog";
 import { X } from "lucide-react";
 import type { ReactNode } from "react";
+import { useT } from "@/components/i18n-provider";
 import { focusRing } from "@/lib/a11y";
 import { cn } from "@/lib/utils";
 
@@ -20,21 +21,22 @@ export function ImageZoom({
   alt: string;
   children: ReactNode;
 }) {
+  const t = useT();
   return (
     <Dialog.Root>
       <Dialog.Trigger
         className={cn(focusRing, "inline-block max-w-full cursor-zoom-in rounded-md align-top")}
-        aria-label={alt ? `Enlarge image: ${alt}` : "Enlarge image"}
+        aria-label={alt ? t("enlargeImageOf", { alt }) : t("enlargeImage")}
       >
         {children}
       </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Backdrop className="fixed inset-0 z-50 bg-black/70 transition-opacity duration-200 data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none" />
         <Dialog.Popup className="fixed inset-0 z-50 flex items-center justify-center p-4 outline-none transition-opacity duration-200 data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none sm:p-10">
-          <Dialog.Title className="sr-only">{alt || "Image"}</Dialog.Title>
+          <Dialog.Title className="sr-only">{alt || t("image")}</Dialog.Title>
           <Dialog.Close
             className="absolute inset-0 cursor-zoom-out"
-            aria-label="Close image"
+            aria-label={t("closeImage")}
             tabIndex={-1}
           />
           {/* eslint-disable-next-line @next/next/no-img-element -- the original file, full size */}
@@ -46,9 +48,9 @@ export function ImageZoom({
           <Dialog.Close
             className={cn(
               focusRing,
-              "absolute top-4 right-4 inline-flex size-11 items-center justify-center rounded-full bg-background text-foreground shadow"
+              "absolute top-4 end-4 inline-flex size-11 items-center justify-center rounded-full bg-background text-foreground shadow"
             )}
-            aria-label="Close image"
+            aria-label={t("closeImage")}
           >
             <X aria-hidden className="size-5" />
           </Dialog.Close>

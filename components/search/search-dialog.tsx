@@ -14,6 +14,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { useI18n, useT } from "@/components/i18n-provider";
 import { focusRing, touchTarget } from "@/lib/a11y";
 import { createBuiltinSearch } from "@/lib/search/builtin";
 import { highlight, queryTerms } from "@/lib/search/highlight";
@@ -49,12 +50,16 @@ function isTyping(target: EventTarget | null): boolean {
 export function SearchProviderRoot({
   children,
   provider,
+  indexUrl,
 }: {
   children: ReactNode;
   provider?: SearchProvider;
+  /** Where the built-in search loads its index; each language has its own. */
+  indexUrl?: string;
 }) {
   const [open, setOpen] = useState(false);
-  const engine = useMemo(() => provider ?? createBuiltinSearch(), [provider]);
+  const { lang } = useI18n();
+  const engine = useMemo(() => provider ?? createBuiltinSearch(indexUrl, lang), [provider, indexUrl, lang]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -119,6 +124,7 @@ function SearchPopup({ engine, onClose }: { engine: SearchProvider; onClose: () 
   } | null>(null);
   const [active, setActive] = useState(0);
   const [storedRecent, setStoredRecent] = useLocalStorage(RECENT_KEY);
+  const t = useT();
 
   const recent = useMemo<Recent[]>(() => {
     try {
@@ -239,10 +245,13 @@ function SearchPopup({ engine, onClose }: { engine: SearchProvider; onClose: () 
   if (hasQuery && status === "done") {
     announcement =
       results.length === 0
-        ? "No results"
-        : `${results.length} result${results.length === 1 ? "" : "s"} on ${groups.length} page${groups.length === 1 ? "" : "s"}`;
+        ? t("noResults")
+        : t("resultsOnPages", {
+            results: t("resultCount", { count: results.length }),
+            pages: t("pageCount", { count: groups.length }),
+          });
   } else if (status === "error") {
-    announcement = "Search is unavailable. Try again.";
+    announcement = t("searchUnavailable");
   }
 
   const renderOption = (option: Option, i: number) => {
@@ -262,7 +271,7 @@ function SearchPopup({ engine, onClose }: { engine: SearchProvider; onClose: () 
         className={cn(
           "flex min-h-11 cursor-pointer items-start gap-3 rounded-md px-3 py-2 text-sm text-foreground",
           selected && "bg-muted ring-1 ring-border",
-          result?.heading && "ml-4"
+          result?.heading && "ms-4"
         )}
       >
         <Icon aria-hidden className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
@@ -292,8 +301,8 @@ function SearchPopup({ engine, onClose }: { engine: SearchProvider; onClose: () 
       initialFocus={inputRef}
       className="fixed top-[10vh] left-1/2 z-50 flex max-h-[80vh] w-[calc(100%-2rem)] max-w-xl -translate-x-1/2 flex-col overflow-hidden rounded-xl border border-border bg-popover text-popover-foreground shadow-xl transition duration-150 data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0"
     >
-      <Dialog.Title className="sr-only">Search documentation</Dialog.Title>
-      <div className="flex items-center gap-2 border-b border-border pl-4">
+      <Dialog.Title className="sr-only">{t("searchDocs")}</Dialog.Title>
+      <div className="flex items-center gap-2 border-b border-border ps-4">
         <Search aria-hidden className="size-4 shrink-0 text-muted-foreground" />
         <input
           ref={inputRef}
@@ -303,8 +312,8 @@ function SearchPopup({ engine, onClose }: { engine: SearchProvider; onClose: () 
           aria-controls={listId}
           aria-activedescendant={options.length > 0 ? optionId(active) : undefined}
           aria-autocomplete="list"
-          aria-label="Search documentation"
-          placeholder="Search documentation…"
+          aria-label={t("searchDocs")}
+          placeholder={t("searchPlaceholder")}
           autoComplete="off"
           spellCheck={false}
           value={query}
@@ -313,8 +322,8 @@ function SearchPopup({ engine, onClose }: { engine: SearchProvider; onClose: () 
           className="min-h-12 min-w-0 flex-1 bg-transparent text-base text-foreground outline-none placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden"
         />
         <Dialog.Close
-          aria-label="Close search"
-          className={cn(touchTarget, focusRing, "mr-1 rounded-md text-muted-foreground hover:bg-muted hover:text-foreground")}
+          aria-label={t("closeSearch")}
+          className={cn(touchTarget, focusRing, "me-1 rounded-md text-muted-foreground hover:bg-muted hover:text-foreground")}
         >
           <X aria-hidden className="size-4" />
         </Dialog.Close>
@@ -323,39 +332,39 @@ function SearchPopup({ engine, onClose }: { engine: SearchProvider; onClose: () 
       <div className="min-h-0 flex-1 overflow-y-auto p-2">
         {!hasQuery && recent.length > 0 ? (
           <p id={`${baseId}-recent`} className="px-3 pt-2 pb-1 text-sm font-medium text-muted-foreground">
-            Recent
+            {t("recent")}
           </p>
         ) : null}
         <ul
           ref={listRef}
           id={listId}
           role="listbox"
-          aria-label={hasQuery ? "Search results" : "Recent searches"}
+          aria-label={hasQuery ? t("searchResults") : t("recentSearches")}
           className="flex flex-col gap-0.5"
         >
           {options.map(renderOption)}
         </ul>
         {hasQuery && status === "done" && results.length === 0 ? (
           <p className="px-3 py-6 text-center text-sm text-muted-foreground">
-            No results for “{query.trim()}”
+            {t("noResultsFor", { query: query.trim() })}
           </p>
         ) : null}
         {status === "error" ? (
           <p className="px-3 py-6 text-center text-sm text-foreground">
-            Search is unavailable. Check your connection and try again.
+            {t("searchOffline")}
           </p>
         ) : null}
         {!hasQuery && recent.length === 0 ? (
           <p className="px-3 py-6 text-center text-sm text-muted-foreground">
-            Type to search every page and heading.
+            {t("searchHint")}
           </p>
         ) : null}
       </div>
 
       <div className="hidden items-center gap-4 border-t border-border px-4 py-2 text-sm text-muted-foreground sm:flex">
-        <span><Kbd>↑</Kbd> <Kbd>↓</Kbd> to move</span>
-        <span><Kbd>Enter</Kbd> to open</span>
-        <span><Kbd>Esc</Kbd> to close</span>
+        <span><Kbd>↑</Kbd> <Kbd>↓</Kbd> {t("keyMove")}</span>
+        <span><Kbd>Enter</Kbd> {t("keyOpen")}</span>
+        <span><Kbd>Esc</Kbd> {t("keyClose")}</span>
       </div>
       <p role="status" aria-live="polite" className="sr-only">
         {announcement}

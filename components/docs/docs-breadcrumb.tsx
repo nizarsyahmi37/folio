@@ -17,15 +17,20 @@ import type { Breadcrumb as Crumb } from "@/lib/source/loader";
 export function DocsBreadcrumb({
   title,
   crumbs,
+  home = { title: "Knowledge", href: "/docs" },
+  label = "Breadcrumb",
 }: {
   title: string;
   crumbs: Crumb[];
+  /** The docs home, in the page's language. */
+  home?: { title: string; href: string };
+  label?: string;
 }) {
   return (
-    <Breadcrumb>
+    <Breadcrumb aria-label={label}>
       <BreadcrumbList>
         <BreadcrumbItem>
-          <BreadcrumbLink render={<Link href="/docs" />}>Knowledge</BreadcrumbLink>
+          <BreadcrumbLink render={<Link href={home.href} />}>{home.title}</BreadcrumbLink>
         </BreadcrumbItem>
         {crumbs.map((crumb, i) => (
           <Fragment key={`${crumb.title}-${i}`}>

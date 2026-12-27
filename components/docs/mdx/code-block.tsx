@@ -3,6 +3,8 @@ import { CopyButton } from "@/components/docs/mdx/copy-button";
 import { cn } from "@/lib/utils";
 
 type PreProps = ComponentPropsWithoutRef<"pre"> & {
+  /** "Language:" in the page's language, read before the language name. */
+  languageLabel?: string;
   "data-title"?: string;
   "data-language"?: string;
   "data-line-numbers"?: string;
@@ -17,6 +19,7 @@ export function CodeBlock({
   className,
   "data-title": title,
   "data-language": language,
+  languageLabel = "Language:",
   ...props
 }: PreProps) {
   const header = Boolean(title || language);
@@ -28,7 +31,7 @@ export function CodeBlock({
       className={cn(
         "folio-code overflow-x-auto py-4 text-sm leading-relaxed text-foreground",
         // Room for the floating copy button.
-        !header && "pr-12",
+        !header && "pe-12",
         className
       )}
     >
@@ -47,7 +50,7 @@ export function CodeBlock({
         data-code-block
         className="not-prose my-6 overflow-hidden rounded-lg border border-border bg-muted"
       >
-        <figcaption className="flex min-h-11 items-center gap-3 border-b border-border pl-4">
+        <figcaption className="flex min-h-11 items-center gap-3 border-b border-border ps-4">
           {title ? (
             <span className="min-w-0 flex-1 truncate font-mono text-sm text-foreground">
               {title}
@@ -57,7 +60,7 @@ export function CodeBlock({
           )}
           {language ? (
             <span className="font-mono text-sm text-muted-foreground">
-              {title ? <span className="sr-only">Language: </span> : null}
+              {title ? <span className="sr-only">{languageLabel} </span> : null}
               {language}
             </span>
           ) : null}
@@ -74,7 +77,7 @@ export function CodeBlock({
       className="not-prose relative my-6 overflow-hidden rounded-lg border border-border bg-muted"
     >
       {pre}
-      <CopyButton className="absolute top-0 right-0" />
+      <CopyButton className="absolute top-0 end-0" />
     </div>
   );
 }

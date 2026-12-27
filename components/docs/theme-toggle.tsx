@@ -3,6 +3,7 @@
 import { Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useSyncExternalStore } from "react";
+import { useT } from "@/components/i18n-provider";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -18,10 +19,11 @@ export function ThemeToggle() {
     () => true,
     () => false
   );
+  const t = useT();
 
   if (!mounted) {
     return (
-      <Button variant="ghost" size="icon-sm" aria-label="Choose color theme">
+      <Button variant="ghost" size="icon-sm" aria-label={t("chooseTheme")}>
         <Sun className="size-4" aria-hidden />
       </Button>
     );
@@ -34,7 +36,7 @@ export function ThemeToggle() {
           <Button
             variant="ghost"
             size="icon-sm"
-            aria-label="Choose color theme"
+            aria-label={t("chooseTheme")}
             aria-haspopup="menu"
           >
             {resolvedTheme === "dark" ? (
@@ -47,13 +49,13 @@ export function ThemeToggle() {
       />
       <DropdownMenuContent align="end">
         <DropdownMenuItem onClick={() => setTheme("light")}>
-          Light
+          {t("themeLight")}
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => setTheme("dark")}>
-          Dark
+          {t("themeDark")}
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => setTheme("system")}>
-          System
+          {t("themeSystem")}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

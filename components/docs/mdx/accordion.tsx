@@ -87,7 +87,7 @@ export function Accordion({
         <AccordionPrimitive.Trigger
           className={cn(
             focusRing,
-            "group flex min-h-11 w-full items-center justify-between gap-4 rounded-lg px-4 py-3 text-left font-medium text-foreground hover:bg-muted/60"
+            "group flex min-h-11 w-full items-center justify-between gap-4 rounded-lg px-4 py-3 text-start font-medium text-foreground hover:bg-muted/60"
           )}
         >
           {title}

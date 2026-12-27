@@ -5,6 +5,6 @@ import { renderDoc } from "./render";
  * (a static export does not support them). Each page renders once at build
  * time, so there is nothing to cache.
  */
-export async function compileDoc(source: string, path?: string) {
-  return renderDoc(source, path);
+export async function compileDoc(source: string, path?: string, lang?: string, base?: string) {
+  return renderDoc(source, path, lang, base);
 }

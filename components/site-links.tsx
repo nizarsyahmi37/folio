@@ -20,6 +20,7 @@ export function SiteLinks({
   icons = {},
   layout = "row",
   className,
+  newTab = "(opens in a new tab)",
 }: {
   links: SiteLink[];
   github?: string;
@@ -27,6 +28,8 @@ export function SiteLinks({
   /** `row` for the header, `column` for the mobile menu. */
   layout?: "row" | "column";
   className?: string;
+  /** "(opens in a new tab)" in the page's language. */
+  newTab?: string;
 }) {
   if (links.length === 0 && !github) return null;
   const column = layout === "column";
@@ -42,7 +45,7 @@ export function SiteLinks({
             {external ? (
               <>
                 <ExternalLink aria-hidden className="size-3.5" />
-                <span className="sr-only"> (opens in a new tab)</span>
+                <span className="sr-only"> {newTab}</span>
               </>
             ) : null}
           </>
@@ -74,14 +77,14 @@ export function SiteLinks({
             size={column ? "sm" : "icon-sm"}
             nativeButton={false}
             className={cn(column && "w-full justify-start")}
-            aria-label={column ? undefined : "GitHub repository (opens in a new tab)"}
+            aria-label={column ? undefined : `GitHub ${newTab}`}
             render={<a href={github} target="_blank" rel="noopener noreferrer" />}
           >
             <GitHubIcon />
             {column ? (
               <>
                 GitHub
-                <span className="sr-only"> (opens in a new tab)</span>
+                <span className="sr-only"> {newTab}</span>
               </>
             ) : null}
           </Button>

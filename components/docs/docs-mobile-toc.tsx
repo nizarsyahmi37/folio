@@ -7,6 +7,7 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
+import { useT } from "@/components/i18n-provider";
 import { focusRing, touchTargetRow } from "@/lib/a11y";
 import type { DocHeading } from "@/lib/docs";
 import { useActiveHeading } from "@/lib/use-active-heading";
@@ -19,6 +20,7 @@ import { cn } from "@/lib/utils";
 export function DocsMobileToc({ headings }: { headings: DocHeading[] }) {
   const activeId = useActiveHeading(headings);
   const [open, setOpen] = useState(false);
+  const t = useT();
   if (headings.length === 0) return null;
   const current = headings.find((h) => h.id === activeId);
 
@@ -31,10 +33,10 @@ export function DocsMobileToc({ headings }: { headings: DocHeading[] }) {
       <CollapsibleTrigger
         className={cn(
           focusRing,
-          "flex min-h-11 w-full items-center gap-2 text-left text-sm text-muted-foreground"
+          "flex min-h-11 w-full items-center gap-2 text-start text-sm text-muted-foreground"
         )}
       >
-        <span className="shrink-0 font-medium text-foreground">On this page</span>
+        <span className="shrink-0 font-medium text-foreground">{t("onThisPage")}</span>
         {current ? (
           <span className="min-w-0 flex-1 truncate">
             <span aria-hidden>· </span>
@@ -49,10 +51,10 @@ export function DocsMobileToc({ headings }: { headings: DocHeading[] }) {
         />
       </CollapsibleTrigger>
       <CollapsibleContent>
-        <nav aria-label="On this page" className="max-h-[50vh] overflow-y-auto pb-3">
+        <nav aria-label={t("onThisPage")} className="max-h-[50vh] overflow-y-auto pb-3">
           <ul className="space-y-0.5 text-sm">
             {headings.map((heading) => (
-              <li key={heading.id} className={cn(heading.depth === 3 && "pl-3")}>
+              <li key={heading.id} className={cn(heading.depth === 3 && "ps-3")}>
                 <a
                   href={`#${heading.id}`}
                   onClick={() => setOpen(false)}

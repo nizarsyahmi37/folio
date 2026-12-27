@@ -28,7 +28,7 @@ export function InlineTOC({
       <p className="font-medium text-foreground">{title}</p>
       <ul className="mt-2 space-y-1 text-sm">
         {headings.map((heading) => (
-          <li key={heading.id} className={cn(heading.depth === 3 && "pl-4")}>
+          <li key={heading.id} className={cn(heading.depth === 3 && "ps-4")}>
             <a
               href={`#${heading.id}`}
               className="inline-flex min-h-11 items-center text-foreground underline decoration-border underline-offset-[3px] hover:decoration-foreground"

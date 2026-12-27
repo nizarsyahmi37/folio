@@ -2,6 +2,7 @@
 
 import { Search } from "lucide-react";
 import { useSyncExternalStore } from "react";
+import { useT } from "@/components/i18n-provider";
 import { Kbd, useSearch } from "@/components/search/search-dialog";
 import { focusRing } from "@/lib/a11y";
 import { cn } from "@/lib/utils";
@@ -13,6 +14,7 @@ function isApple() {
 /** Header button that opens search, with the shortcut for this platform. */
 export function SearchButton({ className }: { className?: string }) {
   const { open } = useSearch();
+  const t = useT();
   const apple = useSyncExternalStore(
     () => () => {},
     isApple,
@@ -31,7 +33,7 @@ export function SearchButton({ className }: { className?: string }) {
       )}
     >
       <Search aria-hidden className="size-4 shrink-0" />
-      <span className="sr-only sm:not-sr-only sm:flex-1 sm:text-left">Search</span>
+      <span className="sr-only sm:not-sr-only sm:flex-1 sm:text-start">{t("search")}</span>
       {apple === null ? null : (
         <span aria-hidden className="hidden items-center gap-0.5 sm:inline-flex">
           <Kbd>{apple ? "⌘" : "Ctrl"}</Kbd>

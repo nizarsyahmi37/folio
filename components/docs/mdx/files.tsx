@@ -45,7 +45,7 @@ export function Folder({
   return (
     <li>
       <Collapsible.Root defaultOpen={booleanProp(defaultOpen)}>
-        <Collapsible.Trigger className={cn(row, focusRing, "group text-left hover:bg-muted")}>
+        <Collapsible.Trigger className={cn(row, focusRing, "group text-start hover:bg-muted")}>
           <ChevronRight
             aria-hidden
             className="size-3.5 shrink-0 transition-transform group-data-[panel-open]:rotate-90 motion-reduce:transition-none"
@@ -55,7 +55,7 @@ export function Folder({
           <span className="truncate">{name}</span>
         </Collapsible.Trigger>
         <Collapsible.Panel>
-          <ul className="ml-[0.9rem] space-y-0.5 border-l border-border pl-3">{children}</ul>
+          <ul className="ms-[0.9rem] space-y-0.5 border-s border-border ps-3">{children}</ul>
         </Collapsible.Panel>
       </Collapsible.Root>
     </li>

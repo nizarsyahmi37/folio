@@ -2,6 +2,7 @@
 
 import { Check, Copy } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { useT } from "@/components/i18n-provider";
 import { focusRing, touchTarget } from "@/lib/a11y";
 import { cn } from "@/lib/utils";
 
@@ -9,6 +10,7 @@ import { cn } from "@/lib/utils";
 export function CopyButton({ className }: { className?: string }) {
   const ref = useRef<HTMLButtonElement>(null);
   const [copied, setCopied] = useState(false);
+  const t = useT();
 
   useEffect(() => {
     if (!copied) return;
@@ -42,7 +44,7 @@ export function CopyButton({ className }: { className?: string }) {
         ref={ref}
         type="button"
         onClick={copy}
-        aria-label={copied ? "Copied" : "Copy code"}
+        aria-label={copied ? t("copied") : t("copyCode")}
         className={cn(
           touchTarget,
           focusRing,
@@ -57,7 +59,7 @@ export function CopyButton({ className }: { className?: string }) {
         )}
       </button>
       <span role="status" aria-live="polite" className="sr-only">
-        {copied ? "Copied to clipboard" : ""}
+        {copied ? t("copiedToClipboard") : ""}
       </span>
     </>
   );

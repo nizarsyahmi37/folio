@@ -6,8 +6,10 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { AskAi } from "@/components/docs/ask-ai";
 import { DocsSidebar, type SidebarIcons } from "@/components/docs/docs-sidebar";
+import { LanguageSwitcher, type SwitcherLanguage } from "@/components/docs/language-switcher";
 import { ThemeToggle } from "@/components/docs/theme-toggle";
 import { FolioLogo } from "@/components/folio-logo";
+import { useI18n, useT } from "@/components/i18n-provider";
 import { SearchButton } from "@/components/search/search-button";
 import { Button } from "@/components/ui/button";
 import {
@@ -27,10 +29,11 @@ export type DocsLayoutVariant = "notebook" | "docs";
 /** Root sections as tabs in the header (notebook layout, large screens). */
 function SectionTabs({ tree, icons }: { tree: NavItem[]; icons: SidebarIcons }) {
   const pathname = usePathname();
+  const t = useT();
   const { roots, active } = sidebarItems(tree, pathname);
   if (roots.length === 0) return null;
   return (
-    <nav aria-label="Sections" className="hidden h-full items-stretch gap-1 lg:flex">
+    <nav aria-label={t("sections")} className="hidden h-full items-stretch gap-1 lg:flex">
       {roots.map((root) => {
         const href = rootHref(root);
         if (!href) return null;
@@ -64,19 +67,21 @@ function MobileMenu({
   icons: SidebarIcons;
   mobileLinks?: ReactNode;
 }) {
+  const { dir, docsHref } = useI18n();
+  const t = useT();
   return (
     <Sheet>
       <SheetTrigger
         render={
-          <Button variant="ghost" size="icon-sm" className="lg:hidden" aria-label="Open navigation">
+          <Button variant="ghost" size="icon-sm" className="lg:hidden" aria-label={t("openNavigation")}>
             <Menu className="size-4" aria-hidden />
           </Button>
         }
       />
-      <SheetContent side="left" className="w-72 gap-0 p-0">
-        <SheetHeader className="border-b px-4 py-3 text-left">
+      <SheetContent side={dir === "rtl" ? "right" : "left"} closeLabel={t("close")} className="w-72 gap-0 p-0">
+        <SheetHeader className="border-b px-4 py-3 text-start">
           <SheetTitle className="font-serif font-medium">
-            <Link href="/docs">Knowledge</Link>
+            <Link href={docsHref}>{t("docsTitle")}</Link>
           </SheetTitle>
         </SheetHeader>
         <DocsSidebar
@@ -108,6 +113,7 @@ export function DocsShell({
   links,
   mobileLinks,
   askAi,
+  languages = [],
   children,
 }: {
   tree: NavItem[];
@@ -119,9 +125,14 @@ export function DocsShell({
   mobileLinks?: ReactNode;
   /** Shows the Ask AI button; the site's origin, for links in answers. */
   askAi?: { baseUrl: string };
+  /** Languages for the language switcher; hidden with fewer than two. */
+  languages?: SwitcherLanguage[];
   children: ReactNode;
 }) {
+  const { docsHref } = useI18n();
+  const t = useT();
   const ask = askAi ? <AskAi baseUrl={askAi.baseUrl} /> : null;
+  const switcher = <LanguageSwitcher languages={languages} />;
   const brand = (
     <>
       <FolioLogo />
@@ -129,10 +140,10 @@ export function DocsShell({
         /
       </span>
       <Link
-        href="/docs"
+        href={docsHref}
         className="hidden text-sm text-foreground transition-colors hover:underline sm:inline"
       >
-        Knowledge
+        {t("docsTitle")}
       </Link>
     </>
   );
@@ -141,8 +152,8 @@ export function DocsShell({
     return (
       <div className="flex min-h-screen flex-1">
         <aside
-          aria-label="Documentation"
-          className="sticky top-0 hidden h-screen w-72 shrink-0 flex-col border-r border-border bg-sidebar lg:flex"
+          aria-label={t("documentation")}
+          className="sticky top-0 hidden h-screen w-72 shrink-0 flex-col border-e border-border bg-sidebar lg:flex"
         >
           <div className="flex h-14 shrink-0 items-center gap-3 border-b border-sidebar-border px-4">
             {brand}
@@ -157,16 +168,17 @@ export function DocsShell({
         </aside>
         <div className="flex min-w-0 flex-1 flex-col">
           <header
-            aria-label="Site"
+            aria-label={t("siteHeader")}
             className="sticky top-0 z-40 border-b border-border bg-background"
           >
             <div className="flex h-14 items-center gap-3 px-4 lg:px-6">
               <MobileMenu tree={tree} icons={icons} mobileLinks={mobileLinks} />
               <div className="flex items-center gap-3 lg:hidden">{brand}</div>
-              <div className="ml-auto flex items-center gap-1">
+              <div className="ms-auto flex items-center gap-1">
                 <SearchButton className="lg:hidden" />
                 {ask}
                 <div className="hidden md:block">{links}</div>
+                {switcher}
                 <ThemeToggle />
               </div>
             </div>
@@ -182,19 +194,20 @@ export function DocsShell({
   return (
     <div className="flex min-h-screen flex-1 flex-col">
       <header
-        aria-label="Site"
+        aria-label={t("siteHeader")}
         className="sticky top-0 z-40 border-b border-border bg-background"
       >
         <div className="flex h-14 items-center gap-3 px-4 lg:px-6">
           <MobileMenu tree={tree} icons={icons} mobileLinks={mobileLinks} />
           {brand}
-          <div className="ml-4 hidden h-full lg:flex">
+          <div className="ms-4 hidden h-full lg:flex">
             <SectionTabs tree={tree} icons={icons} />
           </div>
-          <div className="ml-auto flex items-center gap-1">
+          <div className="ms-auto flex items-center gap-1">
             <SearchButton className="sm:w-56" />
             {ask}
             <div className="hidden md:block">{links}</div>
+            {switcher}
             <ThemeToggle />
           </div>
         </div>
@@ -202,8 +215,8 @@ export function DocsShell({
 
       <div className="flex flex-1">
         <aside
-          aria-label="Documentation"
-          className="hidden w-64 shrink-0 border-r border-border bg-sidebar lg:block"
+          aria-label={t("documentation")}
+          className="hidden w-64 shrink-0 border-e border-border bg-sidebar lg:block"
         >
           <div className="sticky top-14 h-[calc(100vh-3.5rem)]">
             {/* The header tabs list the sections on large screens. */}

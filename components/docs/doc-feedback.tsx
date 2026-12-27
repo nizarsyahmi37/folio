@@ -2,16 +2,20 @@
 
 import { ThumbsDown, ThumbsUp } from "lucide-react";
 import { useId, useState, useTransition } from "react";
+import { useT } from "@/components/i18n-provider";
 import { Button } from "@/components/ui/button";
 import type { FeedbackResult } from "@/lib/feedback/send";
 import { focusRing } from "@/lib/a11y";
 import { cn } from "@/lib/utils";
 
-async function postFeedback(body: {
-  url: string;
-  helpful: boolean;
-  comment?: string;
-}): Promise<FeedbackResult> {
+async function postFeedback(
+  body: {
+    url: string;
+    helpful: boolean;
+    comment?: string;
+  },
+  failed: string
+): Promise<FeedbackResult> {
   try {
     const response = await fetch("/api/feedback", {
       method: "POST",
@@ -20,7 +24,7 @@ async function postFeedback(body: {
     });
     return (await response.json()) as FeedbackResult;
   } catch {
-    return { ok: false, error: "Feedback could not be sent. Try again later." };
+    return { ok: false, error: failed };
   }
 }
 
@@ -32,12 +36,13 @@ export function DocFeedback({ url }: { url: string }) {
   const [state, setState] = useState<"idle" | "sent" | "error">("idle");
   const [error, setError] = useState("");
   const [pending, startTransition] = useTransition();
+  const t = useT();
 
   function submit(event: React.FormEvent) {
     event.preventDefault();
     if (helpful === null) return;
     startTransition(async () => {
-      const result = await postFeedback({ url, helpful, comment: comment || undefined });
+      const result = await postFeedback({ url, helpful, comment: comment || undefined }, t("feedbackFailed"));
       if (result.ok) setState("sent");
       else {
         setState("error");
@@ -49,7 +54,7 @@ export function DocFeedback({ url }: { url: string }) {
   if (state === "sent") {
     return (
       <p role="status" className="text-sm text-foreground">
-        Thanks for your feedback.
+        {t("feedbackThanks")}
       </p>
     );
   }
@@ -72,17 +77,17 @@ export function DocFeedback({ url }: { url: string }) {
     <form onSubmit={submit} aria-labelledby={`${id}-q`} className="space-y-3">
       <div className="flex flex-wrap items-center gap-3">
         <p id={`${id}-q`} className="text-sm font-medium text-foreground">
-          Was this page helpful?
+          {t("feedbackQuestion")}
         </p>
         <div className="flex gap-2">
-          {choice(true, "Yes", ThumbsUp)}
-          {choice(false, "No", ThumbsDown)}
+          {choice(true, t("yes"), ThumbsUp)}
+          {choice(false, t("no"), ThumbsDown)}
         </div>
       </div>
       {helpful !== null ? (
         <div className="space-y-2">
           <label htmlFor={`${id}-comment`} className="block text-sm text-foreground">
-            {helpful ? "What worked well? (optional)" : "What was missing or unclear? (optional)"}
+            {helpful ? t("feedbackGood") : t("feedbackBad")}
           </label>
           <textarea
             id={`${id}-comment`}
@@ -96,7 +101,7 @@ export function DocFeedback({ url }: { url: string }) {
             )}
           />
           <Button type="submit" size="sm" disabled={pending}>
-            {pending ? "Sending…" : "Send feedback"}
+            {pending ? t("sending") : t("sendFeedback")}
           </Button>
         </div>
       ) : null}

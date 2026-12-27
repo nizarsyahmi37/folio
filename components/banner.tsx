@@ -13,7 +13,15 @@ function hideScript(id: string) {
 }
 
 /** Site-wide notice from `siteConfig.banner`. */
-export function Banner({ banner }: { banner?: SiteBanner }) {
+export function Banner({
+  banner,
+  label = "Announcement",
+  dismissLabel,
+}: {
+  banner?: SiteBanner;
+  label?: string;
+  dismissLabel?: string;
+}) {
   if (!banner) return null;
   return (
     <>
@@ -22,7 +30,7 @@ export function Banner({ banner }: { banner?: SiteBanner }) {
       ) : null}
       <div
         role="region"
-        aria-label="Announcement"
+        aria-label={label}
         className="folio-banner relative flex print:hidden min-h-11 items-center justify-center border-b border-border bg-muted px-12 py-2 text-center text-sm text-foreground"
       >
         <p>
@@ -39,7 +47,7 @@ export function Banner({ banner }: { banner?: SiteBanner }) {
             </>
           ) : null}
         </p>
-        {banner.dismissible ? <BannerDismiss storageKey={bannerStorageKey(banner.id)} /> : null}
+        {banner.dismissible ? <BannerDismiss storageKey={bannerStorageKey(banner.id)} label={dismissLabel} /> : null}
       </div>
     </>
   );

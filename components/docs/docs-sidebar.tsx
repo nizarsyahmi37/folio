@@ -9,6 +9,7 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
+import { useT } from "@/components/i18n-provider";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { focusRing, touchTarget, touchTargetRow } from "@/lib/a11y";
 import type { NavFolder, NavItem } from "@/lib/docs";
@@ -25,6 +26,7 @@ type Ctx = {
   icons: SidebarIcons;
   openState: Record<string, boolean>;
   setOpenState: (id: string, open: boolean) => void;
+  t: ReturnType<typeof useT>;
 };
 
 function Icon({ name, icons }: { name?: string; icons: SidebarIcons }) {
@@ -89,7 +91,7 @@ function SidebarNode({ item, ctx }: { item: NavItem; ctx: Ctx }) {
       <a href={item.href} target="_blank" rel="noopener noreferrer" className={className}>
         {item.title}
         <ExternalLink aria-hidden className="size-3.5 shrink-0" />
-        <span className="sr-only">(opens in a new tab)</span>
+        <span className="sr-only">{ctx.t("newTab")}</span>
       </a>
     ) : (
       <Link href={item.href} className={className}>
@@ -156,15 +158,15 @@ function SidebarFolder({ item, ctx }: { item: NavFolder; ctx: Ctx }) {
           )}
           aria-expanded={open}
           aria-controls={panelId}
-          aria-label={`${open ? "Collapse" : "Expand"} ${item.title} section`}
+          aria-label={ctx.t(open ? "collapseSection" : "expandSection", { title: item.title })}
         >
           <ChevronRight
             aria-hidden
-            className={cn("size-4 transition-transform", open && "rotate-90")}
+            className={cn("size-4 transition-transform", open ? "rotate-90" : "rtl:rotate-180")}
           />
         </CollapsibleTrigger>
       </div>
-      <CollapsibleContent id={panelId} className="ml-2 border-l border-sidebar-border pl-2">
+      <CollapsibleContent id={panelId} className="ms-2 border-s border-sidebar-border ps-2">
         <div className="flex flex-col gap-0.5 py-1">
           {item.children.map((child) => (
             <SidebarNode key={child.name} item={child} ctx={ctx} />
@@ -187,9 +189,10 @@ export function RootSwitcher({
   icons: SidebarIcons;
   className?: string;
 }) {
+  const t = useT();
   if (roots.length === 0) return null;
   return (
-    <nav aria-label="Sections" className={cn("flex flex-col gap-0.5", className)}>
+    <nav aria-label={t("sections")} className={cn("flex flex-col gap-0.5", className)}>
       {roots.map((root) => {
         const href = rootHref(root);
         if (!href) return null;
@@ -229,6 +232,7 @@ export function DocsSidebar({
   footer?: ReactNode;
 }) {
   const pathname = usePathname();
+  const t = useT();
   const navRef = useRef<HTMLElement>(null);
   const [rawOpen, setRawOpen] = useLocalStorage(OPEN_KEY);
   const openState = useMemo<Record<string, boolean>>(() => {
@@ -245,6 +249,7 @@ export function DocsSidebar({
     icons,
     openState,
     setOpenState: (id, open) => setRawOpen(JSON.stringify({ ...openState, [id]: open })),
+    t,
   };
 
   // Keep the current page in view when the list is long.
@@ -262,7 +267,7 @@ export function DocsSidebar({
         {showRoots ? (
           <RootSwitcher roots={roots} active={active} icons={icons} className="border-b border-sidebar-border pb-3" />
         ) : null}
-        <nav ref={navRef} aria-label={active ? active.title : "Documentation"} className="flex flex-col gap-1">
+        <nav ref={navRef} aria-label={active ? active.title : t("documentation")} className="flex flex-col gap-1">
           {items.map((item) => (
             <SidebarNode key={item.name} item={item} ctx={ctx} />
           ))}

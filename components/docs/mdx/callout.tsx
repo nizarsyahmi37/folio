@@ -22,15 +22,15 @@ const ALIASES: Record<string, CalloutType> = {
 };
 
 const STYLES: Record<CalloutType, { label: string; icon: LucideIcon; accent: string }> = {
-  info: { label: "Note", icon: Info, accent: "border-l-callout-info text-callout-info" },
-  tip: { label: "Tip", icon: Lightbulb, accent: "border-l-callout-tip text-callout-tip" },
+  info: { label: "Note", icon: Info, accent: "border-s-callout-info text-callout-info" },
+  tip: { label: "Tip", icon: Lightbulb, accent: "border-s-callout-tip text-callout-tip" },
   important: {
     label: "Important",
     icon: MessageSquareWarning,
-    accent: "border-l-callout-important text-callout-important",
+    accent: "border-s-callout-important text-callout-important",
   },
-  warning: { label: "Warning", icon: CircleAlert, accent: "border-l-callout-warning text-callout-warning" },
-  danger: { label: "Caution", icon: OctagonAlert, accent: "border-l-callout-danger text-callout-danger" },
+  warning: { label: "Warning", icon: CircleAlert, accent: "border-s-callout-warning text-callout-warning" },
+  danger: { label: "Caution", icon: OctagonAlert, accent: "border-s-callout-danger text-callout-danger" },
 };
 
 export function resolveCalloutType(type?: string): CalloutType {
@@ -47,21 +47,25 @@ export function resolveCalloutType(type?: string): CalloutType {
 export function Callout({
   title,
   type,
+  labels,
   children,
 }: {
   title?: ReactNode;
   type?: string;
+  /** The type labels in the page's language. */
+  labels?: Partial<Record<CalloutType, string>>;
   children: ReactNode;
 }) {
   const kind = resolveCalloutType(type);
-  const { label, icon: Icon, accent } = STYLES[kind];
+  const { icon: Icon, accent } = STYLES[kind];
+  const label = labels?.[kind] ?? STYLES[kind].label;
 
   return (
     <div
       role="note"
       data-callout={kind}
       className={cn(
-        "not-prose my-8 flex gap-3 rounded-md border border-l-4 border-border bg-muted px-5 py-4 text-sm",
+        "not-prose my-8 flex gap-3 rounded-md border border-s-4 border-border bg-muted px-5 py-4 text-sm",
         accent
       )}
     >
