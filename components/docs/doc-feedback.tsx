@@ -3,9 +3,26 @@
 import { ThumbsDown, ThumbsUp } from "lucide-react";
 import { useId, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
-import { sendFeedback } from "@/lib/feedback/action";
+import type { FeedbackResult } from "@/lib/feedback/send";
 import { focusRing } from "@/lib/a11y";
 import { cn } from "@/lib/utils";
+
+async function postFeedback(body: {
+  url: string;
+  helpful: boolean;
+  comment?: string;
+}): Promise<FeedbackResult> {
+  try {
+    const response = await fetch("/api/feedback", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    return (await response.json()) as FeedbackResult;
+  } catch {
+    return { ok: false, error: "Feedback could not be sent. Try again later." };
+  }
+}
 
 /** "Was this page helpful?" with an optional comment. */
 export function DocFeedback({ url }: { url: string }) {
@@ -20,7 +37,7 @@ export function DocFeedback({ url }: { url: string }) {
     event.preventDefault();
     if (helpful === null) return;
     startTransition(async () => {
-      const result = await sendFeedback({ url, helpful, comment: comment || undefined });
+      const result = await postFeedback({ url, helpful, comment: comment || undefined });
       if (result.ok) setState("sent");
       else {
         setState("error");

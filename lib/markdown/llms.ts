@@ -1,9 +1,30 @@
 import type { DocPage, NavItem, NavPage } from "@/lib/source/loader";
+import { isStaticExport } from "@/lib/static-export";
 import { pageToMarkdown } from "./to-markdown";
 
-/** `/docs` → `/docs.md`, `/docs/a/b` → `/docs/a/b.md`. */
-export function markdownHref(href: string): string {
-  return `${href}.md`;
+/**
+ * Where a page's Markdown is linked: `/docs` → `/docs.md`, `/docs/a/b` →
+ * `/docs/a/b.md` (rewritten by the proxy). A static export has no proxy, so
+ * there it is the file itself: `/llms.md/index.md`, `/llms.md/a/b.md`.
+ */
+export function markdownHref(href: string, staticExport = isStaticExport): string {
+  if (!staticExport) return `${href}.md`;
+  const rest = href.replace(/^\/docs\/?/, "");
+  return `/llms.md/${rest || "index"}.md`;
+}
+
+/** Slug segments for the Markdown route in a static export, ending in `.md`. */
+export function markdownFileSlug(slug: string[]): string[] {
+  if (slug.length === 0) return ["index.md"];
+  return [...slug.slice(0, -1), `${slug[slug.length - 1]}.md`];
+}
+
+/** Undoes `markdownFileSlug`; other slugs are returned as they are. */
+export function pageSlugFromMarkdown(slug: string[]): string[] {
+  const last = slug[slug.length - 1];
+  if (!last?.endsWith(".md")) return slug;
+  const name = last.slice(0, -3);
+  return name === "index" && slug.length === 1 ? [] : [...slug.slice(0, -1), name];
 }
 
 /** The site URL without a trailing slash. */
@@ -103,7 +124,9 @@ export function buildLlmsTxt(tree: NavItem[], pages: DocPage[], site: Site): str
   return [
     `# ${site.name}`,
     `> ${site.description}`,
-    `Every page is also available as Markdown: add \`.md\` to its URL, or ask for \`text/markdown\` in the \`Accept\` header. All pages in one file: ${site.baseUrl}/llms-full.txt`,
+    isStaticExport
+      ? `Every page is also available as Markdown at the links below. All pages in one file: ${site.baseUrl}/llms-full.txt`
+      : `Every page is also available as Markdown: add \`.md\` to its URL, or ask for \`text/markdown\` in the \`Accept\` header. All pages in one file: ${site.baseUrl}/llms-full.txt`,
     ...sections,
   ].join("\n\n") + "\n";
 }

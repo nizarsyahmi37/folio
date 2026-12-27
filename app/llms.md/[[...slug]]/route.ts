@@ -1,16 +1,24 @@
 import { getAllDocSlugs, getDocBySlug } from "@/lib/docs";
-import { getPageMarkdown, siteOrigin } from "@/lib/markdown/llms";
+import {
+  getPageMarkdown,
+  markdownFileSlug,
+  pageSlugFromMarkdown,
+  siteOrigin,
+} from "@/lib/markdown/llms";
 import { siteConfig } from "@/lib/site-config";
+import { isStaticExport } from "@/lib/static-export";
 
 // Each page's Markdown, built at build time. Reached as `/docs/x.md` or
-// with `Accept: text/markdown` (see proxy.ts).
+// with `Accept: text/markdown` (see proxy.server.ts). A static export writes
+// files ending in `.md` instead (`/llms.md/x.md`), which hosts serve as is.
 export function generateStaticParams() {
-  return getAllDocSlugs();
+  const slugs = getAllDocSlugs();
+  return isStaticExport ? slugs.map(({ slug }) => ({ slug: markdownFileSlug(slug) })) : slugs;
 }
 
 export async function GET(_request: Request, { params }: { params: Promise<{ slug?: string[] }> }) {
   const { slug } = await params;
-  const page = getDocBySlug(slug ?? []);
+  const page = getDocBySlug(pageSlugFromMarkdown(slug ?? []));
   if (!page) {
     return new Response("Not found\n", {
       status: 404,

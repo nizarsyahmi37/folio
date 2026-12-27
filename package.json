@@ -8,6 +8,7 @@
     "dev": "next dev",
     "prebuild": "npm run validate-links",
     "build": "next build",
+    "build:static": "npm run validate-links && node scripts/build-static.mjs",
     "start": "next start",
     "lint": "eslint",
     "verify:a11y": "node scripts/verify-contrast.mjs && node scripts/verify-ui-source.mjs",

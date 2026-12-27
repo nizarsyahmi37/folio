@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createLoader } from "@/lib/source/loader";
 import { memorySource } from "@/lib/source/test-utils";
-import { buildLlmsFull, buildLlmsTxt, readingOrder } from "./llms";
+import { buildLlmsFull, buildLlmsTxt, markdownFileSlug, markdownHref, pageSlugFromMarkdown, readingOrder } from "./llms";
 
 const docs = createLoader(
   memorySource({
@@ -35,5 +35,24 @@ describe("buildLlmsFull", () => {
     expect(full.indexOf("# Home")).toBeLessThan(full.indexOf("# Setup"));
     expect(full).toContain("# Setup\n\nSource: https://docs.test/docs/guides/setup\n\n> Install it.\n\nRun it.\n");
     expect(full).not.toContain("WIP");
+  });
+});
+
+describe("Markdown paths", () => {
+  it("adds .md to the page URL, or points at the exported file", () => {
+    expect(markdownHref("/docs", false)).toBe("/docs.md");
+    expect(markdownHref("/docs/a/b", false)).toBe("/docs/a/b.md");
+    expect(markdownHref("/docs", true)).toBe("/llms.md/index.md");
+    expect(markdownHref("/docs/a/b", true)).toBe("/llms.md/a/b.md");
+  });
+
+  it("maps page slugs to exported file names and back", () => {
+    for (const slug of [[], ["a"], ["a", "b"], ["index", "x"]]) {
+      expect(pageSlugFromMarkdown(markdownFileSlug(slug))).toEqual(slug);
+    }
+    expect(markdownFileSlug([])).toEqual(["index.md"]);
+    expect(markdownFileSlug(["a", "b"])).toEqual(["a", "b.md"]);
+    // A slug without .md (a request rewritten by the proxy) is kept.
+    expect(pageSlugFromMarkdown(["a", "b"])).toEqual(["a", "b"]);
   });
 });

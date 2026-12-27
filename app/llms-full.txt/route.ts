@@ -8,3 +8,8 @@ export async function GET() {
   const text = await buildLlmsFull(readingOrder(flat, pages), siteOrigin(siteConfig.url));
   return new Response(text, { headers: { "Content-Type": "text/plain; charset=utf-8" } });
 }
+
+// Lets `output: "export"` write this route as a file.
+export function generateStaticParams() {
+  return [{}];
+}

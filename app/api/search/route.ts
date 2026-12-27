@@ -6,3 +6,8 @@ import { buildSearchIndex } from "@/lib/search/build-index";
 export async function GET() {
   return Response.json(buildSearchIndex(getDocs().pages));
 }
+
+// Lets `output: "export"` write this route as a file.
+export function generateStaticParams() {
+  return [{}];
+}

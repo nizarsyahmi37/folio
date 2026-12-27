@@ -1,6 +1,7 @@
 import { SquarePen } from "lucide-react";
 import { DocFeedback } from "@/components/docs/doc-feedback";
 import type { DocPage } from "@/lib/docs";
+import { isFeedbackEnabled } from "@/lib/feedback/send";
 import { siteConfig } from "@/lib/site-config";
 
 /** Last updated date, "Edit on GitHub" and page feedback. */
@@ -9,7 +10,7 @@ export function DocFooter({ doc }: { doc: DocPage }) {
   const editUrl = repo
     ? `https://github.com/${repo.owner}/${repo.name}/edit/${repo.branch}/${repo.dir}/${doc.path}`
     : null;
-  const feedback = Boolean(process.env.FEEDBACK_WEBHOOK_URL);
+  const feedback = isFeedbackEnabled();
   const updated = doc.lastModified;
 
   if (!editUrl && !updated && !feedback) return null;

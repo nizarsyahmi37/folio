@@ -12,3 +12,8 @@ export function GET() {
   });
   return new Response(text, { headers: { "Content-Type": "text/plain; charset=utf-8" } });
 }
+
+// Lets `output: "export"` write this route as a file.
+export function generateStaticParams() {
+  return [{}];
+}

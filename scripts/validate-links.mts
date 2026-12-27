@@ -19,7 +19,7 @@ function appRoutes(dir: string, prefix = ""): string[] {
   const routes: string[] = [];
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     if (!entry.isDirectory()) {
-      if (/^(page|route)\.(tsx?|jsx?|mdx)$/.test(entry.name)) routes.push(prefix || "/");
+      if (/^(page|route)(\.(server|export))?\.(tsx?|jsx?|mdx)$/.test(entry.name)) routes.push(prefix || "/");
       continue;
     }
     const name = entry.name;

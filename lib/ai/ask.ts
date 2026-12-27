@@ -1,9 +1,10 @@
 import { z } from "zod";
 import type { ServerSearchResult } from "@/lib/search/server";
+import { isStaticExport } from "@/lib/static-export";
 
-/** Ask AI is on when the server has an Anthropic API key. */
+/** Ask AI is on when the server has an Anthropic API key (never in a static export). */
 export function isAskAiEnabled(): boolean {
-  return Boolean(process.env.ANTHROPIC_API_KEY);
+  return Boolean(process.env.ANTHROPIC_API_KEY) && !isStaticExport;
 }
 
 /** `ASK_AI_MODEL` overrides the model. */
