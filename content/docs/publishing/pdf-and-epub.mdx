@@ -1,0 +1,40 @@
+---
+title: PDF and EPUB
+description: Download the docs as one PDF or an e-book.
+---
+
+# PDF and EPUB
+
+The whole of the docs, in reading order, can be saved as a single file for offline reading or for people who prefer print.
+
+## Print page
+
+`/print` shows every docs page on one page, with a cover and a table of contents. Printing it from a browser gives a book-like document: each page starts on a new sheet, and code blocks and tables are not split. It is kept out of search engines.
+
+## PDF
+
+```npm
+npm run build && npm run export:pdf
+```
+
+This prints `/print` to `docs.pdf` with page numbers, using Chrome, Chromium or Microsoft Edge from your computer. It needs Node.js 22 or later.
+
+| Option | |
+| --- | --- |
+| `--out <file>` | Where to write the PDF. Default `docs.pdf`. |
+| `--url <url>` | Print a running site, such as `https://docs.example.com`, instead of starting the local build. |
+| `CHROME_PATH` | Path to the browser, if it is not found. |
+
+```npm
+npm run export:pdf -- --url https://docs.example.com --out handbook.pdf
+```
+
+## EPUB
+
+```npm
+npm run export:epub
+```
+
+This writes `<site name>-docs.epub`, one chapter per page, for e-readers and apps such as Apple Books. It is built from the same Markdown agents get, so components appear in their plain form: callouts become labeled quotes, and each tab is shown under its label. Images from `content/` and `public/` are included; remote images become links.
+
+Pass `--out <file>` to choose the file name. Set `NEXT_PUBLIC_SITE_URL` so links to pages outside the book point at the live site.

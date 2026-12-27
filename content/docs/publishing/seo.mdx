@@ -1,0 +1,54 @@
+---
+title: Search and social
+description: Canonical URLs, social cards, structured data, the sitemap and robots.txt.
+keywords: [SEO, Open Graph, sitemap]
+---
+
+# Search and social
+
+Every page gets the tags search engines and link previews look for. Set your site's address first, since all of them are built from it:
+
+```bash title=".env.local"
+NEXT_PUBLIC_SITE_URL=https://docs.example.com
+```
+
+## Page metadata
+
+Each docs page, blog post and listing sets:
+
+- A canonical URL, so copies of the page on other addresses count as this one.
+- Open Graph and Twitter cards with the title, description and an image.
+- `article` details for docs and posts: when it was published or last changed, authors and tags.
+- `keywords` from the frontmatter.
+- `noindex` for pages marked `draft: true`. They are still built and reachable by URL.
+
+```mdx title="content/docs/guides/setup.mdx"
+---
+title: Setup
+description: Install the CLI and sign in.
+keywords: [install, CLI]
+image: /setup-card.png
+---
+```
+
+## Social images
+
+Pages without an `image` get one drawn at build time: the site name, the page's section, its title and description, in Source Serif on the site's paper color. It lives next to the page's URL:
+
+| Page | Image |
+| --- | --- |
+| `/` | `/og/index.png` |
+| `/docs/guides/setup` | `/og/docs/guides/setup.png` |
+| `/blog/hello` | `/og/blog/hello.png` |
+
+Change the design in `app/og/[...slug]/route.tsx`.
+
+## Structured data
+
+Docs pages carry JSON-LD for a `TechArticle` and its `BreadcrumbList`, and blog posts for a `BlogPosting`. Search engines use it for richer results. Check a page with [Google's Rich Results Test](https://search.google.com/test/rich-results).
+
+## Sitemap and robots.txt
+
+`/sitemap.xml` lists every published page: the home page, docs, blog posts, tag pages and the changelog, with the date each docs page last changed in Git.
+
+`/robots.txt` lets crawlers read everything except `/api/` and `/print`, and points them at the sitemap.

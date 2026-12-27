@@ -23,6 +23,8 @@ curl -H "Accept: text/markdown" https://docs.example.com/docs/getting-started
 
 Each page also names its Markdown version in the HTML, as `<link rel="alternate" type="text/markdown">`.
 
+A [static export](/docs/publishing/static-export) has no server to answer these, so there the Markdown is at `/llms.md/<page>.md` instead, and the links and buttons point there.
+
 The Markdown is made at build time from the same MDX as the page:
 
 | In MDX | In Markdown |

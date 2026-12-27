@@ -1,8 +1,30 @@
 {
-  "index": { "title": "Introduction", "order": 1 },
-  "getting-started": { "title": "Getting started", "order": 2 },
-  "writing": { "title": "Writing", "order": 3 },
-  "components": { "title": "Components", "order": 4 },
-  "site": { "title": "Site", "order": 5 },
-  "ai": { "title": "AI and agents", "order": 6 }
+  "index": {
+    "title": "Introduction",
+    "order": 1
+  },
+  "getting-started": {
+    "title": "Getting started",
+    "order": 2
+  },
+  "writing": {
+    "title": "Writing",
+    "order": 3
+  },
+  "components": {
+    "title": "Components",
+    "order": 4
+  },
+  "site": {
+    "title": "Site",
+    "order": 5
+  },
+  "ai": {
+    "title": "AI and agents",
+    "order": 6
+  },
+  "publishing": {
+    "title": "Publishing",
+    "order": 7
+  }
 }

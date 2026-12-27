@@ -1,0 +1,39 @@
+---
+title: Static export
+description: Build the whole site as plain files for any static host.
+---
+
+# Static export
+
+Folio can be built as plain HTML, CSS and JavaScript files, for hosts without a Node.js server such as GitHub Pages, Cloudflare Pages or an S3 bucket:
+
+```npm
+npm run build:static
+```
+
+The site is written to `out/`. Try it locally with:
+
+```npm
+npx serve out
+```
+
+## What changes
+
+A static site has no server, so a few things work differently:
+
+| Feature | `npm run build` | `npm run build:static` |
+| --- | --- | --- |
+| Pages, search, blog, changelog, feeds | ✓ | ✓ |
+| Social images, sitemap, robots.txt | ✓ | ✓ |
+| `llms.txt`, `llms-full.txt` | ✓ | ✓ |
+| Markdown pages | `/docs/setup.md`, or `Accept: text/markdown` | `/llms.md/setup.md` |
+| Page feedback | ✓ when `FEEDBACK_WEBHOOK_URL` is set | Hidden |
+| Ask AI | ✓ when `ANTHROPIC_API_KEY` is set | Hidden |
+| MCP server | `/api/mcp` | Not available |
+| Unknown URLs | 404 page | `out/404.html`, on hosts that use it |
+
+The "Copy Markdown" button, `llms.txt` and the `<link rel="alternate">` on each page point at the right Markdown address either way.
+
+## Images
+
+Images are not resized when exporting, since that needs a server. Keep large screenshots reasonably sized before adding them.

@@ -85,16 +85,22 @@ Or list the order explicitly, with separators and links:
 
 **Search** — ⌘K / Ctrl K or `/`. Runs in the browser from an index built at `/api/search`; no service needed.
 
+**Blog and changelog** — MDX in [`content/blog/`](content/blog/) (`date`, `author`, `tags`) and [`content/changelog/`](content/changelog/) (`version`, `date`) become `/blog`, tag pages and a `/changelog` timeline, with RSS and Atom feeds at `/blog/rss.xml`, `/blog/atom.xml` and `/changelog/rss.xml`.
+
+**SEO** — canonical URLs, Open Graph and Twitter cards, a generated social image per page (`/og/…png`), JSON-LD, `/sitemap.xml` and `/robots.txt`. Set `NEXT_PUBLIC_SITE_URL` so they point at your domain.
+
 The docs site itself (`npm run dev`, then `/docs`) covers each of these in detail.
 
 ## Project layout
 
 ```
 content/docs/     # Your MDX (edit here)
+content/blog/     # Blog posts
+content/changelog/ # One file per release
 lib/docs.ts       # Loads content from disk (swap for CMS/API later)
 lib/site-config.ts
 components/docs/  # Sidebar, TOC, pager, MDX
-app/              # Routes: home, docs, dashboard
+app/              # Routes: home, docs, blog, changelog, dashboard
 ```
 
 **pnpm** — pnpm ignores npm's `overrides`, so sites made by `create-folio` include a `pnpm-workspace.yaml` with the same overrides in pnpm's form, and allow esbuild's install script. In a pnpm workspace those settings belong in the workspace root's `pnpm-workspace.yaml`. If TypeScript still reports a module as missing after you install it, delete `tsconfig.tsbuildinfo`: the incremental cache can keep an earlier failed lookup.
@@ -107,6 +113,10 @@ npm start
 ```
 
 Works on Vercel and any Node host. Set `NEXT_PUBLIC_SITE_URL` to your public URL. For "Last updated" dates from git history, build from a full clone (`fetch-depth: 0` on GitHub Actions, `VERCEL_DEEP_CLONE=true` on Vercel).
+
+**Static hosting** — `npm run build:static` writes the whole site as plain files to `out/`, for GitHub Pages, Cloudflare Pages or a bucket. Page feedback, Ask AI and the MCP server need a server, so they are left out there.
+
+**PDF and EPUB** — `npm run export:pdf` (after `npm run build`; uses your installed Chrome, Chromium or Edge, Node.js 22+) prints every page to `docs.pdf`, and `npm run export:epub` writes an e-book. `/print` is the same content as one printable page.
 
 ## Google AdSense (optional)
 

@@ -1,0 +1,71 @@
+---
+title: Blog and changelog
+description: Posts with authors and tags, a release timeline, and feeds for both.
+---
+
+# Blog and changelog
+
+Next to the docs, Folio has a blog at `/blog` and a changelog at `/changelog`. Both are folders of MDX files, and use the same components as the docs.
+
+## Blog posts
+
+Add a file to `content/blog`. Its name is the URL: `content/blog/hello.mdx` is `/blog/hello`.
+
+```mdx title="content/blog/hello.mdx"
+---
+title: Hello
+description: The first post.
+date: 2026-12-24
+author: Ada Lovelace
+tags: [Announcements]
+---
+
+Write the post here.
+```
+
+<TypeTable
+  type={{
+    title: { type: "string", required: true },
+    date: { type: "date", description: "`2026-12-24` or a full ISO date.", required: true },
+    description: { type: "string", description: "Shown in the list, feeds and link previews." },
+    author: { type: "string | string[]" },
+    authors: { type: "string[]", description: "Same as `author`, for several people." },
+    tags: { type: "string[]", description: "Each tag gets a page at `/blog/tags/<tag>`." },
+    image: { type: "string", description: "Social preview image; one is generated otherwise." },
+    draft: { type: "boolean", description: "Left out of the list, tags, feeds and sitemap. The page is still built." },
+    lang: { type: "string", description: "Language of the post, if it differs from the site." },
+  }}
+/>
+
+Posts are listed newest first. Images next to a post work like they do in the docs: `![Cover](./hello/cover.png)`.
+
+## Changelog
+
+Each release is a file in `content/changelog`, shown newest first on one page:
+
+```mdx title="content/changelog/1-2-0.mdx"
+---
+title: Faster search
+version: 1.2.0
+date: 2026-12-20
+---
+
+- Search results appear as you type
+- Fixed the sidebar on narrow screens
+```
+
+Every entry has its own anchor, named after the file: `/changelog#1-2-0`. Set `draft: true` to keep an entry off the page until it ships.
+
+## Feeds
+
+| Feed | URL |
+| --- | --- |
+| Blog, RSS 2.0 | `/blog/rss.xml` |
+| Blog, Atom | `/blog/atom.xml` |
+| Changelog, RSS 2.0 | `/changelog/rss.xml` |
+
+The blog and changelog pages link to their feeds, so feed readers find them from the page URL.
+
+## Links
+
+The [link checker](/docs/site/link-checking) reads posts and changelog entries too, so a link from a post to a docs page that was renamed fails the build.
