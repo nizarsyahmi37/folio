@@ -1,5 +1,6 @@
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { Suspense } from "react";
+import { Languages } from "lucide-react";
 import { DocPageSkeleton } from "@/components/docs/doc-page-skeleton";
 import { DocFooter } from "@/components/docs/doc-footer";
 import { DocsBreadcrumb } from "@/components/docs/docs-breadcrumb";
@@ -10,94 +11,123 @@ import { PageActions } from "@/components/docs/page-actions";
 import { TwoslashPopups } from "@/components/docs/twoslash-popups";
 import { AdSlot } from "@/components/ads/ad-slot";
 import { hasAdsensePlacement } from "@/lib/ads-config";
-import { getAdjacentDocs, getAllDocSlugs, getBreadcrumbs, getDocBySlug } from "@/lib/docs";
+import {
+  docSocialImage,
+  getAdjacentDocs,
+  getAllDocSlugs,
+  getAlternates,
+  getBreadcrumbs,
+  getDocBySlug,
+  isFallback,
+} from "@/lib/docs";
+import { docsBase, i18n, isMultilingual, languageNameIn, prefixedLanguages, textDirection } from "@/lib/i18n";
+import { createTranslator } from "@/lib/i18n/messages";
 import { markdownHref, siteOrigin } from "@/lib/markdown/llms";
 import { compileDoc } from "@/lib/mdx/compile";
 import { articleData, breadcrumbList, graph, jsonLd, pageMetadata } from "@/lib/seo";
 import { siteConfig } from "@/lib/site-config";
 import { cn } from "@/lib/utils";
 
-type PageProps = {
+/** The docs page shared by `/docs/…` and `/[lang]/docs/…`; each route passes its language. */
+type Props = {
+  lang: string;
   params: Promise<{ slug?: string[] }>;
+  /** Served at `/docs/…`; with `hideLocale: "never"` these pages move to `/en/docs/…`. */
+  unprefixed?: boolean;
 };
 
-export async function generateStaticParams() {
-  return getAllDocSlugs();
+export function docStaticParams(lang: string) {
+  return getAllDocSlugs(lang);
 }
 
-export async function generateMetadata({ params }: PageProps) {
+export async function docMetadata({ lang, params }: Props) {
   const { slug } = await params;
-  const doc = getDocBySlug(slug ?? []);
+  const doc = getDocBySlug(slug ?? [], lang);
 
   if (!doc) {
     return { title: "Not found" };
   }
 
   const { frontmatter } = doc;
+  const fallback = isFallback(doc, lang);
+  const languages = getAlternates(doc.slug);
   const metadata = pageMetadata({
     title: frontmatter.title,
     description: frontmatter.description,
-    href: doc.href,
+    // An untranslated page points search engines at the original.
+    href: fallback ? (getDocBySlug(doc.slug, doc.language)?.href ?? doc.href) : doc.href,
     type: "article",
-    image: frontmatter.image,
+    image: docSocialImage(doc, lang),
     keywords: frontmatter.keywords,
     draft: frontmatter.draft,
     modified: doc.lastModified,
+    lang: isMultilingual() ? lang : undefined,
   });
   return {
     ...metadata,
     alternates: {
       ...metadata.alternates,
+      ...(Object.keys(languages).length > 1 && {
+        languages: { ...languages, ...(languages[i18n.defaultLanguage] && { "x-default": languages[i18n.defaultLanguage] }) },
+      }),
       // <link rel="alternate" type="text/markdown">, for agents.
       types: { "text/markdown": markdownHref(doc.href) },
     },
   };
 }
 
-export default function DocPage({ params }: PageProps) {
+export function DocPage(props: Props) {
   return (
     <Suspense fallback={<DocPageSkeleton />}>
-      <DocPageContent params={params} />
+      <DocPageContent {...props} />
     </Suspense>
   );
 }
 
-async function DocPageContent({ params }: PageProps) {
+async function DocPageContent({ lang, params, unprefixed }: Props) {
   const { slug } = await params;
-  const doc = getDocBySlug(slug ?? []);
+  const doc = getDocBySlug(slug ?? [], lang);
 
   if (!doc) {
     notFound();
   }
+  // The proxy redirects first where there is one; this covers static hosts.
+  if (unprefixed && prefixedLanguages().includes(lang)) permanentRedirect(doc.href);
 
-  const { prev, next } = getAdjacentDocs(doc.slug);
-  const crumbs = getBreadcrumbs(doc.slug);
+  const t = createTranslator(lang);
+  // The language the text is written in: the page's own, or the default
+  // language's when it is not translated yet.
+  const contentLang = doc.language ?? lang;
+  const fallback = isFallback(doc, lang);
+  const { prev, next } = getAdjacentDocs(doc.slug, lang);
+  const crumbs = getBreadcrumbs(doc.slug, lang);
+  const home = { title: t("docsTitle"), href: docsBase(lang) };
   const structuredData = graph(
     articleData({
       type: "TechArticle",
       title: doc.frontmatter.title,
       description: doc.frontmatter.description,
       href: doc.href,
-      image: doc.frontmatter.image,
+      image: docSocialImage(doc, lang),
       modified: doc.lastModified,
       keywords: doc.frontmatter.keywords,
-      lang: doc.frontmatter.lang,
+      lang: doc.frontmatter.lang ?? (isMultilingual() ? contentLang : undefined),
     }),
-    breadcrumbList([
-      { title: "Knowledge", href: "/docs" },
-      ...crumbs,
-      { title: doc.frontmatter.title, href: doc.href },
-    ])
+    breadcrumbList([home, ...crumbs, { title: doc.frontmatter.title, href: doc.href }])
   );
   const showDocAds = doc.frontmatter.ads !== false;
   const sidebarAd = showDocAds && hasAdsensePlacement("docsSidebar");
   const articleAd = showDocAds && hasAdsensePlacement("docsArticle");
 
-  const { content, headings, math } = await compileDoc(doc.content, doc.filePath);
+  const { content, headings, math } = await compileDoc(doc.content, doc.filePath, contentLang, docsBase(lang));
   // `toc: false` hides the table of contents; `full: true` gives the article
   // the whole width (and drops the table of contents column).
   const showToc = doc.frontmatter.toc !== false && !doc.frontmatter.full;
   const full = doc.frontmatter.full === true;
+  // `lang` in frontmatter marks a page written in another language.
+  const textLang = doc.frontmatter.lang ?? (contentLang !== lang ? contentLang : undefined);
+  // English shown on an Arabic page still reads left to right.
+  const textDir = textLang && textDirection(textLang) !== textDirection(lang) ? textDirection(textLang) : undefined;
 
   return (
     <div
@@ -108,11 +138,10 @@ async function DocPageContent({ params }: PageProps) {
     >
       <article
         aria-labelledby="doc-title"
-        lang={doc.frontmatter.lang ?? undefined}
         className={cn("min-w-0 flex-1", full ? "max-w-none" : "max-w-[70ch]")}
       >
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
-          <DocsBreadcrumb title={doc.frontmatter.title} crumbs={crumbs} />
+          <DocsBreadcrumb title={doc.frontmatter.title} crumbs={crumbs} home={home} label={t("breadcrumb")} />
           {siteConfig.pageActions ? (
             <PageActions
               markdownPath={markdownHref(doc.href)}
@@ -125,6 +154,18 @@ async function DocPageContent({ params }: PageProps) {
           // JSON-LD for search engines; `jsonLd` escapes `<`.
           dangerouslySetInnerHTML={{ __html: jsonLd(structuredData) }}
         />
+        {fallback ? (
+          <p
+            role="note"
+            className="mt-6 flex items-start gap-2 rounded-md border border-border bg-muted px-4 py-3 text-sm text-foreground"
+          >
+            <Languages aria-hidden className="mt-0.5 size-4 shrink-0" />
+            {t("notTranslated", {
+              language: languageNameIn(lang, lang),
+              original: languageNameIn(contentLang, lang),
+            })}
+          </p>
+        ) : null}
         {showToc ? <DocsMobileToc headings={headings} /> : null}
         {/* React moves the stylesheet into <head>; only math pages load it. */}
         {math ? (
@@ -132,12 +173,14 @@ async function DocPageContent({ params }: PageProps) {
           <link rel="stylesheet" href="/katex/katex.min.css" precedence="default" />
         ) : null}
         {doc.content.includes("twoslash") ? <TwoslashPopups /> : null}
-        <div className={cn("folio-prose mt-8", full && "max-w-none")}>{content}</div>
+        <div lang={textLang} dir={textDir} className={cn("folio-prose mt-8", full && "max-w-none")}>
+          {content}
+        </div>
         {articleAd ? (
-          <AdSlot placement="docsArticle" className="mt-10 max-w-[70ch]" />
+          <AdSlot placement="docsArticle" className="mt-10 max-w-[70ch]" label={t("advertisement")} />
         ) : null}
-        <DocFooter doc={doc} />
-        <DocsPager prev={prev} next={next} />
+        <DocFooter doc={doc} lang={lang} />
+        <DocsPager prev={prev} next={next} labels={{ nav: t("pageNavigation"), previous: t("previous"), next: t("next") }} />
       </article>
       {showToc || sidebarAd ? (
         <aside
@@ -149,7 +192,7 @@ async function DocPageContent({ params }: PageProps) {
         >
           <div className="sticky top-24 space-y-8">
             {showToc ? <DocsToc headings={headings} /> : null}
-            {sidebarAd ? <AdSlot placement="docsSidebar" /> : null}
+            {sidebarAd ? <AdSlot placement="docsSidebar" label={t("advertisement")} /> : null}
           </div>
         </aside>
       ) : null}

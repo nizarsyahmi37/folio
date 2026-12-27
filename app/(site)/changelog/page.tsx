@@ -41,10 +41,10 @@ export default async function ChangelogPage() {
         </a>
       </div>
       {entries.length === 0 ? <p className="mt-10 text-muted-foreground">Nothing here yet.</p> : null}
-      <ol className="mt-12 space-y-16 border-l border-border">
+      <ol className="mt-12 space-y-16 border-s border-border">
         {entries.map(({ entry, content }) => (
-          <li key={entry.id} className="relative pl-8">
-            <span aria-hidden className="absolute top-2 -left-[5px] size-2.5 rounded-full bg-foreground" />
+          <li key={entry.id} className="relative ps-8">
+            <span aria-hidden className="absolute top-2 -start-[5px] size-2.5 rounded-full bg-foreground" />
             <article aria-labelledby={entry.id} className="scroll-mt-24">
               <p className="text-sm text-muted-foreground">
                 <time dateTime={entry.date.toISOString()}>{formatDate(entry.date)}</time>

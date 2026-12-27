@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { hasLanguageRoutes, validateI18n } from "./lib/i18n";
 
 // `npm run build:static` sets FOLIO_STATIC_EXPORT=1 to write the site as plain
 // files to out/ for any static host:
@@ -9,17 +10,23 @@ import type { NextConfig } from "next";
 //   versions. Every page renders once at build time either way.
 const staticExport = process.env.FOLIO_STATIC_EXPORT === "1";
 
+// Translated docs live in app/[lang]. Their files are named `*.i18n.tsx`
+// and only built when lib/i18n.ts serves a language under a prefix, so a
+// single-language site has no /[lang] route at all.
+validateI18n();
+const i18nExtensions = (...exts: string[]) => (hasLanguageRoutes() ? exts.map((ext) => `i18n.${ext}`) : []);
+
 const nextConfig: NextConfig = {
   ...(staticExport
     ? {
         output: "export",
         images: { unoptimized: true },
-        pageExtensions: ["tsx", "ts", "export.tsx", "export.ts"],
+        pageExtensions: ["tsx", "ts", "export.tsx", "export.ts", ...i18nExtensions("tsx", "ts", "export.tsx", "export.ts")],
         cacheComponents: false,
         partialPrefetching: false,
       }
     : {
-        pageExtensions: ["tsx", "ts", "server.tsx", "server.ts"],
+        pageExtensions: ["tsx", "ts", "server.tsx", "server.ts", ...i18nExtensions("tsx", "ts", "server.tsx", "server.ts")],
         cacheComponents: true,
         partialPrefetching: true,
       }),
@@ -27,6 +34,8 @@ const nextConfig: NextConfig = {
   // (marked turbopackIgnore), so ship the content with the docs routes.
   outputFileTracingIncludes: {
     "/docs/**/*": ["./content/docs/**/*"],
+    "/*/docs/**/*": ["./content/docs/**/*"],
+    "/api/search-index/*": ["./content/docs/**/*"],
     "/docs-assets/**/*": ["./content/docs/**/*"],
     "/katex/**/*": ["./node_modules/katex/dist/**/*"],
     // Markdown for agents. The MCP server and Ask AI read pages per request.
@@ -37,6 +46,9 @@ const nextConfig: NextConfig = {
     "/api/ask": ["./content/**/*"],
     "/og/**/*": ["./content/**/*", "./node_modules/@fontsource/source-serif-4/files/*-latin-*-normal.woff"],
   },
+  // 404 page for unmatched URLs: there is no top-level root layout to
+  // render app/not-found.tsx in (see app/global-not-found.tsx).
+  experimental: { globalNotFound: true },
   // Used by MDX plugins at build time (TS to JS, AutoTypeTable, Twoslash);
   // loaded from node_modules rather than bundled.
   serverExternalPackages: ["typescript", "twoslash"],

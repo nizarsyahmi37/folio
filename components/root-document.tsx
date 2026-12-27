@@ -1,14 +1,17 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
-import { Source_Serif_4 } from "next/font/google";
+import { Geist, Geist_Mono, Source_Serif_4 } from "next/font/google";
+import type { ReactNode } from "react";
 import { AdsenseScript } from "@/components/ads/adsense-script";
 import { Banner } from "@/components/banner";
+import { I18nProvider } from "@/components/i18n-provider";
 import { SearchProviderRoot } from "@/components/search/search-dialog";
 import { SkipLink } from "@/components/skip-link";
 import { ThemeProvider } from "@/components/theme-provider";
+import { docsBase, hasLanguageRoutes, textDirection } from "@/lib/i18n";
+import { getMessages } from "@/lib/i18n/messages";
 import { ogImageHref } from "@/lib/seo";
 import { siteConfig } from "@/lib/site-config";
-import "./globals.css";
+import "@/app/globals.css";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -26,7 +29,7 @@ const sourceSerif = Source_Serif_4({
   weight: ["400", "500", "600"],
 });
 
-export const metadata: Metadata = {
+export const siteMetadata: Metadata = {
   // Relative URLs in metadata (canonical, Open Graph images) resolve
   // against the site URL. Set NEXT_PUBLIC_SITE_URL where the site is built.
   metadataBase: new URL(siteConfig.url),
@@ -53,24 +56,35 @@ export const metadata: Metadata = {
 };
 
 /** UAAG 1.8.4 / WCAG 1.4.4 — do not restrict zoom or text scaling. */
-export const viewport: Viewport = {
+export const siteViewport: Viewport = {
   width: "device-width",
   initialScale: 1,
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+/**
+ * `<html>` and `<body>` for a root layout, in `lang`: the language and
+ * direction (WCAG 3.1.1), fonts, theme, search and interface text.
+ */
+export function RootDocument({ lang, children }: { lang: string; children: ReactNode }) {
+  const dir = textDirection(lang);
+  const messages = getMessages(lang);
   return (
     <html
-      lang="en"
+      lang={lang}
+      dir={dir}
       suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} ${sourceSerif.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-background font-sans text-foreground">
         <AdsenseScript />
-        <SkipLink />
-        <Banner banner={siteConfig.banner} />
+        <SkipLink label={messages.skipToContent} />
+        <Banner banner={siteConfig.banner} label={messages.announcement} dismissLabel={messages.dismissAnnouncement} />
         <ThemeProvider>
-          <SearchProviderRoot>{children}</SearchProviderRoot>
+          <I18nProvider value={{ lang, dir, docsHref: docsBase(lang), messages }}>
+            <SearchProviderRoot indexUrl={hasLanguageRoutes() ? `/api/search-index/${lang}` : "/api/search"}>
+              {children}
+            </SearchProviderRoot>
+          </I18nProvider>
         </ThemeProvider>
       </body>
     </html>

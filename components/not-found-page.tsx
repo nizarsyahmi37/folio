@@ -1,8 +1,14 @@
+"use client";
+
 import Link from "next/link";
 import { FolioLogo } from "@/components/folio-logo";
+import { useI18n, useT } from "@/components/i18n-provider";
 import { Button } from "@/components/ui/button";
 
-export default function NotFound() {
+/** The 404 page, in the language of the root layout it renders in. */
+export function NotFoundPage() {
+  const t = useT();
+  const { docsHref } = useI18n();
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
       <header className="border-b border-border">
@@ -16,18 +22,15 @@ export default function NotFound() {
         className="mx-auto flex max-w-lg flex-1 flex-col justify-center px-6 py-16"
       >
         <h1 className="font-serif text-3xl font-medium tracking-tight text-foreground">
-          Page not found
+          {t("notFoundTitle")}
         </h1>
-        <p className="mt-4 leading-relaxed text-muted-foreground">
-          This page does not exist or may have moved. Try the knowledge base or
-          return home.
-        </p>
+        <p className="mt-4 leading-relaxed text-muted-foreground">{t("notFoundText")}</p>
         <div className="mt-10 flex flex-wrap gap-3">
-          <Button nativeButton={false} render={<Link href="/docs" />}>
-            Knowledge base
+          <Button nativeButton={false} render={<Link href={docsHref} />}>
+            {t("knowledgeBase")}
           </Button>
           <Button variant="outline" nativeButton={false} render={<Link href="/" />}>
-            Home
+            {t("home")}
           </Button>
         </div>
       </main>
