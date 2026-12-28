@@ -91,6 +91,8 @@ Or list the order explicitly, with separators and links:
 
 **SEO** — canonical URLs, Open Graph and Twitter cards, a generated social image per page (`/og/…png`), JSON-LD, `/sitemap.xml` and `/robots.txt`. Set `NEXT_PUBLIC_SITE_URL` so they point at your domain.
 
+**API reference** — list OpenAPI 3, GraphQL or AsyncAPI files in [`lib/api/config.ts`](lib/api/config.ts) and `npm run generate:api` (also run before `dev` and `build`) writes a page per operation, type or channel: parameters, schemas, curl/JavaScript/Python samples, and a **Try it** panel that sends requests through an allow-listed proxy.
+
 The docs site itself (`npm run dev`, then `/docs`) covers each of these in detail.
 
 ## Project layout
@@ -99,9 +101,11 @@ The docs site itself (`npm run dev`, then `/docs`) covers each of these in detai
 content/docs/     # Your MDX (edit here)
 content/blog/     # Blog posts
 content/changelog/ # One file per release
+content/api/      # API descriptions (OpenAPI, GraphQL, AsyncAPI)
 lib/docs.ts       # Loads content from disk (swap for CMS/API later)
 lib/site-config.ts
 lib/i18n.ts       # Languages
+lib/api/          # API reference: config, generator, playground proxy
 components/docs/  # Sidebar, TOC, pager, MDX
 app/(site)/       # Routes: home, docs, blog, changelog, dashboard
 app/[lang]/       # Translated docs (/fr/docs), when there are languages

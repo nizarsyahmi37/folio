@@ -1,0 +1,103 @@
+---
+title: API reference
+description: Reference pages generated from OpenAPI, GraphQL and AsyncAPI descriptions.
+---
+
+# API reference
+
+Folio turns an API description into reference pages: one page per REST operation, per GraphQL query, mutation and type, and per AsyncAPI channel. The pages are ordinary MDX, so they show up in the sidebar, search, `llms.txt` and the Markdown versions like every other page.
+
+This site documents a small sample API three ways:
+
+- [REST API](/docs/api/rest), from an OpenAPI 3.1 file
+- [GraphQL API](/docs/api/graphql), from a GraphQL schema
+- [Events](/docs/api/events), from an AsyncAPI 3 file
+
+## Add your API
+
+1. Put the description in `content/api`, for example `content/api/openapi.yaml`. Files there ship with the server build, so pages that render on demand can read them.
+2. List it in `lib/api/config.ts`:
+
+   ```ts title="lib/api/config.ts"
+   export const apiConfig: ApiConfig = {
+     sources: [
+       { type: "openapi", file: "content/api/openapi.yaml", dir: "api/rest", title: "REST API" },
+     ],
+     playground: { enabled: true, allowedHosts: [] },
+   };
+   ```
+
+3. Run `npm run generate:api`. It also runs before `npm run dev` and `npm run build`, so you rarely need to run it yourself.
+
+Each source becomes a folder under `content/docs/<dir>`, with an overview page and a `meta.json` for the sidebar. Add the folder's parent to the parent `meta.json` like any other section.
+
+| Field | What it does |
+| --- | --- |
+| `type` | `openapi`, `graphql` or `asyncapi`. |
+| `file` | The description, from the project root. |
+| `dir` | The folder the pages go in, under `content/docs`. |
+| `title` | Sidebar title of the folder. Defaults to the API's own title. |
+| `groupBy` | OpenAPI only: `tag` (default) makes a folder per tag; `none` keeps every operation in one folder. |
+
+<Callout type="warning">
+  The generator owns these folders. It rewrites them on every run and deletes pages for operations that are gone, so edit the description, not the pages. A `.folio-api.json` file in each folder lists what it wrote; files it did not write are left alone.
+</Callout>
+
+## What each source makes
+
+### OpenAPI
+
+OpenAPI 3.0 and 3.1, as YAML or JSON. Each operation page shows:
+
+- the method, the path and the servers;
+- the operation's description;
+- authorization, then path, query, header and cookie parameters as tables;
+- the request body and every response, as schemas you can expand;
+- example requests in curl, JavaScript and Python, and an example response.
+
+Examples come from the description's `example` and `examples`, then `default` and `enum`, and are otherwise made up from each schema's type and format. A page's `method` frontmatter puts a method badge next to it in the sidebar.
+
+### GraphQL
+
+A schema as SDL (a `.graphql` file) or as introspection JSON (the result of an introspection query). Folio makes a page per query, mutation and subscription, with its arguments, return type and an example operation, and a page per type, with its definition, fields and the types it links to.
+
+### AsyncAPI
+
+AsyncAPI 2 and 3, as YAML or JSON. Folio makes a page per channel, with its address, parameters, the operations that send or receive on it, and each message's payload, headers and an example.
+
+## Write pages by hand
+
+The generated pages are one line of MDX each. You can use the same components anywhere, for example to put an operation inside a guide:
+
+```mdx
+<APIPage document="content/api/openapi.yaml" operation="createNote" />
+
+<GraphQLPage schema="content/api/schema.graphql" query="notes" />
+<GraphQLPage schema="content/api/schema.graphql" type="Note" />
+
+<AsyncAPIPage document="content/api/asyncapi.yaml" channel="noteChanges" />
+```
+
+`GraphQLPage` takes one of `query`, `mutation`, `subscription` or `type`. Each component expands into headings, tables and code blocks before the page renders, so its sections join the table of contents and search. Folio rebuilds the page when the description changes.
+
+## Try it
+
+OpenAPI pages have a **Try it** panel: pick a server, fill in the credentials, parameters and body, and send the request. The response shows its status, time, headers and body.
+
+A browser cannot call most APIs from another site directly, so the request goes through this site's server, at `/api/proxy`. To stop anyone using it as an open proxy, it:
+
+- only sends requests to the hosts in the descriptions' `servers`, plus `playground.allowedHosts`;
+- only takes requests from this site's own pages, and at most 30 a minute from one address;
+- does not follow redirects, and gives up after 15 seconds;
+- limits request and response bodies to 1 MB;
+- drops `Set-Cookie` and other headers that could act on this site.
+
+Credentials typed into the panel are sent with that request and nowhere else. Folio does not store them. To turn the panel off, set `playground.enabled` to `false`; the proxy then answers every request with 404.
+
+A static export (`npm run build:static`) has no server, so it leaves out the panel and the proxy. The rest of each page is the same.
+
+## Limits
+
+- References (`$ref`) must point inside the same file. Bundle split descriptions into one file first, for example with `npx @redocly/cli bundle`.
+- Swagger 2.0 is not read. Convert it to OpenAPI 3 first.
+- Generated headings, such as "Request body", are in English.
