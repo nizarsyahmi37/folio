@@ -33,8 +33,8 @@ const nextConfig: NextConfig = {
   // lib/docs.ts reads MDX at runtime with paths Turbopack can't trace
   // (marked turbopackIgnore), so ship the content with the docs routes.
   outputFileTracingIncludes: {
-    "/docs/**/*": ["./content/docs/**/*"],
-    "/*/docs/**/*": ["./content/docs/**/*"],
+    "/docs/**/*": ["./content/docs/**/*", "./content/api/**/*"],
+    "/*/docs/**/*": ["./content/docs/**/*", "./content/api/**/*"],
     "/api/search-index/*": ["./content/docs/**/*"],
     "/docs-assets/**/*": ["./content/docs/**/*"],
     "/katex/**/*": ["./node_modules/katex/dist/**/*"],
@@ -44,6 +44,8 @@ const nextConfig: NextConfig = {
     "/llms-full.txt": ["./content/**/*"],
     "/api/mcp": ["./content/**/*"],
     "/api/ask": ["./content/**/*"],
+    // The API playground proxy reads the API descriptions for allowed hosts.
+    "/api/proxy": ["./content/api/**/*"],
     "/og/**/*": ["./content/**/*", "./node_modules/@fontsource/source-serif-4/files/*-latin-*-normal.woff"],
   },
   // 404 page for unmatched URLs: there is no top-level root layout to
