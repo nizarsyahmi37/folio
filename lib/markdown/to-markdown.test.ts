@@ -81,4 +81,27 @@ describe("pageToMarkdown", () => {
     );
     expect(out).toBe("# Setup\n\nSource: https://docs.test/docs/setup\n\n> Get going.\n\nText.\n");
   });
+
+  it("also drops the heading after a leading comment", async () => {
+    const out = await pageToMarkdown(
+      { title: "Setup", content: "{/* Generated. */}\n\n# Setup\n\nText." },
+      "https://docs.test"
+    );
+    expect(out).toBe("# Setup\n\nText.\n");
+  });
+
+  it("keeps code in type table descriptions", async () => {
+    const out = await md(`<APIPage document="content/api/notes.openapi.yaml" operation="listNotes" />`);
+    expect(out).toContain("The `next` value");
+  });
+
+  it("writes API pages as plain Markdown, without the playground", async () => {
+    const out = await md(`<APIPage document="content/api/notes.openapi.yaml" operation="getNote" />`);
+    expect(out).toContain("**GET** `/notes/{noteId}`");
+    expect(out).toContain("## Responses");
+    expect(out).toContain("- `title` (`string`, required)");
+    expect(out).toContain("(`string<uuid>`, required, read-only)");
+    expect(out).not.toContain("APIPlayground");
+    expect(out).not.toMatch(/<[A-Z]/);
+  });
 });

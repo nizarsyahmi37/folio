@@ -24,7 +24,9 @@ import { VFile } from "vfile";
 import { resolveCalloutType, type CalloutType } from "@/components/docs/mdx/callout";
 import { attribute } from "@/lib/mdx/jsx";
 import { literalProp } from "@/lib/mdx/literal";
+import type { SchemaNode } from "@/lib/api/schema";
 import { remarkAdmonition } from "@/lib/mdx/remark-admonition";
+import { remarkApi } from "@/lib/mdx/remark-api";
 import { resolveImage } from "@/lib/mdx/remark-image";
 import { remarkInclude } from "@/lib/mdx/remark-include";
 import { remarkLiteralProps } from "@/lib/mdx/remark-literal-props";
@@ -49,7 +51,7 @@ const ALERTS: Record<CalloutType, string> = {
 };
 
 /** Components that are only decoration or need a browser; dropped. */
-const DROPPED = new Set(["InlineTOC", "Ad"]);
+const DROPPED = new Set(["InlineTOC", "Ad", "APIPlayground"]);
 
 const text = (value: string): PhrasingContent => ({ type: "text", value });
 const strong = (value: string): PhrasingContent => ({ type: "strong", children: [text(value)] });
@@ -146,6 +148,17 @@ class Converter {
         return [typeTable(literalProp<Record<string, TypeTableEntry>>(attr(node, "type"), {}))];
       case "AutoTypeTable":
         return [this.autoTypeTable(node)];
+      case "APIEndpoint": {
+        const method = attr(node, "method") ?? "";
+        const servers = literalProp<string[]>(attr(node, "servers"), []);
+        const label = method === "channel" ? "Channel" : method.toUpperCase();
+        return [
+          paragraph([strong(label), text(" "), { type: "inlineCode", value: attr(node, "path") ?? "" }]),
+          ...(servers.length ? [paragraph([text("Servers: "), ...servers.flatMap((s, i) => [...(i ? [text(", ")] : []), { type: "inlineCode", value: s } as PhrasingContent])])] : []),
+        ];
+      }
+      case "APISchema":
+        return [schemaList(literalProp<SchemaNode>(attr(node, "schema"), { type: "any" }))];
       case "Mermaid":
         return [{ type: "code", lang: "mermaid", value: attr(node, "chart") ?? toString(node) }];
       case "GithubInfo": {
@@ -337,6 +350,40 @@ function fileTree(nodes: RootContent[]): Code {
   return { type: "code", lang: "text", value: lines.join("\n") };
 }
 
+/** A schema as a nested list: `name` (type, required): description. */
+function schemaList(root: SchemaNode): RootContent {
+  const item = (node: SchemaNode): ListItem => {
+    const notes = [node.required && "required", node.deprecated && "deprecated", node.readOnly && "read-only", node.writeOnly && "write-only"].filter(Boolean);
+    const code = (value: string) => ({ type: "inlineCode", value }) as PhrasingContent;
+    const head: PhrasingContent[] = [
+      ...(node.name !== undefined ? [code(node.name), text(" ")] : []),
+      text("("),
+      code(node.type),
+      text(notes.length ? `, ${notes.join(", ")})` : ")"),
+      ...(node.description ? [text(`: ${node.description.replace(/\s*\n\s*/g, " ")}`)] : []),
+      ...(node.default ? [text(` Default: ${node.default}.`)] : []),
+    ];
+    const children: RootContent[] = [];
+    if (node.children?.length) children.push(list(node.children));
+    if (node.variants?.length) {
+      children.push(paragraph([text("One of:")]));
+      children.push(list(node.variants.map((v) => ({ ...v.node, name: undefined, type: v.label }))));
+    }
+    return { type: "listItem", spread: false, children: [paragraph(head), ...children] as never };
+  };
+  const list = (nodes: SchemaNode[]): RootContent => ({ type: "list", ordered: false, spread: false, children: nodes.map(item) });
+  if (root.children?.length) return list(root.children);
+  return list([root]);
+}
+
+/** Plain text with its `code spans` kept as code, so they are not escaped. */
+function inlineCode(value: string): PhrasingContent[] {
+  return value
+    .split(/(`[^`]+`)/)
+    .filter(Boolean)
+    .map((part) => (/^`[^`]+`$/.test(part) ? { type: "inlineCode", value: part.slice(1, -1) } : text(part)));
+}
+
 function typeTable(rows: Record<string, TypeTableEntry>): Table {
   const cell = (children: PhrasingContent[]): TableCell => ({ type: "tableCell", children });
   const code = (value: string): PhrasingContent => ({ type: "inlineCode", value });
@@ -352,7 +399,7 @@ function typeTable(rows: Record<string, TypeTableEntry>): Table {
         cell([code(name), ...(notes.length ? [text(` (${notes.join(", ")})`)] : [])]),
         cell([code(row.type)]),
         cell(row.default ? [code(row.default)] : [text("-")]),
-        cell([text((row.description ?? "").replace(/\s*\n\s*/g, " "))]),
+        cell(inlineCode((row.description ?? "").replace(/\s*\n\s*/g, " "))),
       ],
     };
   });
@@ -390,6 +437,7 @@ export async function mdxToMarkdown(source: string, options: MarkdownOptions): P
     .use(remarkParse)
     .use(remarkMdx)
     .use(remarkInclude)
+    .use(remarkApi)
     .use(remarkGfm)
     .use(remarkDirective)
     .use(remarkAdmonition)
@@ -413,7 +461,8 @@ export type MarkdownPage = {
 /** A whole page: its title, description and content as Markdown. */
 export async function pageToMarkdown(page: MarkdownPage, baseUrl: string): Promise<string> {
   // The page title comes from frontmatter; a leading `# Title` would repeat it.
-  const body = page.content.replace(/^\s*#\s+[^\n]+\n/, "");
+  // MDX comments before it, such as the note on generated API pages, are dropped anyway.
+  const body = page.content.replace(/^\s*(?:\{\/\*[\s\S]*?\*\/\}\s*)*#\s+[^\n]+\n/, "");
   const markdown = await mdxToMarkdown(body, { baseUrl, filePath: page.filePath });
   const head = [`# ${page.title}`];
   if (page.url) head.push(`Source: ${page.url}`);
