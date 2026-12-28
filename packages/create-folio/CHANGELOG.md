@@ -2,6 +2,23 @@
 
 All notable changes to `create-folio` are listed here. Versions follow [Semantic Versioning](https://semver.org).
 
+## 0.8.0 — 2026-12-28
+
+### Template
+
+- Translations: list languages in `lib/i18n.ts` and add `page.fr.mdx` next to `page.mdx` (or one folder per language); translated docs are served at `/fr/docs`
+- Pages without a translation show the default language's page with a note, and their canonical URL points to the original
+- A language menu in the header; `/docs` redirects to the reader's language (from a cookie, then the browser's languages)
+- `hreflang` links in pages and `sitemap.xml`; one search index per language, with Chinese and Japanese support
+- Interface text in English, French, German, Spanish, Japanese, Chinese and Arabic (`lib/i18n/messages/`)
+- Right-to-left languages are mirrored; code blocks keep reading left to right
+- Routes moved into `app/(site)/`; a single-language site works as before
+- An "Internationalization" docs page
+
+### CLI
+
+- `upgrade` moves files Folio moved (such as the routes now in `app/(site)/`) together with your changes, and removes the folders they leave empty
+
 ## 0.7.0 — 2026-12-27
 
 ### CLI
