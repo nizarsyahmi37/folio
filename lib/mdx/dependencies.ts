@@ -4,9 +4,11 @@ import { resolveInclude } from "./remark-include";
 
 const INCLUDE = /<include(?:\s[^>]*)?>([^<]+)<\/include>/g;
 const TYPE_TABLE = /<AutoTypeTable\b[^>]*?\bpath=["']([^"']+)["']/g;
+const API_FILE = /<(?:APIPage|AsyncAPIPage|GraphQLPage)\b[^>]*?\b(?:document|schema)=["']([^"']+)["']/g;
 
 /**
- * The files a page reads besides itself (`<include>`, `<AutoTypeTable>`),
+ * The files a page reads besides itself (`<include>`, `<AutoTypeTable>`,
+ * the API components),
  * found by a quick scan of the source and of included MDX files.
  */
 export function findDependencies(source: string, page: string, seen = new Set<string>()): string[] {
@@ -26,6 +28,8 @@ export function findDependencies(source: string, page: string, seen = new Set<st
     const base = spec.startsWith(".") ? path.dirname(page) : process.cwd();
     seen.add(path.resolve(base, spec));
   }
+  // API descriptions behind generated reference pages; paths start at the project root.
+  for (const [, spec] of source.matchAll(API_FILE)) seen.add(path.resolve(/*turbopackIgnore: true*/ process.cwd(), spec));
   return [...seen];
 }
 
