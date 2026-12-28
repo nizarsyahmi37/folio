@@ -13,6 +13,8 @@ export const frontmatterSchema = z.looseObject({
   ads: z.boolean().optional(),
   /** Icon name shown next to the page in navigation. */
   icon: z.string().optional(),
+  /** HTTP method of an API reference page, shown as a badge in navigation. */
+  method: z.string().optional(),
   /** Wide layout without the table of contents column. */
   full: z.boolean().optional(),
   /** Set `toc: false` to hide the table of contents. */

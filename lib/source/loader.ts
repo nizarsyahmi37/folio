@@ -27,6 +27,8 @@ export type NavPage = {
   hidden: boolean;
   /** Lucide icon name from the page's frontmatter. */
   icon?: string;
+  /** HTTP method of an API reference page, from its frontmatter. */
+  method?: string;
 };
 
 export type NavFolder = {
@@ -154,9 +156,9 @@ function dirFor(root: Dir, parts: string[]): Dir {
   return dir;
 }
 
-type IconOf = (file: string) => string | undefined;
+type MetaOf = (file: string) => { icon?: string; method?: string } | undefined;
 
-function buildTree(dir: Dir, iconOf: IconOf, baseUrl: string): NavItem[] {
+function buildTree(dir: Dir, metaOf: MetaOf, baseUrl: string): NavItem[] {
   const { meta } = dir;
   const items: NavItem[] = [];
 
@@ -165,7 +167,7 @@ function buildTree(dir: Dir, iconOf: IconOf, baseUrl: string): NavItem[] {
       meta.entries[name],
       child.meta.title ?? humanizeName(name)
     );
-    const children = buildTree(child, iconOf, baseUrl);
+    const children = buildTree(child, metaOf, baseUrl);
     const folder: NavFolder = {
       type: "folder",
       id: child.path,
@@ -181,7 +183,7 @@ function buildTree(dir: Dir, iconOf: IconOf, baseUrl: string): NavItem[] {
     }
     if (child.meta.root) folder.root = true;
     if (child.meta.defaultOpen) folder.defaultOpen = true;
-    const icon = child.meta.icon ?? (child.index ? iconOf(child.index) : undefined);
+    const icon = child.meta.icon ?? (child.index ? metaOf(child.index)?.icon : undefined);
     if (icon) folder.icon = icon;
 
     if (!entry.hidden || children.some((c) => !c.hidden)) {
@@ -201,8 +203,9 @@ function buildTree(dir: Dir, iconOf: IconOf, baseUrl: string): NavItem[] {
       order: entry.order,
       hidden: entry.hidden,
     };
-    const icon = iconOf(file);
+    const { icon, method } = metaOf(file) ?? {};
     if (icon) page.icon = icon;
+    if (method) page.method = method.toUpperCase();
     items.push(page);
   }
 
@@ -368,7 +371,7 @@ export function createLoader(source: ContentSource, { baseUrl = "/docs" }: Loade
     byFile.set(file, page);
   }
 
-  const tree = buildTree(root, (file) => byFile.get(file)?.frontmatter.icon, baseUrl);
+  const tree = buildTree(root, (file) => byFile.get(file)?.frontmatter, baseUrl);
   const flat = flatten(tree);
 
   return {

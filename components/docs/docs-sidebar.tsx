@@ -16,6 +16,7 @@ import type { NavFolder, NavItem } from "@/lib/docs";
 import { containsPath, rootHref, sidebarItems } from "@/lib/nav-tree";
 import { useLocalStorage } from "@/lib/use-local-storage";
 import { cn } from "@/lib/utils";
+import { MethodBadge } from "@/components/docs/api/method-badge";
 
 export type SidebarIcons = Record<string, ReactNode>;
 
@@ -38,11 +39,13 @@ function NavLink({
   title,
   active,
   icon,
+  method,
 }: {
   href: string;
   title: string;
   active: boolean;
   icon?: ReactNode;
+  method?: string;
 }) {
   return (
     <Link
@@ -56,6 +59,7 @@ function NavLink({
     >
       {icon}
       <span className="min-w-0 flex-1">{title}</span>
+      {method && <MethodBadge method={method} className="py-0" />}
     </Link>
   );
 }
@@ -70,6 +74,7 @@ function SidebarNode({ item, ctx }: { item: NavItem; ctx: Ctx }) {
         title={item.title}
         active={ctx.pathname === item.href}
         icon={<Icon name={item.icon} icons={ctx.icons} />}
+        method={item.method}
       />
     );
   }
