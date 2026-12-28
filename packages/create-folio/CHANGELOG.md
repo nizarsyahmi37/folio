@@ -2,6 +2,17 @@
 
 All notable changes to `create-folio` are listed here. Versions follow [Semantic Versioning](https://semver.org).
 
+## 0.9.0 — 2026-12-28
+
+### Template
+
+- API reference: list OpenAPI 3, GraphQL or AsyncAPI files in `lib/api/config.ts`; `npm run generate:api` (also run before `dev` and `build`) writes a page per operation, query, mutation, type and channel
+- Operation pages show the method, path and servers, parameter tables, expandable request and response schemas, and example requests in curl, JavaScript and Python
+- A "Try it" panel sends requests through `/api/proxy`, which only reaches the API's own servers (plus `playground.allowedHosts`), only serves this site's pages and limits each client to 30 requests a minute; static exports leave it out
+- `<APIPage>`, `<GraphQLPage>` and `<AsyncAPIPage>` work in any page; their sections join the table of contents, search and the Markdown versions
+- API pages show a method badge in the sidebar (`method` frontmatter)
+- A sample Notes API in `content/api/` and an "API reference" docs section
+
 ## 0.8.0 — 2026-12-28
 
 ### Template
