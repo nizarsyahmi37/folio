@@ -1,0 +1,29 @@
+{
+  "source": "content/api/notes.graphql",
+  "files": [
+    "index.mdx",
+    "meta.json",
+    "mutations/create-note.mdx",
+    "mutations/delete-note.mdx",
+    "mutations/meta.json",
+    "mutations/update-note.mdx",
+    "queries/labels.mdx",
+    "queries/meta.json",
+    "queries/note.mdx",
+    "queries/notes.mdx",
+    "subscriptions/meta.json",
+    "subscriptions/note-changed.mdx",
+    "types/date-time.mdx",
+    "types/label-color.mdx",
+    "types/label.mdx",
+    "types/meta.json",
+    "types/node.mdx",
+    "types/note-connection.mdx",
+    "types/note-event-type.mdx",
+    "types/note-event.mdx",
+    "types/note-input.mdx",
+    "types/note.mdx",
+    "types/page-info.mdx",
+    "types/user.mdx"
+  ]
+}

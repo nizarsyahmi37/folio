@@ -1,0 +1,235 @@
+openapi: 3.1.0
+info:
+  title: Notes API
+  version: 1.2.0
+  description: |
+    A small example API for keeping notes, used to show Folio's API reference pages.
+    Replace this file with your own OpenAPI description and run `npm run generate:api`.
+servers:
+  - url: https://api.example.com/v1
+    description: Production
+tags:
+  - name: Notes
+    description: Create, read, update and delete notes.
+  - name: Labels
+    description: Group notes with labels.
+security:
+  - bearerAuth: []
+paths:
+  /notes:
+    get:
+      operationId: listNotes
+      tags: [Notes]
+      summary: List notes
+      description: Returns the notes the token can read, newest first. Use `cursor` to page through long lists.
+      parameters:
+        - $ref: "#/components/parameters/limit"
+        - name: cursor
+          in: query
+          description: The `next` value from the previous page.
+          schema: { type: string }
+        - name: label
+          in: query
+          description: Only notes with this label.
+          schema: { type: string, example: work }
+      responses:
+        "200":
+          description: A page of notes.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/NoteList" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+    post:
+      operationId: createNote
+      tags: [Notes]
+      summary: Create a note
+      description: Creates a note owned by the token's user.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NoteInput" }
+      responses:
+        "201":
+          description: The note was created.
+          headers:
+            Location:
+              description: URL of the new note.
+              schema: { type: string, format: uri }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Note" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+  /notes/{noteId}:
+    parameters:
+      - $ref: "#/components/parameters/noteId"
+    get:
+      operationId: getNote
+      tags: [Notes]
+      summary: Get a note
+      responses:
+        "200":
+          description: The note.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Note" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    patch:
+      operationId: updateNote
+      tags: [Notes]
+      summary: Update a note
+      description: Changes only the fields you send.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NoteInput" }
+      responses:
+        "200":
+          description: The updated note.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Note" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    delete:
+      operationId: deleteNote
+      tags: [Notes]
+      summary: Delete a note
+      description: Moves the note to the trash. It is deleted for good after 30 days.
+      responses:
+        "204":
+          description: The note was moved to the trash.
+        "404": { $ref: "#/components/responses/NotFound" }
+  /labels:
+    get:
+      operationId: listLabels
+      tags: [Labels]
+      summary: List labels
+      responses:
+        "200":
+          description: Every label, in alphabetical order.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Label" }
+  /labels/{name}:
+    put:
+      operationId: putLabel
+      tags: [Labels]
+      summary: Create or rename a label
+      security:
+        - apiKey: []
+      parameters:
+        - name: name
+          in: path
+          required: true
+          schema: { type: string, example: work }
+      requestBody:
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Label" }
+      responses:
+        "200":
+          description: The label.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Label" }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Create a token under Settings › API tokens.
+    apiKey:
+      type: apiKey
+      in: header
+      name: X-API-Key
+      description: Admin key, for changes that affect every user.
+  parameters:
+    noteId:
+      name: noteId
+      in: path
+      required: true
+      description: The note's id.
+      schema: { type: string, format: uuid }
+    limit:
+      name: limit
+      in: query
+      description: How many notes to return.
+      schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+  responses:
+    BadRequest:
+      description: The request body is not valid.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    Unauthorized:
+      description: The token is missing or has expired.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    NotFound:
+      description: No note has this id, or the token cannot read it.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+  schemas:
+    Note:
+      type: object
+      required: [id, title, body, createdAt]
+      properties:
+        id: { type: string, format: uuid, readOnly: true }
+        title: { type: string, maxLength: 200, example: Groceries }
+        body: { type: string, description: The text of the note, in Markdown., example: "- Eggs\n- Bread" }
+        labels:
+          type: array
+          items: { type: string }
+          example: [home]
+        pinned: { type: boolean, default: false }
+        author: { $ref: "#/components/schemas/User" }
+        createdAt: { type: string, format: date-time, readOnly: true }
+        updatedAt: { type: [string, "null"], format: date-time, readOnly: true }
+    NoteInput:
+      type: object
+      required: [title]
+      properties:
+        title: { type: string, maxLength: 200, example: Groceries }
+        body: { type: string, example: "- Eggs\n- Bread" }
+        labels:
+          type: array
+          items: { type: string }
+          example: [home]
+        pinned: { type: boolean, default: false }
+    NoteList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/Note" }
+        next:
+          type: [string, "null"]
+          description: Pass as `cursor` for the next page; `null` on the last page.
+    Label:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string, example: work }
+        color:
+          type: string
+          enum: [gray, blue, green, amber, red]
+          default: gray
+    User:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string, example: Ada Lovelace }
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code: { type: string, example: not_found }
+        message: { type: string, example: No note has this id. }

@@ -1,0 +1,9 @@
+{
+  "title": "Subscriptions",
+  "pages": [
+    "note-changed"
+  ],
+  "note-changed": {
+    "title": "noteChanged"
+  }
+}

@@ -1,0 +1,110 @@
+"""
+The Notes API as GraphQL: the same notes and labels as the REST API, in one request.
+"""
+schema {
+  query: Query
+  mutation: Mutation
+  subscription: Subscription
+}
+
+type Query {
+  "The notes the viewer can read, newest first."
+  notes(
+    "How many notes to return, at most 100."
+    first: Int = 20
+    "The `endCursor` of the previous page."
+    after: String
+    "Only notes with this label."
+    label: String
+  ): NoteConnection!
+  "One note, or null when the viewer cannot read it."
+  note(id: ID!): Note
+  "Every label, in alphabetical order."
+  labels: [Label!]!
+}
+
+type Mutation {
+  "Creates a note owned by the viewer."
+  createNote(input: NoteInput!): Note!
+  "Changes only the fields you send."
+  updateNote(id: ID!, input: NoteInput!): Note!
+  "Moves the note to the trash. It is deleted for good after 30 days."
+  deleteNote(id: ID!): Boolean!
+}
+
+type Subscription {
+  "Sends each note as it changes."
+  noteChanged(label: String): NoteEvent!
+}
+
+"A note: a title and a Markdown body."
+type Note implements Node {
+  id: ID!
+  title: String!
+  "The text of the note, in Markdown."
+  body: String!
+  labels: [Label!]!
+  pinned: Boolean!
+  author: User
+  createdAt: DateTime!
+  updatedAt: DateTime
+}
+
+"Anything with an id."
+interface Node {
+  id: ID!
+}
+
+"A label groups notes."
+type Label {
+  name: String!
+  color: LabelColor!
+}
+
+"The colors a label can have."
+enum LabelColor {
+  GRAY
+  BLUE
+  GREEN
+  AMBER
+  RED
+}
+
+type User implements Node {
+  id: ID!
+  name: String
+}
+
+"One page of notes."
+type NoteConnection {
+  nodes: [Note!]!
+  pageInfo: PageInfo!
+}
+
+type PageInfo {
+  hasNextPage: Boolean!
+  endCursor: String
+}
+
+"What a note looks like when you create or change it."
+input NoteInput {
+  title: String!
+  body: String
+  labels: [String!]
+  pinned: Boolean = false
+}
+
+"A change to a note."
+type NoteEvent {
+  type: NoteEventType!
+  note: Note!
+}
+
+enum NoteEventType {
+  CREATED
+  UPDATED
+  DELETED
+}
+
+"A date and time in ISO 8601, such as `2026-01-15T09:30:00Z`."
+scalar DateTime

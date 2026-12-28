@@ -1,0 +1,9 @@
+{
+  "source": "content/api/notes.asyncapi.yaml",
+  "files": [
+    "index.mdx",
+    "label-changes.mdx",
+    "meta.json",
+    "note-changes.mdx"
+  ]
+}

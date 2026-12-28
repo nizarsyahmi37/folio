@@ -1,0 +1,49 @@
+{
+  "title": "Types",
+  "pages": [
+    "date-time",
+    "label",
+    "label-color",
+    "node",
+    "note",
+    "note-connection",
+    "note-event",
+    "note-event-type",
+    "note-input",
+    "page-info",
+    "user"
+  ],
+  "date-time": {
+    "title": "DateTime"
+  },
+  "label": {
+    "title": "Label"
+  },
+  "label-color": {
+    "title": "LabelColor"
+  },
+  "node": {
+    "title": "Node"
+  },
+  "note": {
+    "title": "Note"
+  },
+  "note-connection": {
+    "title": "NoteConnection"
+  },
+  "note-event": {
+    "title": "NoteEvent"
+  },
+  "note-event-type": {
+    "title": "NoteEventType"
+  },
+  "note-input": {
+    "title": "NoteInput"
+  },
+  "page-info": {
+    "title": "PageInfo"
+  },
+  "user": {
+    "title": "User"
+  }
+}

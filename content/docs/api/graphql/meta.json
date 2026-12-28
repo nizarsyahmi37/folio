@@ -1,0 +1,13 @@
+{
+  "title": "GraphQL API",
+  "pages": [
+    "index",
+    "queries",
+    "mutations",
+    "subscriptions",
+    "types"
+  ],
+  "index": {
+    "title": "Overview"
+  }
+}

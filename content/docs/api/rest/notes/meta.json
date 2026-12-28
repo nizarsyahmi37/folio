@@ -1,0 +1,25 @@
+{
+  "title": "Notes",
+  "pages": [
+    "list-notes",
+    "create-note",
+    "get-note",
+    "delete-note",
+    "update-note"
+  ],
+  "list-notes": {
+    "title": "List notes"
+  },
+  "create-note": {
+    "title": "Create a note"
+  },
+  "get-note": {
+    "title": "Get a note"
+  },
+  "delete-note": {
+    "title": "Delete a note"
+  },
+  "update-note": {
+    "title": "Update a note"
+  }
+}

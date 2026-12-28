@@ -1,0 +1,13 @@
+{
+  "title": "Labels",
+  "pages": [
+    "list-labels",
+    "put-label"
+  ],
+  "list-labels": {
+    "title": "List labels"
+  },
+  "put-label": {
+    "title": "Create or rename a label"
+  }
+}

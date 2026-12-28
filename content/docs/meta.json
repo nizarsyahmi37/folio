@@ -26,5 +26,9 @@
   "publishing": {
     "title": "Publishing",
     "order": 7
+  },
+  "api": {
+    "title": "API reference",
+    "order": 8
   }
 }

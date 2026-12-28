@@ -1,0 +1,17 @@
+{
+  "title": "Mutations",
+  "pages": [
+    "create-note",
+    "update-note",
+    "delete-note"
+  ],
+  "create-note": {
+    "title": "createNote"
+  },
+  "update-note": {
+    "title": "updateNote"
+  },
+  "delete-note": {
+    "title": "deleteNote"
+  }
+}

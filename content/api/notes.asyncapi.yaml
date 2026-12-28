@@ -1,0 +1,86 @@
+asyncapi: 3.0.0
+info:
+  title: Notes events
+  version: 1.2.0
+  description: |
+    Events the Notes API sends when notes change, over WebSocket. An example for Folio's AsyncAPI pages.
+servers:
+  production:
+    host: events.example.com
+    protocol: wss
+    pathname: /v1
+    description: Production
+channels:
+  noteChanges:
+    address: notes/{noteId}
+    title: Note changes
+    description: Every change to one note.
+    parameters:
+      noteId:
+        description: The note's id.
+    messages:
+      noteUpdated:
+        $ref: "#/components/messages/NoteUpdated"
+      noteDeleted:
+        $ref: "#/components/messages/NoteDeleted"
+  labelChanges:
+    address: labels
+    title: Label changes
+    description: New, renamed and deleted labels.
+    messages:
+      labelChanged:
+        $ref: "#/components/messages/LabelChanged"
+operations:
+  receiveNoteChanges:
+    action: receive
+    channel: { $ref: "#/channels/noteChanges" }
+    summary: Get changes to a note
+    messages:
+      - $ref: "#/channels/noteChanges/messages/noteUpdated"
+      - $ref: "#/channels/noteChanges/messages/noteDeleted"
+  receiveLabelChanges:
+    action: receive
+    channel: { $ref: "#/channels/labelChanges" }
+    summary: Get changes to labels
+components:
+  messages:
+    NoteUpdated:
+      name: noteUpdated
+      title: Note updated
+      summary: The note's title, body or labels changed.
+      contentType: application/json
+      payload:
+        type: object
+        required: [id, title, updatedAt]
+        properties:
+          id: { type: string, format: uuid }
+          title: { type: string, example: Groceries }
+          changed:
+            type: array
+            description: The fields that changed.
+            items: { type: string, enum: [title, body, labels, pinned] }
+          updatedAt: { type: string, format: date-time }
+    NoteDeleted:
+      name: noteDeleted
+      title: Note deleted
+      summary: The note moved to the trash.
+      contentType: application/json
+      payload:
+        type: object
+        required: [id]
+        properties:
+          id: { type: string, format: uuid }
+          deletedAt: { type: string, format: date-time }
+    LabelChanged:
+      name: labelChanged
+      title: Label changed
+      contentType: application/json
+      payload:
+        type: object
+        required: [name, change]
+        properties:
+          name: { type: string, example: work }
+          change: { type: string, enum: [created, renamed, deleted] }
+          previousName: { type: string, description: Set when the label was renamed. }
+      examples:
+        - payload: { name: work, change: renamed, previousName: job }

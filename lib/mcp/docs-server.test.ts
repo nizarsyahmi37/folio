@@ -42,7 +42,8 @@ describe("docs MCP server", () => {
   it("searches and returns sections with absolute links", async () => {
     const text = textOf(await client.callTool({ name: "search_docs", arguments: { query: "meta.json sidebar" } }));
     expect(text).toMatch(/^## .+\nhttps:\/\/docs\.test\/docs/);
-  });
+    // The first search builds the index from every page, which is slow while other test files run.
+  }, 30_000);
 
   it("reads a page as Markdown, and reports missing pages", async () => {
     const page = await client.callTool({ name: "get_page", arguments: { path: "/docs/getting-started" } });

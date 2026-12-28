@@ -1,0 +1,16 @@
+{
+  "source": "content/api/notes.openapi.yaml",
+  "files": [
+    "index.mdx",
+    "labels/list-labels.mdx",
+    "labels/meta.json",
+    "labels/put-label.mdx",
+    "meta.json",
+    "notes/create-note.mdx",
+    "notes/delete-note.mdx",
+    "notes/get-note.mdx",
+    "notes/list-notes.mdx",
+    "notes/meta.json",
+    "notes/update-note.mdx"
+  ]
+}

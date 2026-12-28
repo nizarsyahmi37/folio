@@ -1,0 +1,17 @@
+{
+  "title": "Events",
+  "pages": [
+    "index",
+    "note-changes",
+    "label-changes"
+  ],
+  "index": {
+    "title": "Overview"
+  },
+  "note-changes": {
+    "title": "Note changes"
+  },
+  "label-changes": {
+    "title": "Label changes"
+  }
+}

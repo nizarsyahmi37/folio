@@ -1,0 +1,17 @@
+{
+  "title": "Queries",
+  "pages": [
+    "notes",
+    "note",
+    "labels"
+  ],
+  "notes": {
+    "title": "notes"
+  },
+  "note": {
+    "title": "note"
+  },
+  "labels": {
+    "title": "labels"
+  }
+}
