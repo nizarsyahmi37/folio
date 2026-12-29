@@ -1,4 +1,4 @@
-import { notFound, permanentRedirect } from "next/navigation";
+import { notFound, permanentRedirect, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { Languages } from "lucide-react";
 import { DocPageSkeleton } from "@/components/docs/doc-page-skeleton";
@@ -13,13 +13,17 @@ import { AdSlot } from "@/components/ads/ad-slot";
 import { hasAdsensePlacement } from "@/lib/ads-config";
 import {
   docSocialImage,
-  getAdjacentDocs,
   getAllDocSlugs,
   getAlternates,
-  getBreadcrumbs,
   getDocBySlug,
+  getDocs,
+  getGatedDoc,
   isFallback,
+  type DocPage as Doc,
 } from "@/lib/docs";
+import { gatedHref } from "@/lib/docs-gated";
+import { freshContent } from "@/lib/source/refresh";
+import type { Loader } from "@/lib/source/loader";
 import { docsBase, i18n, isMultilingual, languageNameIn, prefixedLanguages, textDirection } from "@/lib/i18n";
 import { createTranslator } from "@/lib/i18n/messages";
 import { markdownHref, siteOrigin } from "@/lib/markdown/llms";
@@ -41,6 +45,7 @@ export function docStaticParams(lang: string) {
 }
 
 export async function docMetadata({ lang, params }: Props) {
+  await freshContent();
   const { slug } = await params;
   const doc = getDocBySlug(slug ?? [], lang);
 
@@ -85,22 +90,37 @@ export function DocPage(props: Props) {
 }
 
 async function DocPageContent({ lang, params, unprefixed }: Props) {
+  await freshContent();
   const { slug } = await params;
   const doc = getDocBySlug(slug ?? [], lang);
 
   if (!doc) {
+    // A draft or a page with `access`: the proxy serves those from
+    // /docs-gated, which checks who is reading. This covers requests that
+    // did not go through it.
+    const gated = getGatedDoc(slug ?? [], lang);
+    if (gated) redirect(gatedHref(gated.doc.href, lang));
     notFound();
   }
   // The proxy redirects first where there is one; this covers static hosts.
   if (unprefixed && prefixedLanguages().includes(lang)) permanentRedirect(doc.href);
 
+  return <DocArticle doc={doc} lang={lang} docs={getDocs(lang)} />;
+}
+
+/**
+ * A docs page: the article, its table of contents, the pager. `docs` is
+ * the view it is shown in (public, or a signed-in reader's), for the
+ * pager and breadcrumbs; `gated` pages have no Markdown copy to link to.
+ */
+export async function DocArticle({ doc, lang, docs, gated = false }: { doc: Doc; lang: string; docs: Loader; gated?: boolean }) {
   const t = createTranslator(lang);
   // The language the text is written in: the page's own, or the default
   // language's when it is not translated yet.
   const contentLang = doc.language ?? lang;
   const fallback = isFallback(doc, lang);
-  const { prev, next } = getAdjacentDocs(doc.slug, lang);
-  const crumbs = getBreadcrumbs(doc.slug, lang);
+  const { prev, next } = docs.getAdjacent(doc.slug);
+  const crumbs = docs.getBreadcrumbs(doc.slug);
   const home = { title: t("docsTitle"), href: docsBase(lang) };
   const structuredData = graph(
     articleData({
@@ -142,7 +162,7 @@ async function DocPageContent({ lang, params, unprefixed }: Props) {
       >
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
           <DocsBreadcrumb title={doc.frontmatter.title} crumbs={crumbs} home={home} label={t("breadcrumb")} />
-          {siteConfig.pageActions ? (
+          {siteConfig.pageActions && !gated ? (
             <PageActions
               markdownPath={markdownHref(doc.href)}
               markdownUrl={siteOrigin(siteConfig.url) + markdownHref(doc.href)}

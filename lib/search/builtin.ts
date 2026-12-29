@@ -65,11 +65,19 @@ function tokenizerFor(lang: string) {
  * first query, so pages that never open search pay nothing. `lang` is the
  * language of the pages, which decides how words are split.
  */
-export function createBuiltinSearch(indexUrl = "/api/search", lang = "en"): SearchProvider {
+export function createBuiltinSearch(
+  indexUrl = "/api/search",
+  lang = "en",
+  /** More pages for this reader (pages only they may read); `null` adds none. */
+  extra?: () => Promise<SearchIndex | null | undefined>
+): SearchProvider {
   return createOramaSearch(async () => {
-    const response = await fetch(indexUrl);
+    const [response, more] = await Promise.all([fetch(indexUrl), extra?.().catch(() => null)]);
     if (!response.ok) throw new Error(`Search index: HTTP ${response.status}`);
-    return (await response.json()) as SearchIndex;
+    const index = (await response.json()) as SearchIndex;
+    if (!more?.pages.length) return index;
+    const known = new Set(index.pages.map((page) => page.href));
+    return { ...index, pages: [...index.pages, ...more.pages.filter((page) => !known.has(page.href))] };
   }, lang);
 }
 

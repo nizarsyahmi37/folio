@@ -16,6 +16,7 @@ import {
 } from "react";
 import { useI18n, useT } from "@/components/i18n-provider";
 import { focusRing, touchTarget } from "@/lib/a11y";
+import { loadViewer } from "@/components/docs/viewer";
 import { createBuiltinSearch } from "@/lib/search/builtin";
 import { highlight, queryTerms } from "@/lib/search/highlight";
 import type { SearchProvider, SearchResult } from "@/lib/search/types";
@@ -51,15 +52,23 @@ export function SearchProviderRoot({
   children,
   provider,
   indexUrl,
+  personalized = false,
 }: {
   children: ReactNode;
   provider?: SearchProvider;
   /** Where the built-in search loads its index; each language has its own. */
   indexUrl?: string;
+  /** Some pages are not public: search them too when this reader may. */
+  personalized?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const { lang } = useI18n();
-  const engine = useMemo(() => provider ?? createBuiltinSearch(indexUrl, lang), [provider, indexUrl, lang]);
+  const engine = useMemo(
+    () =>
+      provider ??
+      createBuiltinSearch(indexUrl, lang, personalized ? () => loadViewer(lang).then((data) => data?.index) : undefined),
+    [provider, indexUrl, lang, personalized]
+  );
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {

@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { hasLanguageRoutes, i18n, LANGUAGE_COOKIE, preferredLanguage, prefixedLanguages, switchLanguage } from "@/lib/i18n";
+import { gatedRewrite } from "@/lib/docs-gated";
 import { markdownRewrite } from "@/lib/markdown/negotiate";
 
 /**
@@ -23,6 +24,8 @@ function languageRedirect(request: NextRequest): string | null {
  *   `Accept: text/markdown`. The Markdown is sent with `Vary: Accept`, so a
  *   cache never serves it to a browser.
  * - On multilingual sites, sends readers to the docs in their language.
+ * - Serves drafts and pages with `access` set from /docs-gated, which checks
+ *   draft mode and who is reading (lib/docs-gated.ts).
  */
 export function proxy(request: NextRequest) {
   const target = markdownRewrite(request.nextUrl.pathname, request.headers.get("accept"));
@@ -40,6 +43,12 @@ export function proxy(request: NextRequest) {
     response.headers.set("Cache-Control", "private, no-store");
     response.headers.set("Vary", "Accept-Language, Cookie");
     return response;
+  }
+  const gated = gatedRewrite(request.nextUrl.pathname);
+  if (gated) {
+    const url = request.nextUrl.clone();
+    url.pathname = gated;
+    return NextResponse.rewrite(url);
   }
   return NextResponse.next();
 }

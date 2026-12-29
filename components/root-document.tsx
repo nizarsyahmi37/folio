@@ -7,6 +7,7 @@ import { I18nProvider } from "@/components/i18n-provider";
 import { SearchProviderRoot } from "@/components/search/search-dialog";
 import { SkipLink } from "@/components/skip-link";
 import { ThemeProvider } from "@/components/theme-provider";
+import { isPersonalized } from "@/lib/docs-gated";
 import { docsBase, hasLanguageRoutes, textDirection } from "@/lib/i18n";
 import { getMessages } from "@/lib/i18n/messages";
 import { ogImageHref } from "@/lib/seo";
@@ -81,7 +82,10 @@ export function RootDocument({ lang, children }: { lang: string; children: React
         <Banner banner={siteConfig.banner} label={messages.announcement} dismissLabel={messages.dismissAnnouncement} />
         <ThemeProvider>
           <I18nProvider value={{ lang, dir, docsHref: docsBase(lang), messages }}>
-            <SearchProviderRoot indexUrl={hasLanguageRoutes() ? `/api/search-index/${lang}` : "/api/search"}>
+            <SearchProviderRoot
+              indexUrl={hasLanguageRoutes() ? `/api/search-index/${lang}` : "/api/search"}
+              personalized={isPersonalized(lang)}
+            >
               {children}
             </SearchProviderRoot>
           </I18nProvider>

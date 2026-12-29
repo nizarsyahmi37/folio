@@ -10,6 +10,7 @@ import { LanguageSwitcher, type SwitcherLanguage } from "@/components/docs/langu
 import { ThemeToggle } from "@/components/docs/theme-toggle";
 import { FolioLogo } from "@/components/folio-logo";
 import { useI18n, useT } from "@/components/i18n-provider";
+import { useViewerTree } from "@/components/docs/viewer";
 import { SearchButton } from "@/components/search/search-button";
 import { Button } from "@/components/ui/button";
 import {
@@ -107,13 +108,14 @@ function MobileMenu({
  *   sits over the content only.
  */
 export function DocsShell({
-  tree,
+  tree: publicTree,
   icons = {},
   layout = "notebook",
   links,
   mobileLinks,
   askAi,
   languages = [],
+  personalized = false,
   children,
 }: {
   tree: NavItem[];
@@ -127,9 +129,12 @@ export function DocsShell({
   askAi?: { baseUrl: string };
   /** Languages for the language switcher; hidden with fewer than two. */
   languages?: SwitcherLanguage[];
+  /** Some pages are not public: the reader's own sidebar replaces the public one once loaded. */
+  personalized?: boolean;
   children: ReactNode;
 }) {
-  const { docsHref } = useI18n();
+  const { docsHref, lang } = useI18n();
+  const tree = useViewerTree(publicTree, lang, personalized);
   const t = useT();
   const ask = askAi ? <AskAi baseUrl={askAi.baseUrl} /> : null;
   const switcher = <LanguageSwitcher languages={languages} />;
