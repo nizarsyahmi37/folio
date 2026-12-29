@@ -362,7 +362,14 @@ function SearchPopup({ engine, onClose }: { engine: SearchProvider; onClose: () 
         </Dialog.Close>
       </div>
 
-      <div className="min-h-0 flex-1 overflow-y-auto p-2">
+      {/* Scrolls with the arrow keys from the search box too; focusable for
+          keyboards that Tab here (WCAG 2.1.1). */}
+      <div
+        tabIndex={0}
+        role="region"
+        aria-label={hasQuery ? t("searchResults") : t("recentSearches")}
+        className={cn("min-h-0 flex-1 overflow-y-auto p-2", focusRing, "rounded-none focus-visible:ring-inset focus-visible:ring-offset-0")}
+      >
         {!hasQuery && recent.length > 0 ? (
           <p id={`${baseId}-recent`} className="px-3 pt-2 pb-1 text-sm font-medium text-muted-foreground">
             {t("recent")}
