@@ -6,7 +6,7 @@ import { hasLanguageRoutes, validateI18n } from "./lib/i18n";
 // - Routes, pages and the proxy named `*.server.ts(x)` are only built by
 //   `next build`; `*.export.ts(x)` only by the static export.
 // - Static exports don't support Cache Components yet, so they are off and
-//   the two `"use cache"` modules are swapped for uncached `.static.ts`
+//   the `"use cache"` modules are swapped for uncached `.static.ts`
 //   versions. Every page renders once at build time either way.
 const staticExport = process.env.FOLIO_STATIC_EXPORT === "1";
 
@@ -32,18 +32,23 @@ const nextConfig: NextConfig = {
       }),
   // lib/docs.ts reads MDX at runtime with paths Turbopack can't trace
   // (marked turbopackIgnore), so ship the content with the docs routes.
+  // .folio-cache/content is the snapshot of a content source other than
+  // content/docs (lib/content-config.ts).
   outputFileTracingIncludes: {
-    "/docs/**/*": ["./content/docs/**/*", "./content/api/**/*"],
-    "/*/docs/**/*": ["./content/docs/**/*", "./content/api/**/*"],
-    "/api/search-index/*": ["./content/docs/**/*"],
-    "/docs-assets/**/*": ["./content/docs/**/*"],
+    "/docs/**/*": ["./content/docs/**/*", "./content/api/**/*", "./.folio-cache/content/**/*"],
+    "/*/docs/**/*": ["./content/docs/**/*", "./content/api/**/*", "./.folio-cache/content/**/*"],
+    "/docs-gated/**/*": ["./content/docs/**/*", "./content/api/**/*", "./.folio-cache/content/**/*"],
+    "/*/docs-gated/**/*": ["./content/docs/**/*", "./content/api/**/*", "./.folio-cache/content/**/*"],
+    "/api/search-index/*": ["./content/docs/**/*", "./.folio-cache/content/**/*"],
+    "/api/viewer": ["./content/docs/**/*", "./.folio-cache/content/**/*"],
+    "/docs-assets/**/*": ["./content/docs/**/*", "./.folio-cache/content/**/*"],
     "/katex/**/*": ["./node_modules/katex/dist/**/*"],
     // Markdown for agents. The MCP server and Ask AI read pages per request.
-    "/llms.md/**/*": ["./content/**/*"],
-    "/llms.txt": ["./content/**/*"],
-    "/llms-full.txt": ["./content/**/*"],
-    "/api/mcp": ["./content/**/*"],
-    "/api/ask": ["./content/**/*"],
+    "/llms.md/**/*": ["./content/**/*", "./.folio-cache/content/**/*"],
+    "/llms.txt": ["./content/**/*", "./.folio-cache/content/**/*"],
+    "/llms-full.txt": ["./content/**/*", "./.folio-cache/content/**/*"],
+    "/api/mcp": ["./content/**/*", "./.folio-cache/content/**/*"],
+    "/api/ask": ["./content/**/*", "./.folio-cache/content/**/*"],
     // The API playground proxy reads the API descriptions for allowed hosts.
     "/api/proxy": ["./content/api/**/*"],
     "/og/**/*": ["./content/**/*", "./node_modules/@fontsource/source-serif-4/files/*-latin-*-normal.woff"],
@@ -58,6 +63,7 @@ const nextConfig: NextConfig = {
     ...(staticExport && {
       resolveAlias: {
         "@/lib/mdx/compile": "./lib/mdx/compile.static.ts",
+        "@/lib/source/refresh": "./lib/source/refresh.static.ts",
         "@/components/docs/mdx/github-repo": "./components/docs/mdx/github-repo.static.ts",
       },
     }),

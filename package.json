@@ -5,11 +5,11 @@
   "description": "Folio — documentation that prioritizes beautiful writing and reading",
   "license": "MIT",
   "scripts": {
-    "predev": "npm run generate:api",
+    "predev": "npm run sync:content && npm run generate:api",
     "dev": "next dev",
-    "prebuild": "npm run generate:api && npm run validate-links",
+    "prebuild": "npm run sync:content && npm run generate:api && npm run validate-links",
     "build": "next build",
-    "build:static": "npm run generate:api && npm run validate-links && node scripts/build-static.mjs",
+    "build:static": "npm run sync:content && npm run generate:api && npm run validate-links && node scripts/build-static.mjs",
     "start": "next start",
     "lint": "eslint",
     "verify:a11y": "node scripts/verify-contrast.mjs && node scripts/verify-ui-source.mjs",
@@ -17,6 +17,7 @@
     "test": "vitest run",
     "validate-links": "tsx scripts/validate-links.mts",
     "generate:api": "tsx scripts/generate-api.mts",
+    "sync:content": "tsx scripts/sync-content.mts",
     "export:pdf": "node scripts/export-pdf.mjs",
     "export:epub": "tsx scripts/export-epub.mts",
     "update:shadcn-css": "node scripts/update-shadcn-css.mjs"

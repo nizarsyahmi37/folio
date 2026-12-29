@@ -1,5 +1,6 @@
 import { SquarePen } from "lucide-react";
 import { DocFeedback } from "@/components/docs/doc-feedback";
+import { contentConfig } from "@/lib/content-config";
 import type { DocPage } from "@/lib/docs";
 import { i18n } from "@/lib/i18n";
 import { createTranslator } from "@/lib/i18n/messages";
@@ -10,7 +11,8 @@ import { siteConfig } from "@/lib/site-config";
 export function DocFooter({ doc, lang = i18n.defaultLanguage }: { doc: DocPage; lang?: string }) {
   const { repo } = siteConfig;
   const t = createTranslator(lang);
-  const editUrl = repo
+  // Pages from another content source are edited there, not on GitHub.
+  const editUrl = repo && contentConfig.source.type === "fs"
     ? `https://github.com/${repo.owner}/${repo.name}/edit/${repo.branch}/${repo.dir}/${doc.path}`
     : null;
   const feedback = isFeedbackEnabled();

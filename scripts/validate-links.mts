@@ -9,7 +9,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { getAllPosts, getTags } from "../lib/blog";
 import { getChangelog } from "../lib/changelog";
-import { getDocs, isFallback } from "../lib/docs";
+import { getAllDocs, isFallback } from "../lib/docs";
 import { i18n } from "../lib/i18n";
 import { checkExternal, collectLinks, validateLinks, type PageLinks } from "../lib/mdx/links";
 import { ASSET_ROOTS, IMAGE_EXTENSIONS } from "../lib/mdx/remark-image";
@@ -58,10 +58,11 @@ const changelogLinks: PageLinks = {
 // (shown from the default language) are only link targets.
 const translated = i18n.languages
   .filter((lang) => lang !== i18n.defaultLanguage)
-  .flatMap((lang) => getDocs(lang).pages.map((doc) => ({ doc, fallback: isFallback(doc, lang) })));
+  .flatMap((lang) => getAllDocs(lang).pages.map((doc) => ({ doc, fallback: isFallback(doc, lang) })));
 
 const pages = [
-  ...getDocs().pages.map((doc) => page(doc.href, doc.filePath, doc.content)),
+  // Drafts and pages with `access` too: links to them are fine.
+  ...getAllDocs().pages.map((doc) => page(doc.href, doc.filePath, doc.content)),
   ...translated.filter((t) => !t.fallback).map(({ doc }) => page(doc.href, doc.filePath, doc.content)),
   ...getAllPosts().map((post) => page(post.href, post.filePath, post.content)),
 ];

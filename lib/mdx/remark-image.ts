@@ -5,14 +5,21 @@ import type { Image, Root } from "mdast";
 import type { MdxJsxAttribute, MdxJsxFlowElement, MdxJsxTextElement } from "mdast-util-mdx-jsx";
 import { visit } from "unist-util-visit";
 import type { VFile } from "vfile";
+import { contentDir } from "@/lib/source/root";
 
-/** Where images that sit next to the MDX files are served from. */
-export const CONTENT_DIR = path.join(process.cwd(), "content/docs");
 export const CONTENT_ASSET_PREFIX = "/docs-assets";
 
-/** Content folders whose images are served, and the route serving each. */
-export const ASSET_ROOTS = [
-  { dir: CONTENT_DIR, prefix: CONTENT_ASSET_PREFIX },
+/**
+ * Content folders whose images are served, and the route serving each. The
+ * docs folder is content/docs, or the snapshot of another content source.
+ */
+export const ASSET_ROOTS: { readonly dir: string; prefix: string }[] = [
+  {
+    get dir() {
+      return contentDir();
+    },
+    prefix: CONTENT_ASSET_PREFIX,
+  },
   { dir: path.join(process.cwd(), "content/blog"), prefix: "/blog-assets" },
   { dir: path.join(process.cwd(), "content/changelog"), prefix: "/changelog-assets" },
 ];

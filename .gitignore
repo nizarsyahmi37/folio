@@ -17,6 +17,9 @@
 /.next/
 /out/
 
+# Folio: compiled MDX and pulled content sources
+/.folio-cache/
+
 # production
 /build
 
