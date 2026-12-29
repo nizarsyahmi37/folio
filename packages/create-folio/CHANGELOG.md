@@ -2,6 +2,21 @@
 
 All notable changes to `create-folio` are listed here. Versions follow [Semantic Versioning](https://semver.org).
 
+## 0.11.0 — 2026-12-29
+
+### create-folio
+
+- Asks for the site's name, URL, color theme, languages, search provider and AdSense id; each has a default and a flag (`--name`, `--url`, `--theme`, `--languages`, `--search`, `--adsense`, `--algolia-*`), and `--yes` takes the defaults
+- Answers are written to `lib/site-config.ts`, `lib/i18n.ts` and `.env.local`
+
+### Template
+
+- Theme presets: `theme` in `lib/site-config.ts` picks `paper` (default), `ink` or `slate`; every preset passes AAA contrast in light and dark mode, checked by `npm run verify:a11y`
+- Graph view at `/docs/graph`: every page and the links between them, laid out at build time and listed as text too; linked from the sidebar, `graph: false` turns it off
+- Component registry: `npx shadcn add <site>/r/callout.json` installs Folio's components in another app; items are listed in `registry.json`
+- Algolia search: set `NEXT_PUBLIC_ALGOLIA_APP_ID`, `_SEARCH_KEY` and `_INDEX`; with `ALGOLIA_ADMIN_KEY`, `npm run sync:search` uploads the public pages after each build
+- New docs: Themes, Graph view and Use them in another app
+
 ## 0.10.0 — 2026-12-29
 
 ### Template
