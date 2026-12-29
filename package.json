@@ -17,6 +17,7 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "check:bundle": "node scripts/check-bundle.mjs",
     "validate-links": "tsx scripts/validate-links.mts",
     "generate:api": "tsx scripts/generate-api.mts",
     "sync:content": "tsx scripts/sync-content.mts",

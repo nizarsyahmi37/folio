@@ -1,0 +1,16 @@
+{
+  "$comment": "JavaScript each page loads first, gzipped, in kB (npm run check:bundle after npm run build). About 10% above the sizes measured at Folio 0.11; raise a limit on purpose, in the same commit as the code that needs it. `lazy` lists libraries that must only load with import(), each with a string only that library's code contains.",
+  "routes": {
+    "/": 300,
+    "/docs": 340,
+    "/docs/components/callouts": 340,
+    "/docs/components/diagrams": 340,
+    "/docs/components/math": 340,
+    "/docs/graph": 320
+  },
+  "lazy": {
+    "mermaid": "sequenceDiagram",
+    "katex": "KaTeX parse error",
+    "@orama/orama": "INVALID_SCHEMA_TYPE"
+  }
+}
