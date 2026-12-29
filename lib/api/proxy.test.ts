@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { allowedHosts, checkRequest, createRateLimit, forward, MAX_RESPONSE_BYTES, ProxyError } from "./proxy";
+import { allowedHosts, checkAddress, checkRequest, createRateLimit, forward, isPrivateAddress, MAX_RESPONSE_BYTES, ProxyError } from "./proxy";
 
 const hosts = new Set(["api.example.com"]);
 const ok = { url: "https://api.example.com/v1/notes", method: "GET" };
@@ -54,6 +54,12 @@ describe("checkRequest", () => {
     rejects({ ...ok, headers: { Accept: "x" } }, 400);
   });
 
+  it("refuses too many headers and values that could split a request", () => {
+    rejects({ ...ok, headers: Array.from({ length: 51 }, (_, i) => [`X-${i}`, "1"]) }, 400);
+    rejects({ ...ok, headers: [["X-A", "1\r\nHost: evil"]] }, 400);
+    rejects({ ...ok, headers: [["X-A", "x".repeat(9000)]] }, 400);
+  });
+
   it("refuses bodies over 1 MB", () => {
     rejects({ ...ok, method: "POST", body: "x".repeat(1024 * 1024 + 1) }, 413);
   });
@@ -99,5 +105,47 @@ describe("createRateLimit", () => {
     expect(allow("a", 2)).toBe(false);
     expect(allow("b", 2)).toBe(true);
     expect(allow("a", 60_001)).toBe(true);
+  });
+
+  it("refuses new clients when full, instead of forgetting the old ones", () => {
+    const allow = createRateLimit(1, 2);
+    expect(allow("a", 0)).toBe(true);
+    expect(allow("b", 0)).toBe(true);
+    expect(allow("c", 1)).toBe(false);
+    expect(allow("a", 2)).toBe(false);
+    // Once a minute has passed, old clients make room.
+    expect(allow("c", 60_001)).toBe(true);
+  });
+});
+
+describe("isPrivateAddress", () => {
+  it("knows loopback, private, link-local and reserved addresses", () => {
+    for (const ip of ["127.0.0.1", "10.1.2.3", "172.16.0.1", "172.31.255.255", "192.168.1.1", "169.254.169.254", "100.64.0.1", "0.0.0.0", "224.0.0.1", "::1", "::", "fd00::1", "fe80::1", "::ffff:127.0.0.1", "[::1]", "64:ff9b::a00:1"]) {
+      expect(isPrivateAddress(ip), ip).toBe(true);
+    }
+    for (const ip of ["93.184.216.34", "172.32.0.1", "8.8.8.8", "2606:4700::1111", "100.128.0.1"]) {
+      expect(isPrivateAddress(ip), ip).toBe(false);
+    }
+  });
+});
+
+describe("checkAddress", () => {
+  const lookup = (map: Record<string, string[]>) => async (name: string) => {
+    if (!map[name]) throw new Error("ENOTFOUND");
+    return map[name].map((address) => ({ address }));
+  };
+
+  it("refuses hosts that resolve to a private address", async () => {
+    const dns = lookup({ "api.example.com": ["93.184.216.34"], "internal.example.com": ["10.0.0.5"], "mixed.example.com": ["93.184.216.34", "127.0.0.1"] });
+    await expect(checkAddress("https://api.example.com/x", new Set(), dns)).resolves.toBeUndefined();
+    await expect(checkAddress("https://internal.example.com/x", new Set(), dns)).rejects.toMatchObject({ status: 403 });
+    await expect(checkAddress("https://mixed.example.com/x", new Set(), dns)).rejects.toMatchObject({ status: 403 });
+    await expect(checkAddress("http://127.0.0.1:8080/x", new Set(), dns)).rejects.toMatchObject({ status: 403 });
+    await expect(checkAddress("http://[::1]/x", new Set(), dns)).rejects.toMatchObject({ status: 403 });
+    await expect(checkAddress("https://nowhere.example.com/x", new Set(), dns)).rejects.toMatchObject({ status: 502 });
+  });
+
+  it("lets the site allow a private host by name", async () => {
+    await expect(checkAddress("http://localhost:8080/x", new Set(["localhost:8080"]), lookup({}))).resolves.toBeUndefined();
   });
 });
