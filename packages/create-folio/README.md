@@ -25,9 +25,22 @@ Open http://localhost:3000/docs and write in `content/docs/`.
 | Option | Description |
 | --- | --- |
 | `[directory]` | Where to create the site (prompted if omitted, default `my-docs`) |
+| `--name <name>` | Site name (default: from the directory, `my-docs` → "My docs") |
+| `--url <url>` | Where the site will be served, such as `https://docs.example.com` (default `http://localhost:3000`) |
+| `--theme <preset>` | Color preset: `paper` (default), `ink` or `slate` |
+| `--languages <list>` | Languages of the docs, default first, such as `en,fr` (default `en`) |
+| `--search <provider>` | `builtin` (in the browser, default) or `algolia` |
+| `--algolia-app-id`, `--algolia-search-key`, `--algolia-index` | Algolia settings, written to `.env.local` |
+| `--adsense <id>` | AdSense publisher id (`ca-pub-…`), written to `.env.local` |
 | `--install` / `--no-install` | Install dependencies after scaffolding |
 | `--git` | Initialise a git repository with an initial commit |
 | `-y`, `--yes` | Accept defaults without prompting |
+
+Without flags, create-folio asks for each of these, with the default in brackets; `--yes` takes the defaults. The answers are written to `lib/site-config.ts`, `lib/i18n.ts` and `.env.local` (git ignores it), so you can change them there later.
+
+```bash
+npm create folio@latest my-docs -- --name "Acme Docs" --url https://docs.acme.dev --theme ink --languages en,fr
+```
 
 Requires Node.js 20.9 or later.
 

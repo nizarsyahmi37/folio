@@ -11,6 +11,7 @@ import {
 import { basename, dirname, join, relative, resolve } from "node:path";
 import { createInterface } from "node:readline/promises";
 import { fileURLToPath } from "node:url";
+import { parseLanguages, personalize, SEARCH, THEMES, titleFromDir, validateOptions } from "./lib/personalize.mjs";
 import { findPnpmWorkspace, pnpmSettings, pnpmWorkspaceFile } from "./lib/pnpm.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -35,6 +36,14 @@ Usage
       Bring an existing Folio site up to this version (see upgrade --help)
 
 Options
+  --name <name>     Site name (default: from the directory)
+  --url <url>       Where the site will be served, e.g. https://docs.example.com
+  --theme <theme>   Color preset: ${THEMES.join(", ")} (default: paper)
+  --languages <l>   Languages, default first, e.g. en,fr,de (default: en)
+  --search <s>      Search: builtin (in the browser) or algolia (default: builtin)
+  --algolia-app-id <id>, --algolia-search-key <key>, --algolia-index <name>
+                    Algolia settings, written to .env.local
+  --adsense <id>    AdSense publisher id (ca-pub-…), written to .env.local
   --install         Install dependencies after scaffolding
   --no-install      Skip installing dependencies (default in non-interactive shells)
   --git             Initialise a git repository with an initial commit
@@ -43,9 +52,31 @@ Options
   -v, --version     Show the version
 `;
 
+/** Options that take a value: `--name Docs` or `--name=Docs`. */
+const VALUE_OPTIONS = {
+  "--name": "name",
+  "--url": "url",
+  "--theme": "theme",
+  "--languages": "languages",
+  "--search": "search",
+  "--algolia-app-id": "algoliaAppId",
+  "--algolia-search-key": "algoliaSearchKey",
+  "--algolia-index": "algoliaIndex",
+  "--adsense": "adsense",
+};
+
 function parseArgs(argv) {
   const opts = { dir: undefined, install: undefined, git: false, yes: false };
-  for (const arg of argv) {
+  for (let i = 0; i < argv.length; i++) {
+    let arg = argv[i];
+    const eq = arg.indexOf("=");
+    const flag = arg.startsWith("--") && eq !== -1 ? arg.slice(0, eq) : arg;
+    if (VALUE_OPTIONS[flag]) {
+      const value = flag !== arg ? arg.slice(eq + 1) : argv[++i];
+      if (value === undefined) fail(`${flag} needs a value`);
+      opts[VALUE_OPTIONS[flag]] = value;
+      continue;
+    }
     if (arg === "-h" || arg === "--help") opts.help = true;
     else if (arg === "-v" || arg === "--version") opts.version = true;
     else if (arg === "--install") opts.install = true;
@@ -91,14 +122,51 @@ function isEmptyDir(dir) {
   return readdirSync(dir).every((entry) => ignorable.has(entry));
 }
 
-async function ask(question, fallback) {
+async function ask(question, fallback, shown = fallback) {
   const rl = createInterface({ input: process.stdin, output: process.stdout });
   try {
-    const answer = (await rl.question(`${question} (${fallback}) `)).trim();
+    const answer = (await rl.question(`${question} (${shown}) `)).trim();
     return answer || fallback;
   } finally {
     rl.close();
   }
+}
+
+/** Asks until `check` accepts the answer (it throws to say why not). */
+async function askValid(question, fallback, check, shown) {
+  for (;;) {
+    const answer = await ask(question, fallback, shown);
+    try {
+      check(answer);
+      return answer;
+    } catch (error) {
+      console.log(`  ${error.message}`);
+    }
+  }
+}
+
+/** The site's name, URL, theme, languages, search and ads: from flags, else asked, else defaults. */
+async function siteOptions(opts, interactive, dirName) {
+  const pick = async (key, question, fallback, check, shown) => {
+    if (opts[key] !== undefined) return opts[key];
+    return interactive ? askValid(question, fallback, check, shown) : fallback;
+  };
+  const name = await pick("name", "Site name?", titleFromDir(dirName), () => {});
+  const url = await pick("url", "Site URL?", "http://localhost:3000", (url) => validateOptions({ url }));
+  const theme = await pick("theme", `Color theme (${THEMES.join(", ")})?`, "paper", (theme) => validateOptions({ theme }));
+  const languages = parseLanguages(await pick("languages", "Languages, default first (e.g. en,fr)?", "en", parseLanguages));
+  const search = await pick("search", `Search (${SEARCH.join(", ")})?`, "builtin", (search) => validateOptions({ search }));
+  const algolia = {};
+  if (search === "algolia") {
+    const optional = (key, question, check) => pick(key, question, "", check, "set it later in .env.local");
+    algolia.appId = await optional("algoliaAppId", "Algolia application id?", (appId) => validateOptions({ algolia: { appId } }));
+    algolia.searchKey = await optional("algoliaSearchKey", "Algolia search-only API key?", () => {});
+    algolia.indexName = await optional("algoliaIndex", "Algolia index name?", (indexName) => validateOptions({ algolia: { indexName } }));
+  }
+  const adsense = await pick("adsense", "AdSense publisher id?", "", (adsense) => validateOptions({ adsense }), "none");
+  const options = { name, url, theme, languages, search, algolia, adsense: adsense || undefined };
+  validateOptions(options);
+  return options;
 }
 
 function run(cmd, args, cwd) {
@@ -138,6 +206,13 @@ async function main() {
     fail(`Directory "${dirArg}" already exists and is not empty.`);
   }
 
+  let site;
+  try {
+    site = await siteOptions(opts, interactive, basename(targetDir));
+  } catch (error) {
+    fail(error.message);
+  }
+
   let install = opts.install;
   if (install === undefined) {
     install = interactive
@@ -160,8 +235,12 @@ async function main() {
   pkg.folio = { ...pkg.folio, version };
   writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + "\n");
 
+  // 3. The site's name, URL, theme, languages, search and ads.
+  const warnings = personalize(targetDir, site);
+
   const shownDir = relative(process.cwd(), targetDir) || ".";
   console.log(`\n✓ Created a Folio site in ${shownDir}`);
+  for (const warning of warnings) console.warn(`! ${warning}`);
 
   // pnpm reads overrides and allowed build scripts from pnpm-workspace.yaml
   // at the workspace root. Inside an existing workspace that file is the
@@ -181,7 +260,7 @@ async function main() {
     writeFileSync(join(targetDir, "pnpm-workspace.yaml"), pnpmWorkspaceFile(pkg));
   }
 
-  // 3. Optional install.
+  // 4. Optional install.
   if (install) {
     console.log(`\nInstalling dependencies with ${pm}…\n`);
     if (!run(pm, ["install"], targetDir)) {
@@ -190,7 +269,7 @@ async function main() {
     }
   }
 
-  // 4. Optional git init.
+  // 5. Optional git init.
   if (opts.git) {
     const ok =
       run("git", ["init", "--quiet"], targetDir) &&
@@ -211,7 +290,7 @@ Next steps:
 ${steps.map((s) => `  ${s}`).join("\n")}
 
 Then open http://localhost:3000/docs and start writing in content/docs/.
-Branding lives in lib/site-config.ts.
+Branding lives in lib/site-config.ts${site.search === "algolia" || site.adsense ? "; keys in .env.local" : ""}.
 `);
 }
 

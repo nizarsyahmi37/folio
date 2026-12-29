@@ -62,6 +62,23 @@ try {
     "pnpm-workspace.yaml repeats the npm overrides"
   );
 
+  // Answers given as flags.
+  sh(
+    "npx",
+    ["--yes", "--package", tarball, "create-folio", "flagged", "--no-install", "--yes",
+      "--name", "Acme Docs", "--url=https://docs.acme.dev", "--theme", "slate", "--languages", "en,fr", "--search", "algolia",
+      "--algolia-app-id", "ABC123", "--algolia-index", "docs"],
+    work
+  );
+  const flagged = join(work, "flagged");
+  const config = readFileSync(join(flagged, "lib/site-config.ts"), "utf8");
+  check(config.includes('name: "Acme Docs",') && config.includes('theme: "slate",'), "--name and --theme are written to lib/site-config.ts");
+  check(config.includes('?? "https://docs.acme.dev",'), "--url is the default site URL");
+  check(/languages: \["en", "fr"\]/.test(readFileSync(join(flagged, "lib/i18n.ts"), "utf8")), "--languages are written to lib/i18n.ts");
+  check(/^NEXT_PUBLIC_ALGOLIA_APP_ID=ABC123$/m.test(readFileSync(join(flagged, ".env.local"), "utf8")), "Algolia settings go to .env.local");
+  const defaults = readFileSync(join(site, "lib/site-config.ts"), "utf8");
+  check(defaults.includes('name: "My site",') && !existsSync(join(site, ".env.local")), "--yes names the site after its directory and writes no .env.local");
+
   if (withBuild) {
     console.log("\nInstalling and building the scaffolded site…");
     execFileSync("npm", ["install", "--no-audit", "--no-fund"], { cwd: site, stdio: "inherit" });

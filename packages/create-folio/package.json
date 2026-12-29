@@ -27,7 +27,7 @@
   "scripts": {
     "build:template": "node scripts/build-template.mjs",
     "prepack": "node scripts/build-template.mjs",
-    "test": "node --test scripts/upgrade-test.mjs && node scripts/smoke-test.mjs"
+    "test": "node --test scripts/upgrade-test.mjs scripts/personalize-test.mjs && node scripts/smoke-test.mjs"
   },
   "engines": {
     "node": ">=20.9"
