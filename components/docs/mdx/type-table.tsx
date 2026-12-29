@@ -1,5 +1,5 @@
 import { literalProp } from "@/lib/mdx/literal";
-import type { TypeTableEntry } from "@/lib/mdx/type-table";
+import type { TypeTableEntry } from "@/lib/mdx/type-table-entry";
 
 export type { TypeTableEntry };
 

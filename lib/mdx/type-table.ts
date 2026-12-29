@@ -3,14 +3,9 @@ import fs from "node:fs";
 import path from "node:path";
 import ts from "typescript";
 
-/** One row of a `<TypeTable>`. */
-export type TypeTableEntry = {
-  type: string;
-  description?: string;
-  default?: string;
-  required?: boolean;
-  deprecated?: boolean;
-};
+import type { TypeTableEntry } from "./type-table-entry";
+
+export type { TypeTableEntry };
 
 const cache = new Map<string, Record<string, TypeTableEntry>>();
 

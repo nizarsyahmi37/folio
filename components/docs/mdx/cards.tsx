@@ -2,8 +2,8 @@ import { ArrowUpRight, icons } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { focusRing } from "@/lib/a11y";
-import { iconKey } from "@/lib/icons";
-import { isExternalUrl } from "@/lib/site-config";
+import { iconKey } from "@/lib/icon-key";
+import { isExternalUrl } from "@/lib/url";
 import { cn } from "@/lib/utils";
 
 /** A grid of `<Card>`s: one column on phones, two from tablet width. */

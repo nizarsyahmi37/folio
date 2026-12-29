@@ -1,15 +1,9 @@
 import { icons } from "lucide-react";
 import type { ReactNode } from "react";
+import { iconKey } from "@/lib/icon-key";
 import type { NavItem } from "@/lib/source/loader";
 
-/** `book-open`, `book_open` or `BookOpen` → `BookOpen`. */
-export function iconKey(name: string): string {
-  return name
-    .split(/[-_\s]+/)
-    .filter(Boolean)
-    .map((part) => part[0].toUpperCase() + part.slice(1))
-    .join("");
-}
+export { iconKey };
 
 function collect(items: NavItem[], names: Set<string>) {
   for (const item of items) {
