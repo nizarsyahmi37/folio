@@ -1,0 +1,156 @@
+/*
+ * Theme presets, picked with `theme` in lib/site-config.ts. `paper` is the
+ * default and lives in app/globals.css (`:root` and `.dark`); each preset
+ * here overrides those tokens through `data-folio-theme` on <html>.
+ *
+ * Every preset meets the same bar as `paper` — WCAG 2.1 AAA: text 7:1,
+ * UI boundaries 3:1, code tokens 7:1 — and `npm run verify:a11y` checks it.
+ * To add one, copy a block pair, rename it, list it in lib/themes.ts and
+ * run the check.
+ */
+
+/* ink: white paper, blue-black ink, a crisp blue accent. */
+:root[data-folio-theme="ink"] {
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.16 0.03 265);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.16 0.03 265);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.16 0.03 265);
+  --primary: oklch(0.3 0.11 265);
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.965 0.008 265);
+  --secondary-foreground: oklch(0.16 0.03 265);
+  --muted: oklch(0.965 0.008 265);
+  --muted-foreground: oklch(0.36 0.04 265);
+  --accent: oklch(0.965 0.008 265);
+  --accent-foreground: oklch(0.16 0.03 265);
+  --destructive: oklch(0.45 0.18 27);
+  --border: oklch(0.6 0.04 265);
+  --input: oklch(0.6 0.04 265);
+  --ring: oklch(0.3 0.11 265);
+  --sidebar: oklch(0.985 0.004 265);
+  --sidebar-foreground: oklch(0.16 0.03 265);
+  --sidebar-primary: oklch(0.3 0.11 265);
+  --sidebar-primary-foreground: oklch(0.99 0 0);
+  --sidebar-accent: oklch(0.965 0.008 265);
+  --sidebar-accent-foreground: oklch(0.16 0.03 265);
+  --sidebar-border: oklch(0.6 0.04 265);
+  --sidebar-ring: oklch(0.3 0.11 265);
+  --diff-add: oklch(0.5 0.13 150);
+  --diff-remove: oklch(0.5 0.17 27);
+  --callout-info: oklch(0.5 0.14 250);
+  --callout-tip: oklch(0.48 0.12 150);
+  --callout-important: oklch(0.5 0.17 300);
+  --callout-warning: oklch(0.52 0.12 65);
+  --callout-danger: oklch(0.5 0.18 27);
+}
+
+:root[data-folio-theme="ink"].dark {
+  --background: oklch(0.13 0.02 265);
+  --foreground: oklch(0.97 0.006 265);
+  --card: oklch(0.17 0.02 265);
+  --card-foreground: oklch(0.97 0.006 265);
+  --popover: oklch(0.17 0.02 265);
+  --popover-foreground: oklch(0.97 0.006 265);
+  --primary: oklch(0.86 0.07 265);
+  --primary-foreground: oklch(0.13 0.02 265);
+  --secondary: oklch(0.2 0.02 265);
+  --secondary-foreground: oklch(0.97 0.006 265);
+  --muted: oklch(0.2 0.02 265);
+  --muted-foreground: oklch(0.83 0.02 265);
+  --accent: oklch(0.2 0.02 265);
+  --accent-foreground: oklch(0.97 0.006 265);
+  --destructive: oklch(0.78 0.14 22);
+  --border: oklch(0.56 0.04 265);
+  --input: oklch(0.56 0.04 265);
+  --ring: oklch(0.86 0.07 265);
+  --sidebar: oklch(0.17 0.02 265);
+  --sidebar-foreground: oklch(0.97 0.006 265);
+  --sidebar-primary: oklch(0.86 0.07 265);
+  --sidebar-primary-foreground: oklch(0.13 0.02 265);
+  --sidebar-accent: oklch(0.2 0.02 265);
+  --sidebar-accent-foreground: oklch(0.97 0.006 265);
+  --sidebar-border: oklch(0.56 0.04 265);
+  --sidebar-ring: oklch(0.86 0.07 265);
+  --diff-add: oklch(0.72 0.14 150);
+  --diff-remove: oklch(0.72 0.15 27);
+  --callout-info: oklch(0.76 0.12 250);
+  --callout-tip: oklch(0.76 0.13 150);
+  --callout-important: oklch(0.76 0.13 300);
+  --callout-warning: oklch(0.8 0.13 75);
+  --callout-danger: oklch(0.74 0.15 25);
+}
+
+/* slate: cool grey, no warmth, for product and API docs. */
+:root[data-folio-theme="slate"] {
+  --background: oklch(0.985 0.002 250);
+  --foreground: oklch(0.17 0.015 255);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.17 0.015 255);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.17 0.015 255);
+  --primary: oklch(0.24 0.03 255);
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.96 0.005 250);
+  --secondary-foreground: oklch(0.17 0.015 255);
+  --muted: oklch(0.96 0.005 250);
+  --muted-foreground: oklch(0.34 0.02 255);
+  --accent: oklch(0.96 0.005 250);
+  --accent-foreground: oklch(0.17 0.015 255);
+  --destructive: oklch(0.45 0.18 27);
+  --border: oklch(0.6 0.02 255);
+  --input: oklch(0.6 0.02 255);
+  --ring: oklch(0.3 0.04 255);
+  --sidebar: oklch(0.975 0.003 250);
+  --sidebar-foreground: oklch(0.17 0.015 255);
+  --sidebar-primary: oklch(0.24 0.03 255);
+  --sidebar-primary-foreground: oklch(0.99 0 0);
+  --sidebar-accent: oklch(0.955 0.005 250);
+  --sidebar-accent-foreground: oklch(0.17 0.015 255);
+  --sidebar-border: oklch(0.6 0.02 255);
+  --sidebar-ring: oklch(0.3 0.04 255);
+  --diff-add: oklch(0.5 0.13 150);
+  --diff-remove: oklch(0.5 0.17 27);
+  --callout-info: oklch(0.5 0.14 250);
+  --callout-tip: oklch(0.48 0.12 150);
+  --callout-important: oklch(0.5 0.17 300);
+  --callout-warning: oklch(0.52 0.12 65);
+  --callout-danger: oklch(0.5 0.18 27);
+}
+
+:root[data-folio-theme="slate"].dark {
+  --background: oklch(0.15 0.012 255);
+  --foreground: oklch(0.96 0.004 250);
+  --card: oklch(0.19 0.012 255);
+  --card-foreground: oklch(0.96 0.004 250);
+  --popover: oklch(0.19 0.012 255);
+  --popover-foreground: oklch(0.96 0.004 250);
+  --primary: oklch(0.96 0.004 250);
+  --primary-foreground: oklch(0.15 0.012 255);
+  --secondary: oklch(0.2 0.012 255);
+  --secondary-foreground: oklch(0.96 0.004 250);
+  --muted: oklch(0.2 0.012 255);
+  --muted-foreground: oklch(0.82 0.01 250);
+  --accent: oklch(0.2 0.012 255);
+  --accent-foreground: oklch(0.96 0.004 250);
+  --destructive: oklch(0.78 0.14 22);
+  --border: oklch(0.56 0.02 255);
+  --input: oklch(0.56 0.02 255);
+  --ring: oklch(0.86 0.03 250);
+  --sidebar: oklch(0.18 0.012 255);
+  --sidebar-foreground: oklch(0.96 0.004 250);
+  --sidebar-primary: oklch(0.96 0.004 250);
+  --sidebar-primary-foreground: oklch(0.15 0.012 255);
+  --sidebar-accent: oklch(0.2 0.012 255);
+  --sidebar-accent-foreground: oklch(0.96 0.004 250);
+  --sidebar-border: oklch(0.56 0.02 255);
+  --sidebar-ring: oklch(0.86 0.03 250);
+  --diff-add: oklch(0.72 0.14 150);
+  --diff-remove: oklch(0.72 0.15 27);
+  --callout-info: oklch(0.76 0.12 250);
+  --callout-tip: oklch(0.76 0.13 150);
+  --callout-important: oklch(0.76 0.13 300);
+  --callout-warning: oklch(0.8 0.13 75);
+  --callout-danger: oklch(0.74 0.15 25);
+}

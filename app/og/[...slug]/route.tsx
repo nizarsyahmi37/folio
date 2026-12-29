@@ -5,6 +5,7 @@ import { packageDir } from "@/lib/package-dir";
 import { hrefFromOgSegments, ogSegments, origin } from "@/lib/seo";
 import { siteConfig } from "@/lib/site-config";
 import { sitePages } from "@/lib/site-pages";
+import { THEME_IMAGE_COLORS } from "@/lib/themes";
 
 // Social images (1200 × 630) for every page, drawn at build time:
 // `/og/docs/getting-started.png` for `/docs/getting-started`.
@@ -17,13 +18,8 @@ function font(weight: 400 | 500 | 600, subset: "latin" | "latin-ext" = "latin") 
   return fs.readFileSync(path.join(FONTS, `source-serif-4-${subset}-${weight}-normal.woff`));
 }
 
-// Theme colors from app/globals.css (`:root`), as hex.
-const COLORS = {
-  background: "#fdfcf9",
-  foreground: "#0f0703",
-  muted: "#3b3029",
-  border: "#90837b",
-};
+// The light colors of the site's theme preset, as hex.
+const COLORS = THEME_IMAGE_COLORS[siteConfig.theme];
 
 function clip(text: string, max: number): string {
   return text.length <= max ? text : `${text.slice(0, max - 1).trimEnd()}…`;

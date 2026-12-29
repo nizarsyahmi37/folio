@@ -12,6 +12,7 @@ import { docsBase, hasLanguageRoutes, textDirection } from "@/lib/i18n";
 import { getMessages } from "@/lib/i18n/messages";
 import { ogImageHref } from "@/lib/seo";
 import { siteConfig } from "@/lib/site-config";
+import { themeAttribute } from "@/lib/themes";
 import "@/app/globals.css";
 
 const geistSans = Geist({
@@ -73,6 +74,7 @@ export function RootDocument({ lang, children }: { lang: string; children: React
     <html
       lang={lang}
       dir={dir}
+      data-folio-theme={themeAttribute(siteConfig.theme)}
       suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} ${sourceSerif.variable} h-full antialiased`}
     >
