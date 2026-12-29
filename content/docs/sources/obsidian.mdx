@@ -1,0 +1,41 @@
+---
+title: Obsidian
+description: Publish an Obsidian vault, with wikilinks, embeds and callouts.
+---
+
+# Obsidian
+
+Point Folio at an Obsidian vault, and its notes become pages:
+
+```ts title="lib/content-config.ts"
+source: { type: "obsidian", vault: "../my-vault", exclude: ["Templates", "Private"] },
+```
+
+| Option | Default | |
+| --- | --- | --- |
+| `vault` | | The vault folder, relative to the project |
+| `exclude` | | Folders and notes to leave out, relative to the vault |
+| `home` | `index`, `Home` or `README` | The note shown at `/docs`. Without one, Folio makes a page listing the top-level notes |
+
+Run `npm run sync:content` after editing notes while `npm run dev` is running. The vault's `.obsidian` folder and other hidden files are never read.
+
+## What becomes what
+
+| Obsidian | Folio |
+| --- | --- |
+| `Getting Started.md` | `/docs/getting-started`, titled "Getting Started" |
+| `Guides/` | A section, titled "Guides" |
+| `Guides/Guides.md` (a folder note) | The section's own page, `/docs/guides` |
+| `[[Note]]`, `[[Note\|text]]` | A link to the note |
+| `[[Note#Heading]]` | A link to the heading |
+| `![[image.png]]` | The image |
+| `![[Note]]`, `![[Note#Heading]]` | The note's text, or that part of it |
+| `> [!tip] Title` | A callout, with its title |
+| `> [!faq]- Question` | An [accordion](/docs/components/accordions) (it folds) |
+| `==highlight==` | Highlighted text |
+| `%%comment%%` | Removed |
+| `tags` in the properties | Search keywords |
+
+Links are found the way Obsidian finds them: by path, then by name, preferring a note in the same folder.
+
+Notes are Markdown, so text like `{` and `<` is shown as written. Raw HTML in notes is shown as text.

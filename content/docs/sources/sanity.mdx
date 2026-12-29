@@ -1,0 +1,53 @@
+---
+title: Sanity
+description: Read docs from a Sanity dataset with GROQ, portable text included.
+---
+
+# Sanity
+
+Folio queries a Sanity dataset with GROQ and turns each document into a page.
+
+```ts title="lib/content-config.ts"
+source: { type: "sanity", projectId: "abc123", dataset: "production" },
+```
+
+## The documents
+
+By default Folio reads documents of type `doc`:
+
+```text
+*[_type == "doc" && defined(slug.current)]{
+  _id, _updatedAt, title, description, order, icon, access, "slug": slug.current, body
+}
+```
+
+| Field | |
+| --- | --- |
+| `slug` | The page's path: `guides/setup`, or `index` for the docs home |
+| `body` | Portable text |
+| `title`, `description`, `icon`, `access` | The same as in a page's frontmatter |
+| `order` | Sidebar order within its section |
+
+A document whose slug has other slugs under it (`guides` and `guides/setup`) becomes its section's page.
+
+If your schema is different, set `query` and rename the fields in it: `"slug": path.current, "body": content`.
+
+## Portable text
+
+Paragraphs, headings, quotes, bullet and numbered lists (with nesting), bold, italics, strikethrough, inline code and links are kept. Images are downloaded next to the page, with their `alt` text. Code blocks from `@sanity/code-input` keep their language. Other block types are skipped.
+
+## Private datasets and drafts
+
+Set a read token where the site is built:
+
+```bash title=".env.local"
+SANITY_TOKEN=sk…
+```
+
+With a token, documents that are not published yet become [draft pages](/docs/sources#draft-mode), shown in development and draft mode only. A published document always shows its published version. To leave drafts out, set `drafts: false`.
+
+To read the token from another variable, set `tokenEnv`. To use a newer API version, set `apiVersion`.
+
+## Refresh on publish
+
+Add a webhook in Sanity's project settings that sends a `POST` to `https://your-site/api/revalidate` with the header `Authorization: Bearer <FOLIO_REVALIDATE_SECRET>`. See [Keep pages fresh](/docs/sources#keep-pages-fresh).

@@ -29,6 +29,10 @@
   },
   "api": {
     "title": "API reference",
+    "order": 9
+  },
+  "sources": {
+    "title": "Content sources",
     "order": 8
   }
 }

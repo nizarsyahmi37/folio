@@ -1,0 +1,53 @@
+---
+title: Notion
+description: Publish a Notion page and the pages under it as docs.
+---
+
+# Notion
+
+Write in Notion, publish with Folio. The top page becomes the docs home, each page under it a page, and a page with pages of its own a section.
+
+## Set up
+
+1. Create an [internal integration](https://developers.notion.com/docs/create-a-notion-integration) with **Read content** access, and copy its token.
+2. In Notion, open the top page, choose **Connections**, and add the integration. Pages under it are shared too.
+3. Set the token where the site is built:
+
+   ```bash title=".env.local"
+   NOTION_TOKEN=ntn_…
+   ```
+
+4. Point Folio at the page:
+
+   ```ts title="lib/content-config.ts"
+   source: { type: "notion", page: "https://www.notion.so/acme/Handbook-0123456789abcdef0123456789abcdef" },
+   ```
+
+The page can be its URL or its id. To read the token from another variable, set `tokenEnv`.
+
+## What becomes what
+
+| Notion | Folio |
+| --- | --- |
+| Page title | `title`, and the sidebar label |
+| Page order | Sidebar order |
+| Heading 1, 2, 3 | `##`, `###`, `####` (the title is the only `#`) |
+| Bulleted, numbered and to-do lists | Lists, with nesting |
+| Toggle | [Accordion](/docs/components/accordions) |
+| Callout | Callout: ⚠️ and 🚧 are warnings, 🛑 and 🚨 danger, 💡 tips |
+| Code | Code block, with its language |
+| Equation | Math |
+| Image | Downloaded next to the page |
+| Table | Table |
+| Quote, divider | Quote, rule |
+| Bookmark, embed, video, file | A link |
+| Columns, synced blocks | Their content, one after another |
+| Link to a page of the docs | A link to that page's URL |
+
+Bold, italics, strikethrough, inline code, links and inline equations are kept. Underline and colors are not. Databases inside pages are skipped.
+
+Images are downloaded because Notion's own image links stop working after an hour.
+
+## Limits
+
+Notion allows about three requests a second, and every page and every block with content inside costs a request. A few hundred pages take a minute or two to pull. When Notion asks Folio to slow down, it waits and tries again.

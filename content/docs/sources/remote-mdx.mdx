@@ -1,0 +1,50 @@
+---
+title: Remote MDX
+description: Read MDX and Markdown from a URL or a Git repository.
+---
+
+# Remote MDX
+
+Use `remote-mdx` when your pages are written in MDX but kept somewhere else: on another server, or in another repository.
+
+## From a URL
+
+List the files in a JSON file:
+
+```json title="https://docs.example.com/v2/folio.json"
+{ "files": ["index.mdx", "meta.json", "guides/setup.mdx", "guides/diagram.png"] }
+```
+
+Then point Folio at it:
+
+```ts title="lib/content-config.ts"
+source: { type: "remote-mdx", url: "https://docs.example.com/v2/folio.json" },
+```
+
+Each file is fetched relative to the JSON file, from the same origin. Its `Last-Modified` header becomes the page's "last updated" date.
+
+If the files need a token, set `FOLIO_REMOTE_TOKEN`. It is sent as `Authorization: Bearer <token>`. To read it from another variable, set `tokenEnv`.
+
+## From a Git repository
+
+```ts title="lib/content-config.ts"
+source: { type: "remote-mdx", git: "https://github.com/acme/handbook.git", branch: "main", dir: "docs" },
+```
+
+| Option | Default | |
+| --- | --- | --- |
+| `git` | | `https://`, `ssh://` or `git@` URL |
+| `branch` | The repository's default branch | Branch or tag |
+| `dir` | The repository root | Folder of the docs |
+| `history` | `false` | Clone the whole history, so each page gets its own date. Slower |
+| `tokenEnv` | `FOLIO_REMOTE_TOKEN` | Token for a private repository over HTTPS |
+
+For a private GitHub repository, set `FOLIO_REMOTE_TOKEN` to a fine-grained token that can read its contents. The token is passed to Git in an environment variable, so it never shows up in the command line. You can also use an SSH URL with a deploy key.
+
+`git` must be installed where the site is built.
+
+## Limits
+
+- Each file can be up to 10 MB, and a source up to 20,000 files.
+- Only `https://` URLs work. `http://` works for `localhost`, for testing.
+- MDX in these files is compiled like your own pages. JavaScript expressions, `import` and `export` are removed, but components still run, so only use content you trust.

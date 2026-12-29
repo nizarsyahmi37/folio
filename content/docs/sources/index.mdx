@@ -1,0 +1,100 @@
+---
+title: Content sources
+description: Read the docs from a URL, a Git repository, Notion, an Obsidian vault or Sanity instead of content/docs.
+---
+
+# Content sources
+
+By default Folio reads the docs from `content/docs`. You can also read them from somewhere else:
+
+| Source | Reads | Page |
+| --- | --- | --- |
+| `fs` | `content/docs` (the default) | |
+| `remote-mdx` | MDX listed in a JSON file at a URL, or a Git repository | [Remote MDX](/docs/sources/remote-mdx) |
+| `notion` | A Notion page and the pages under it | [Notion](/docs/sources/notion) |
+| `obsidian` | An Obsidian vault | [Obsidian](/docs/sources/obsidian) |
+| `sanity` | Documents in a Sanity dataset | [Sanity](/docs/sources/sanity) |
+
+## Choose a source
+
+Set `source` in `lib/content-config.ts`:
+
+```ts title="lib/content-config.ts"
+export const contentConfig: ContentConfig = {
+  source: { type: "notion", page: "https://www.notion.so/acme/Handbook-0123456789abcdef0123456789abcdef" },
+  revalidate: false,
+};
+```
+
+Tokens never go in this file. Each source reads its token from an environment variable, such as `NOTION_TOKEN`.
+
+## How it works
+
+Every source except `fs` is copied into `.folio-cache/content` by:
+
+```npm
+npm run sync:content
+```
+
+`npm run dev`, `npm run build` and `npm run build:static` run it first, so you don't have to. The site then reads the copy the same way it reads `content/docs`, so everything still works with it: the sidebar, search, `llms.txt`, the MCP server, translations, images, includes and the PDF and EPUB exports.
+
+The copy is replaced only when the whole pull succeeds. If the source can't be reached, `sync:content` fails and the build stops, so a broken pull never takes your docs down.
+
+`.folio-cache` is in `.gitignore`. To start over, delete the folder.
+
+## Keep pages fresh
+
+A build always pulls the latest content. On a running server (`next start`, Vercel) you can also refresh without a new build, in two ways.
+
+**On a timer.** Set `revalidate` to a number of seconds:
+
+```ts title="lib/content-config.ts"
+revalidate: 300, // pull again at most every five minutes
+```
+
+After that time, the next visit to a page starts a new pull in the background and shows the new content once it is ready. This is Next.js's incremental static regeneration.
+
+**When the content changes.** Set `FOLIO_REVALIDATE_SECRET` where the site runs, and point your CMS's webhook at:
+
+```http
+POST /api/revalidate
+Authorization: Bearer <FOLIO_REVALIDATE_SECRET>
+```
+
+The next visit to each page pulls the source again. Without the variable, the route answers 404.
+
+Docs pages, the sidebar and search refresh this way. `llms.txt`, the sitemap, feeds and social images are made at build time, so they change on the next deploy. If you need those to change at once, trigger a deploy from the webhook instead (Vercel and Netlify call these deploy hooks).
+
+## Draft mode
+
+Pages with `draft: true` are shown in development only. To check them on the deployed site, set `FOLIO_PREVIEW_SECRET` where the site is built and where it runs, then open:
+
+```text
+/api/draft?secret=<FOLIO_PREVIEW_SECRET>&path=/docs/new-page
+```
+
+This turns on [Next.js draft mode](https://nextjs.org/docs/app/guides/draft-mode) for your browser. Draft pages then load at their usual URLs, and nothing is cached for you. To turn it off, open `/api/draft?disable=1`.
+
+CMS sources mark unpublished documents as drafts (see [Sanity](/docs/sources/sanity)), so a CMS's preview button can link to the first URL.
+
+Draft pages are never in the static export, search, `llms.txt` or the sitemap.
+
+## Write your own
+
+A source is one file in `lib/source/adapters` that returns the files of the docs:
+
+```ts title="lib/source/adapters/my-source.ts"
+import type { PulledFile, PullContext } from "./types";
+
+export type MySourceOptions = { url: string };
+
+export async function pullMySource(options: MySourceOptions, ctx: PullContext): Promise<PulledFile[]> {
+  const response = await ctx.fetch(options.url);
+  const pages = (await response.json()) as { slug: string; title: string; body: string }[];
+  return pages.map((page) => ({ path: `${page.slug}.mdx`, text: `---\ntitle: ${JSON.stringify(page.title)}\n---\n\n${page.body}` }));
+}
+```
+
+Add it to `SourceConfig` in `lib/source/adapters/types.ts` and to the `switch` in `lib/source/adapters/index.ts`.
+
+Paths must be plain relative paths. Paths with `..`, absolute paths and hidden files are refused. Images go in `base64` instead of `text`. When the text comes from people outside your team, build a Markdown tree and write it with `writePage` from `./markdown`: it escapes MDX syntax, so the text always shows as text.

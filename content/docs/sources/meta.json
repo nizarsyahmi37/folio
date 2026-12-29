@@ -1,0 +1,8 @@
+{
+  "title": "Content sources",
+  "index": { "title": "Overview", "order": 1 },
+  "remote-mdx": { "title": "Remote MDX", "order": 2 },
+  "notion": { "title": "Notion", "order": 3 },
+  "obsidian": { "title": "Obsidian", "order": 4 },
+  "sanity": { "title": "Sanity", "order": 5 }
+}
