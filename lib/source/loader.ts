@@ -1,4 +1,4 @@
-import matter from "gray-matter";
+import { splitFrontmatter } from "@/lib/frontmatter";
 import { parseMeta, type FolderMeta, type MetaEntry } from "./meta";
 import { parseFrontmatter, type DocFrontmatter } from "./schema";
 import type { ContentSource } from "./types";
@@ -348,7 +348,7 @@ export function createLoader(source: ContentSource, { baseUrl = "/docs" }: Loade
     const raw = source.read(file);
     if (raw === null) continue;
     const filePath = source.locate(file);
-    const { data, content } = matter(raw);
+    const { data, content } = splitFrontmatter(raw, filePath);
     const frontmatter = parseFrontmatter(data, filePath);
     const slug = pathToSlug(file);
     const page: DocPage = {

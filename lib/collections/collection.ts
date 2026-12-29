@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import matter from "gray-matter";
+import { splitFrontmatter } from "@/lib/frontmatter";
 import type { z } from "zod";
 import { parseWith } from "./schema";
 
@@ -28,7 +28,7 @@ export function readCollection<S extends z.ZodType>(dir: string, schema: S): Ent
   for (const name of names) {
     if (!/\.mdx?$/.test(name)) continue;
     const filePath = path.join(/*turbopackIgnore: true*/ dir, name);
-    const { data, content } = matter(fs.readFileSync(/*turbopackIgnore: true*/ filePath, "utf8"));
+    const { data, content } = splitFrontmatter(fs.readFileSync(/*turbopackIgnore: true*/ filePath, "utf8"), filePath);
     entries.push({
       slug: name.replace(/\.mdx?$/, ""),
       filePath,
