@@ -2,6 +2,13 @@
 
 All notable changes to `create-folio` are listed here. Versions follow [Semantic Versioning](https://semver.org).
 
+## 0.9.3 — 2026-12-29
+
+### Template
+
+- Frontmatter is read by Folio's own YAML reader (`lib/frontmatter.ts`) instead of `gray-matter`, which runs `---js` frontmatter as JavaScript; frontmatter in any language other than YAML now fails the build with the file's name
+- Pages and collection entries read the same as before, dates included
+
 ## 0.9.2 — 2026-12-29
 
 ### Template
