@@ -87,10 +87,13 @@ OpenAPI pages have a **Try it** panel: pick a server, fill in the credentials, p
 A browser cannot call most APIs from another site directly, so the request goes through this site's server, at `/api/proxy`. To stop anyone using it as an open proxy, it:
 
 - only sends requests to the hosts in the descriptions' `servers`, plus `playground.allowedHosts`;
-- only takes requests from this site's own pages, and at most 30 a minute from one address;
+- refuses hosts on a private network (`localhost`, `10.0.0.0/8`, cloud metadata addresses and the like), so a description cannot reach this server's own network. Name such a host in `playground.allowedHosts` to allow it, for example `localhost:8080` while you develop;
+- only takes JSON requests from this site's own pages, at most 30 a minute from one address and 300 a minute in all;
 - does not follow redirects, and gives up after 15 seconds;
-- limits request and response bodies to 1 MB;
+- limits request and response bodies to 1 MB, and headers to 50;
 - drops `Set-Cookie` and other headers that could act on this site.
+
+Scripts can call the proxy too, by sending the headers a browser would, but only to the same hosts and within the same limits.
 
 Credentials typed into the panel are sent with that request and nowhere else. Folio does not store them. To turn the panel off, set `playground.enabled` to `false`; the proxy then answers every request with 404.
 
@@ -101,3 +104,4 @@ A static export (`npm run build:static`) has no server, so it leaves out the pan
 - References (`$ref`) must point inside the same file. Bundle split descriptions into one file first, for example with `npx @redocly/cli bundle`.
 - Swagger 2.0 is not read. Convert it to OpenAPI 3 first.
 - Generated headings, such as "Request body", are in English.
+- Text from a description is written into the pages as plain text: `{…}`, `<…>` and lines starting with `import` or `export` cannot run code or add components.
