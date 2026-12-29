@@ -179,6 +179,9 @@ npm run typecheck
 npm test
 npm run verify:a11y
 npm run build
+npm run check:bundle      # JavaScript per page, against bundle-budget.json
+npx playwright install chromium
+npm run test:e2e          # browser smoke tests with axe (WCAG 2.1 AAA)
 ```
 
 CI runs these checks and the `create-folio` smoke test on every push and pull request.

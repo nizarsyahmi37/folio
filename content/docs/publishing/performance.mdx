@@ -1,6 +1,6 @@
 ---
 title: Build performance
-description: How Folio keeps builds fast as the docs grow, and how to measure yours.
+description: How Folio keeps builds fast and pages light, and how to test them in a browser.
 ---
 
 # Build performance
@@ -53,3 +53,33 @@ On an 8-core laptop:
 | Compile MDX, full cache | 0.4 s | 0.4 ms |
 
 With a full cache, compiling took about 40 times less time.
+
+## JavaScript budget
+
+Readers download the page's JavaScript before it responds to them, so Folio keeps an eye on it. After `npm run build`, run:
+
+```bash
+npm run check:bundle
+```
+
+It adds up the JavaScript each page in `bundle-budget.json` loads first, gzipped, and fails when one is over its limit:
+
+```text
+✓ /docs: 312.1 kB gzipped (947.9 kB raw, 19 chunks), budget 340 kB
+```
+
+It also fails when Mermaid, KaTeX or the search library would load with the page instead of only when needed. Those are big, and most pages never use them. Folio loads them with `import()`, and the check makes sure it stays that way.
+
+If a change makes a page bigger on purpose, raise its limit in `bundle-budget.json` in the same commit, so the reason is in the history. Add a page by listing its path. `lazy` names more libraries to keep out of the first load, each with a string that only that library's code contains.
+
+## Browser tests
+
+`npm run test:e2e` opens the built site in Chromium, at desktop and phone sizes, and checks the main paths: the home page and a docs page in light and dark mode, searching and opening a result, the phone menu, the graph view and the 404 page. Each page is also checked with [axe](https://github.com/dequelabs/axe-core) against WCAG 2.1 AAA.
+
+```bash
+npx playwright install chromium   # once
+npm run build
+npm run test:e2e
+```
+
+The tests start `next start` on port 3100. Set `E2E_BASE_URL` to test a site that is already running, such as a preview deployment. When a test fails, its trace is in `test-results/`; open it with `npx playwright show-trace`.
