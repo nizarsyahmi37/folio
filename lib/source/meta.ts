@@ -14,6 +14,7 @@ import { z } from "zod";
  *     "root": true,                          // top-level section (navbar tabs)
  *     "defaultOpen": true,                   // expanded in the sidebar
  *     "icon": "book",
+ *     "access": "signed-in",                 // who may read the pages inside (lib/source/access.ts)
  *     "pages": [
  *       "setup",                             // a child by name
  *       "---Advanced---",                    // separator with a label
@@ -24,7 +25,7 @@ import { z } from "zod";
  *   }
  *
  * With `pages`, children not listed are left out unless `"..."` is present.
- * `title`, `root`, `defaultOpen`, `icon` and `pages` are folder settings
+ * `title`, `root`, `defaultOpen`, `icon`, `access` and `pages` are folder settings
  * when their value is a string, boolean or array; an object value is still
  * read as a child entry.
  */
@@ -51,6 +52,7 @@ export type FolderMeta = {
   root?: boolean;
   defaultOpen?: boolean;
   icon?: string;
+  access?: string | string[];
   pages?: PagesItem[];
   entries: Record<string, MetaEntry>;
 };
@@ -61,6 +63,7 @@ const SETTINGS: Record<string, (value: unknown) => boolean> = {
   root: (v) => typeof v === "boolean",
   defaultOpen: (v) => typeof v === "boolean",
   pages: (v) => Array.isArray(v),
+  access: (v) => typeof v === "string" || (Array.isArray(v) && v.length > 0 && v.every((x) => typeof x === "string")),
 };
 
 export function parsePagesItem(item: string): PagesItem {

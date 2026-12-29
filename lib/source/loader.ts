@@ -1,4 +1,5 @@
 import { splitFrontmatter } from "@/lib/frontmatter";
+import { canRead, normalizeAccess, type PageAccess, type Viewer } from "./access";
 import { parseMeta, type FolderMeta, type MetaEntry } from "./meta";
 import { parseFrontmatter, type DocFrontmatter } from "./schema";
 import type { ContentSource } from "./types";
@@ -15,6 +16,8 @@ export type DocPage = {
   lastModified?: Date;
   /** The language the page is written in, when the source has translations. */
   language?: string;
+  /** Who may read it, from its frontmatter or its folders' meta.json; unset is public. */
+  access?: PageAccess;
 };
 
 export type NavPage = {
@@ -168,6 +171,8 @@ function buildTree(dir: Dir, metaOf: MetaOf, baseUrl: string): NavItem[] {
       child.meta.title ?? humanizeName(name)
     );
     const children = buildTree(child, metaOf, baseUrl);
+    // Nothing left to show: every page inside is hidden from this reader.
+    if (children.length === 0 && !child.index) continue;
     const folder: NavFolder = {
       type: "folder",
       id: child.path,
@@ -298,16 +303,55 @@ function findTrail(items: NavItem[], key: string, trail: NavFolder[] = []): NavF
 export type LoaderOptions = {
   /** Where the pages are served, e.g. `/docs` or `/fr/docs`. */
   baseUrl?: string;
+  /**
+   * Whose view of the docs to build: pages this reader may not read are
+   * left out of the pages, the sidebar and the reading order. `null` is a
+   * signed-out reader. Leave it out for every page.
+   */
+  viewer?: Viewer;
+  /** Keep pages with `draft: true`. Default true. */
+  drafts?: boolean;
 };
+
+/** The `access` a page gets from the meta.json files above it, nearest first. */
+function inheritedAccess(root: Dir, file: string): PageAccess {
+  const parts = file.split("/").slice(0, -1);
+  const chain: Dir[] = [root];
+  let dir = root;
+  for (const part of parts) {
+    const child = dir.dirs.get(part);
+    if (!child) break;
+    chain.push((dir = child));
+  }
+  for (const folder of chain.reverse()) {
+    if (folder.meta.access !== undefined) return normalizeAccess(folder.meta.access);
+  }
+  return undefined;
+}
+
+/** Takes a page out of the folder it was listed in, so the sidebar leaves it out. */
+function removeFromTree(root: Dir, file: string) {
+  const parts = file.split("/");
+  const base = parts.pop()!;
+  let dir: Dir | undefined = root;
+  for (const part of parts) dir = dir?.dirs.get(part);
+  if (!dir) return;
+  if (dir.index === file) dir.index = undefined;
+  const name = base.replace(/\.(mdx|md)$/i, "");
+  if (dir.pages.get(name) === file) dir.pages.delete(name);
+}
 
 /**
  * Reads every file from the source once and builds the page lookup, sidebar
  * tree and reading order. Throws on invalid frontmatter or meta.json, naming
  * the file.
  */
-export function createLoader(source: ContentSource, { baseUrl = "/docs" }: LoaderOptions = {}): Loader {
+export function createLoader(source: ContentSource, options: LoaderOptions = {}): Loader {
+  const { baseUrl = "/docs", drafts = true } = options;
   const root = newDir("", []);
   const bySlug = new Map<string, { file: string; rank: number }>();
+  // Every file behind a slug (`a.mdx` and `a/index.mdx`), so a hidden page leaves no trace.
+  const filesOf = new Map<string, string[]>();
 
   for (const file of source.list()) {
     const parts = file.path.split("/");
@@ -335,6 +379,7 @@ export function createLoader(source: ContentSource, { baseUrl = "/docs" }: Loade
     }
 
     const key = pathToSlug(file.path).join("/");
+    filesOf.set(key, [...(filesOf.get(key) ?? []), file.path]);
     const rank = pathRank(file.path);
     const current = bySlug.get(key);
     if (!current || rank < current.rank) {
@@ -367,6 +412,14 @@ export function createLoader(source: ContentSource, { baseUrl = "/docs" }: Loade
     };
     const language = source.languageOf?.(file);
     if (language) page.language = language;
+    const access = frontmatter.access !== undefined ? normalizeAccess(frontmatter.access) : inheritedAccess(root, file);
+    if (access) page.access = access;
+    const hidden =
+      (!drafts && frontmatter.draft === true) || ("viewer" in options && !canRead(access, options.viewer ?? null));
+    if (hidden) {
+      for (const other of filesOf.get(key) ?? [file]) removeFromTree(root, other);
+      continue;
+    }
     pages.set(key, page);
     byFile.set(file, page);
   }

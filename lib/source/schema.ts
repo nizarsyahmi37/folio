@@ -19,11 +19,13 @@ export const frontmatterSchema = z.looseObject({
   full: z.boolean().optional(),
   /** Set `toc: false` to hide the table of contents. */
   toc: z.boolean().optional(),
-  /** Work in progress; kept out of search engines. */
+  /** Work in progress: shown in development and in draft mode only. */
   draft: z.boolean().optional(),
   keywords: z.array(z.string()).optional(),
   /** Social preview image URL or path. */
   image: z.string().optional(),
+  /** Who may read the page: `public`, `signed-in`, a role or a list of roles (see lib/source/access.ts). */
+  access: z.union([z.string(), z.array(z.string())]).optional(),
 });
 
 export type DocFrontmatter = z.infer<typeof frontmatterSchema>;
