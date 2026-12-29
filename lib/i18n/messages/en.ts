@@ -153,4 +153,19 @@ export const en = {
   apiResponse: "Response",
   apiDuration: "{ms} ms",
   apiTruncated: "The response was cut off at 1 MB.",
+
+  // Graph view
+  graphTitle: "Graph view",
+  graphDescription: "How the pages link to each other. Point at a page to see its links, and select it to open it.",
+  graphSummary: "{pages} and {links}",
+  linkCount: { one: "{count} link", other: "{count} links" },
+  graphListHint: "Every page and its links are listed after the graph.",
+  graphList: "All pages and their links",
+  graphLinksTo: "Links to",
+  graphLinkedFrom: "Linked from",
+  graphNone: "No other pages",
+  graphOpen: "Graph view",
+  zoomIn: "Zoom in",
+  zoomOut: "Zoom out",
+  resetView: "Reset view",
 };

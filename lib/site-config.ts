@@ -63,6 +63,8 @@ export const siteConfig: {
   banner?: SiteBanner;
   /** "Copy Markdown" and "Open in" buttons above each page. */
   pageActions: boolean;
+  /** A graph of the docs and their links at /docs/graph, linked from the sidebar. */
+  graph: boolean;
 } = {
   name: "Folio",
   tagline: "A home for everything worth documenting.",
@@ -79,6 +81,7 @@ export const siteConfig: {
   github: repo ? `https://github.com/${repo.owner}/${repo.name}` : undefined,
   repo,
   pageActions: true,
+  graph: true,
   // banner: { id: "v1", text: "Folio 1.0 is out.", link: { text: "Read more", url: "/docs" }, dismissible: true },
 };
 

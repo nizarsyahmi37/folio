@@ -1,3 +1,4 @@
+import { graphHref } from "@/app/_docs/graph-page";
 import { DocsShell } from "@/components/docs/docs-shell";
 import type { SwitcherLanguage } from "@/components/docs/language-switcher";
 import { SiteLinks } from "@/components/site-links";
@@ -44,6 +45,7 @@ export async function DocsLayout({ lang, children }: { lang: string; children: R
       layout={siteConfig.layout}
       languages={switcherLanguages()}
       personalized={personalized}
+      graphHref={siteConfig.graph ? graphHref(lang) : undefined}
       // Needs ANTHROPIC_API_KEY where the site is built and where it runs.
       askAi={isAskAiEnabled() ? { baseUrl: siteOrigin(siteConfig.url) } : undefined}
       links={<SiteLinks links={siteConfig.links} github={siteConfig.github} icons={icons} newTab={newTab} />}

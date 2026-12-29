@@ -138,4 +138,19 @@ export const es: Translation = {
   apiResponse: "Respuesta",
   apiDuration: "{ms} ms",
   apiTruncated: "La respuesta se cortó en 1 MB.",
+
+  // Graph view
+  graphTitle: "Vista de grafo",
+  graphDescription: "Cómo se enlazan las páginas entre sí. Señala una página para ver sus enlaces y selecciónala para abrirla.",
+  graphSummary: "{pages} y {links}",
+  linkCount: { one: "{count} enlace", other: "{count} enlaces" },
+  graphListHint: "Todas las páginas y sus enlaces aparecen después del grafo.",
+  graphList: "Todas las páginas y sus enlaces",
+  graphLinksTo: "Enlaza a",
+  graphLinkedFrom: "Enlazada desde",
+  graphNone: "Ninguna otra página",
+  graphOpen: "Vista de grafo",
+  zoomIn: "Acercar",
+  zoomOut: "Alejar",
+  resetView: "Restablecer vista",
 };

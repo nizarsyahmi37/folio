@@ -139,4 +139,19 @@ export const zh: Translation = {
   apiResponse: "响应",
   apiDuration: "{ms} 毫秒",
   apiTruncated: "响应在 1 MB 处被截断。",
+
+  // Graph view
+  graphTitle: "关系图",
+  graphDescription: "页面之间如何相互链接。指向某个页面可查看它的链接，选择它即可打开。",
+  graphSummary: "{pages}，{links}",
+  linkCount: { other: "{count} 个链接" },
+  graphListHint: "关系图之后列出了所有页面及其链接。",
+  graphList: "所有页面及其链接",
+  graphLinksTo: "链接到",
+  graphLinkedFrom: "被以下页面链接",
+  graphNone: "没有其他页面",
+  graphOpen: "关系图",
+  zoomIn: "放大",
+  zoomOut: "缩小",
+  resetView: "重置视图",
 };

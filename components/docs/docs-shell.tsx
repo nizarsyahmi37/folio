@@ -1,6 +1,6 @@
 "use client";
 
-import { Menu } from "lucide-react";
+import { Menu, Waypoints } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
@@ -20,7 +20,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { focusRing } from "@/lib/a11y";
+import { focusRing, touchTargetRow } from "@/lib/a11y";
 import type { NavItem } from "@/lib/docs";
 import { rootHref, sidebarItems } from "@/lib/nav-tree";
 import { cn } from "@/lib/utils";
@@ -63,10 +63,12 @@ function MobileMenu({
   tree,
   icons,
   mobileLinks,
+  graphLink,
 }: {
   tree: NavItem[];
   icons: SidebarIcons;
   mobileLinks?: ReactNode;
+  graphLink?: ReactNode;
 }) {
   const { dir, docsHref } = useI18n();
   const t = useT();
@@ -89,13 +91,37 @@ function MobileMenu({
           tree={tree}
           icons={icons}
           footer={
-            mobileLinks ? (
-              <div className="border-t border-sidebar-border pt-3">{mobileLinks}</div>
-            ) : null
+            <>
+              {graphLink}
+              {mobileLinks ? <div className="border-t border-sidebar-border pt-3">{mobileLinks}</div> : null}
+            </>
           }
         />
       </SheetContent>
     </Sheet>
+  );
+}
+
+/** The sidebar's link to the graph of the docs (/docs/graph). */
+function GraphLink({ href }: { href: string }) {
+  const pathname = usePathname();
+  const t = useT();
+  const current = pathname === href;
+  return (
+    <div className="border-t border-sidebar-border pt-3">
+      <Link
+        href={href}
+        aria-current={current ? "page" : undefined}
+        className={cn(
+          touchTargetRow,
+          "w-full gap-2 text-sidebar-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
+          current && "bg-sidebar-accent font-medium text-sidebar-accent-foreground"
+        )}
+      >
+        <Waypoints aria-hidden className="size-4 shrink-0" />
+        {t("graphOpen")}
+      </Link>
+    </div>
   );
 }
 
@@ -116,6 +142,7 @@ export function DocsShell({
   askAi,
   languages = [],
   personalized = false,
+  graphHref,
   children,
 }: {
   tree: NavItem[];
@@ -131,12 +158,15 @@ export function DocsShell({
   languages?: SwitcherLanguage[];
   /** Some pages are not public: the reader's own sidebar replaces the public one once loaded. */
   personalized?: boolean;
+  /** Where the graph of the docs is; no sidebar link without it. */
+  graphHref?: string;
   children: ReactNode;
 }) {
   const { docsHref, lang } = useI18n();
   const tree = useViewerTree(publicTree, lang, personalized);
   const t = useT();
   const ask = askAi ? <AskAi baseUrl={askAi.baseUrl} /> : null;
+  const graphLink = graphHref ? <GraphLink href={graphHref} /> : null;
   const switcher = <LanguageSwitcher languages={languages} />;
   const brand = (
     <>
@@ -168,6 +198,7 @@ export function DocsShell({
               tree={tree}
               icons={icons}
               header={<SearchButton className="w-full" />}
+              footer={graphLink}
             />
           </div>
         </aside>
@@ -177,7 +208,7 @@ export function DocsShell({
             className="sticky top-0 z-40 border-b border-border bg-background"
           >
             <div className="flex h-14 items-center gap-3 px-4 lg:px-6">
-              <MobileMenu tree={tree} icons={icons} mobileLinks={mobileLinks} />
+              <MobileMenu tree={tree} icons={icons} mobileLinks={mobileLinks} graphLink={graphLink} />
               <div className="flex items-center gap-3 lg:hidden">{brand}</div>
               <div className="ms-auto flex items-center gap-1">
                 <SearchButton className="lg:hidden" />
@@ -203,7 +234,7 @@ export function DocsShell({
         className="sticky top-0 z-40 border-b border-border bg-background"
       >
         <div className="flex h-14 items-center gap-3 px-4 lg:px-6">
-          <MobileMenu tree={tree} icons={icons} mobileLinks={mobileLinks} />
+          <MobileMenu tree={tree} icons={icons} mobileLinks={mobileLinks} graphLink={graphLink} />
           {brand}
           <div className="ms-4 hidden h-full lg:flex">
             <SectionTabs tree={tree} icons={icons} />
@@ -225,7 +256,7 @@ export function DocsShell({
         >
           <div className="sticky top-14 h-[calc(100vh-3.5rem)]">
             {/* The header tabs list the sections on large screens. */}
-            <DocsSidebar tree={tree} icons={icons} showRoots={false} />
+            <DocsSidebar tree={tree} icons={icons} showRoots={false} footer={graphLink} />
           </div>
         </aside>
 

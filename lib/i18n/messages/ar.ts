@@ -159,4 +159,26 @@ export const ar: Translation = {
   apiResponse: "الاستجابة",
   apiDuration: "{ms} مللي ثانية",
   apiTruncated: "قُطعت الاستجابة عند 1 ميغابايت.",
+
+  // Graph view
+  graphTitle: "عرض المخطط",
+  graphDescription: "كيف ترتبط الصفحات ببعضها. أشر إلى صفحة لترى روابطها، واخترها لفتحها.",
+  graphSummary: "{pages} و{links}",
+  linkCount: {
+    zero: "لا روابط",
+    one: "رابط واحد",
+    two: "رابطان",
+    few: "{count} روابط",
+    many: "{count} رابطًا",
+    other: "{count} رابط",
+  },
+  graphListHint: "تُسرد كل الصفحات وروابطها بعد المخطط.",
+  graphList: "كل الصفحات وروابطها",
+  graphLinksTo: "يرتبط بـ",
+  graphLinkedFrom: "مرتبط من",
+  graphNone: "لا صفحات أخرى",
+  graphOpen: "عرض المخطط",
+  zoomIn: "تكبير",
+  zoomOut: "تصغير",
+  resetView: "إعادة ضبط العرض",
 };

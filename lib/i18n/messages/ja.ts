@@ -138,4 +138,19 @@ export const ja: Translation = {
   apiResponse: "レスポンス",
   apiDuration: "{ms} ミリ秒",
   apiTruncated: "レスポンスは 1 MB で切り詰められました。",
+
+  // Graph view
+  graphTitle: "グラフビュー",
+  graphDescription: "ページ同士のリンクを示します。ページにポインターを合わせるとリンクが表示され、選択すると開きます。",
+  graphSummary: "{pages}、{links}",
+  linkCount: { other: "{count} 件のリンク" },
+  graphListHint: "すべてのページとそのリンクは、グラフの後に一覧で示します。",
+  graphList: "すべてのページとそのリンク",
+  graphLinksTo: "リンク先",
+  graphLinkedFrom: "リンク元",
+  graphNone: "ほかのページはありません",
+  graphOpen: "グラフビュー",
+  zoomIn: "拡大",
+  zoomOut: "縮小",
+  resetView: "表示をリセット",
 };
