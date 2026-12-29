@@ -2,6 +2,16 @@
 
 All notable changes to `create-folio` are listed here. Versions follow [Semantic Versioning](https://semver.org).
 
+## 0.9.1 — 2026-12-29
+
+### Template
+
+- The API playground proxy refuses hosts on private networks (`localhost`, `10.0.0.0/8`, cloud metadata addresses…) unless they are listed in `playground.allowedHosts`
+- The proxy only takes JSON requests that say they come from the site's own pages, caps all traffic at 300 requests a minute, can't have its per-client limit reset by rotating addresses, and refuses oversized requests and unsafe headers before reading them
+- Text from API descriptions is written into generated pages as plain text: `{…}`, `<…>` and `import`/`export` lines can no longer run code or break the build
+- Generated pages no longer overwrite each other when an operation is named `index` or two tags share a slug, and overview links follow the renamed pages
+- The generator never deletes files outside its folder, and `<APIPage>`-style components only read files inside the project
+
 ## 0.9.0 — 2026-12-28
 
 ### Template
