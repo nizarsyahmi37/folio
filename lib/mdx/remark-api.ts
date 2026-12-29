@@ -1,3 +1,4 @@
+import path from "node:path";
 import type { Code, Heading, Paragraph, PhrasingContent, Root, RootContent } from "mdast";
 import type { MdxJsxFlowElement } from "mdast-util-mdx-jsx";
 import remarkGfm from "remark-gfm";
@@ -337,6 +338,14 @@ function asyncApiNodes(doc: ApiDocument, id: string): RootContent[] {
  * search and the Markdown version see them. Paths start at the project
  * root. The files read are added to `file.data.includes`.
  */
+/** A page may only read API descriptions inside the project. */
+function projectFile(file: string): string {
+  const full = resolveSpecPath(file);
+  const relative = path.relative(process.cwd(), full);
+  if (relative.startsWith("..") || path.isAbsolute(relative)) throw new Error(`${file} is outside the project`);
+  return full;
+}
+
 export function remarkApi() {
   return (tree: Root, file: VFile) => {
     visit(tree, "mdxJsxFlowElement", (node: MdxJsxFlowElement, index, parent) => {
@@ -348,14 +357,14 @@ export function remarkApi() {
           const schemaFile = attribute(node, "schema");
           const kind = (["query", "mutation", "subscription", "type"] as const).find((k) => attribute(node, k));
           if (!schemaFile || !kind) throw new Error("<GraphQLPage> needs schema and one of query, mutation, subscription or type");
-          (file.data.includes ??= []).push(resolveSpecPath(schemaFile));
+          (file.data.includes ??= []).push(projectFile(schemaFile));
           nodes = graphqlNodes(schemaFile, kind, attribute(node, kind)!);
         } else {
           const documentFile = attribute(node, "document");
           const key = node.name === "APIPage" ? "operation" : "channel";
           const id = attribute(node, key);
           if (!documentFile || !id) throw new Error(`<${node.name}> needs document and ${key}`);
-          (file.data.includes ??= []).push(resolveSpecPath(documentFile));
+          (file.data.includes ??= []).push(projectFile(documentFile));
           const doc = loadDocument(documentFile);
           nodes = node.name === "APIPage" ? operationNodes(doc, findOperation(doc, id)) : asyncApiNodes(doc, id);
         }

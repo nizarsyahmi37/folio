@@ -53,6 +53,11 @@ describe("remarkApi", () => {
     expect(headings).toEqual(expect.arrayContaining(["2 Parameters", "2 Operations", "2 Messages"]));
   });
 
+  it("only reads descriptions inside the project", async () => {
+    await expect(expand(`<APIPage document="../outside.yaml" operation="x" />`)).rejects.toThrow(/outside the project/);
+    await expect(expand(`<APIPage document="/etc/hosts" operation="x" />`)).rejects.toThrow(/outside the project/);
+  });
+
   it("names the page when the operation is missing", async () => {
     await expect(expand(`<APIPage document="content/api/notes.openapi.yaml" operation="nope" />`)).rejects.toThrow(
       /content\/docs\/page\.mdx[\s\S]*nope/

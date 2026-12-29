@@ -6,7 +6,8 @@ import { parse as parseYaml } from "yaml";
 /** A parsed spec file (OpenAPI, AsyncAPI or GraphQL introspection JSON). */
 export type ApiDocument = Record<string, unknown> & { readonly __file: string };
 
-const cache = new Map<string, ApiDocument>();
+/** The last version read of each file, with its contents hash. */
+const cache = new Map<string, { hash: string; value: ApiDocument }>();
 
 /** Paths in config and components start at the project root. */
 export function resolveSpecPath(file: string): string {
@@ -17,9 +18,9 @@ export function resolveSpecPath(file: string): string {
 export function loadDocument(file: string): ApiDocument {
   const full = resolveSpecPath(file);
   const text = fs.readFileSync(/*turbopackIgnore: true*/ full, "utf8");
-  const key = `${full}\0${createHash("sha1").update(text).digest("hex")}`;
-  const hit = cache.get(key);
-  if (hit) return hit;
+  const hash = createHash("sha1").update(text).digest("hex");
+  const hit = cache.get(full);
+  if (hit?.hash === hash) return hit.value;
   let data: unknown;
   try {
     data = /\.json$/i.test(full) ? JSON.parse(text) : parseYaml(text);
@@ -30,7 +31,7 @@ export function loadDocument(file: string): ApiDocument {
     throw new Error(`${path.relative(process.cwd(), full)}: not an API description`);
   }
   const doc = Object.assign(data as Record<string, unknown>, { __file: full }) as ApiDocument;
-  cache.set(key, doc);
+  cache.set(full, { hash, value: doc });
   return doc;
 }
 

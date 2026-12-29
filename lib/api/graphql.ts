@@ -22,15 +22,16 @@ import {
 } from "graphql";
 import { resolveSpecPath, slugify } from "./document";
 
-const cache = new Map<string, GraphQLSchema>();
+/** The last version read of each file, with its contents hash. */
+const cache = new Map<string, { hash: string; value: GraphQLSchema }>();
 
 /** A schema from SDL (`.graphql`, `.gql`) or introspection JSON. */
 export function loadGraphQLSchema(file: string): GraphQLSchema {
   const full = resolveSpecPath(file);
   const source = fs.readFileSync(/*turbopackIgnore: true*/ full, "utf8");
-  const key = `${full}\0${createHash("sha1").update(source).digest("hex")}`;
-  const hit = cache.get(key);
-  if (hit) return hit;
+  const hash = createHash("sha1").update(source).digest("hex");
+  const hit = cache.get(full);
+  if (hit?.hash === hash) return hit.value;
   let schema: GraphQLSchema;
   try {
     if (/\.json$/i.test(full)) {
@@ -42,7 +43,7 @@ export function loadGraphQLSchema(file: string): GraphQLSchema {
   } catch (error) {
     throw new Error(`${path.relative(process.cwd(), full)}: ${(error as Error).message}`);
   }
-  cache.set(key, schema);
+  cache.set(full, { hash, value: schema });
   return schema;
 }
 
