@@ -17,9 +17,10 @@ import {
 import { useI18n, useT } from "@/components/i18n-provider";
 import { focusRing, touchTarget } from "@/lib/a11y";
 import { loadViewer } from "@/components/docs/viewer";
-import { createBuiltinSearch } from "@/lib/search/builtin";
+import { createAlgoliaSearch, type AlgoliaConfig } from "@/lib/search/algolia";
+import { createBuiltinSearch, createOramaSearch } from "@/lib/search/builtin";
 import { highlight, queryTerms } from "@/lib/search/highlight";
-import type { SearchProvider, SearchResult } from "@/lib/search/types";
+import type { SearchIndex, SearchProvider, SearchResult } from "@/lib/search/types";
 import { useLocalStorage } from "@/lib/use-local-storage";
 import { cn } from "@/lib/utils";
 
@@ -45,6 +46,26 @@ function isTyping(target: EventTarget | null): boolean {
 }
 
 /**
+ * Pages only this reader may open are not in a hosted index: search them
+ * in the browser and list them after the hosted results.
+ */
+function withExtraPages(
+  hosted: SearchProvider,
+  lang: string,
+  extra?: () => Promise<SearchIndex | null | undefined>
+): SearchProvider {
+  if (!extra) return hosted;
+  const own = createOramaSearch(async () => (await extra().catch(() => null)) ?? { version: 1, pages: [] }, lang);
+  return {
+    async query(query, options) {
+      const [main, more] = await Promise.all([hosted.query(query, options), own.query(query, options).catch(() => [])]);
+      const seen = new Set(main.map((result) => result.id));
+      return [...main, ...more.filter((result) => !seen.has(result.id))];
+    },
+  };
+}
+
+/**
  * Search dialog plus its shortcuts: ⌘K / Ctrl K anywhere, and `/` when
  * focus is not in a text field.
  */
@@ -53,9 +74,12 @@ export function SearchProviderRoot({
   provider,
   indexUrl,
   personalized = false,
+  algolia,
 }: {
   children: ReactNode;
   provider?: SearchProvider;
+  /** Search Algolia instead of the built-in index (lib/search/algolia.ts). */
+  algolia?: AlgoliaConfig | null;
   /** Where the built-in search loads its index; each language has its own. */
   indexUrl?: string;
   /** Some pages are not public: search them too when this reader may. */
@@ -63,12 +87,12 @@ export function SearchProviderRoot({
 }) {
   const [open, setOpen] = useState(false);
   const { lang } = useI18n();
-  const engine = useMemo(
-    () =>
-      provider ??
-      createBuiltinSearch(indexUrl, lang, personalized ? () => loadViewer(lang).then((data) => data?.index) : undefined),
-    [provider, indexUrl, lang, personalized]
-  );
+  const engine = useMemo(() => {
+    if (provider) return provider;
+    const extra = personalized ? () => loadViewer(lang).then((data) => data?.index) : undefined;
+    if (algolia) return withExtraPages(createAlgoliaSearch(algolia, lang), lang, extra);
+    return createBuiltinSearch(indexUrl, lang, extra);
+  }, [provider, indexUrl, lang, personalized, algolia]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {

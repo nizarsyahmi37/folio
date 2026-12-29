@@ -10,6 +10,7 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { isPersonalized } from "@/lib/docs-gated";
 import { docsBase, hasLanguageRoutes, textDirection } from "@/lib/i18n";
 import { getMessages } from "@/lib/i18n/messages";
+import { algoliaConfig } from "@/lib/search/algolia";
 import { ogImageHref } from "@/lib/seo";
 import { siteConfig } from "@/lib/site-config";
 import { themeAttribute } from "@/lib/themes";
@@ -87,6 +88,7 @@ export function RootDocument({ lang, children }: { lang: string; children: React
             <SearchProviderRoot
               indexUrl={hasLanguageRoutes() ? `/api/search-index/${lang}` : "/api/search"}
               personalized={isPersonalized(lang)}
+              algolia={algoliaConfig()}
             >
               {children}
             </SearchProviderRoot>
