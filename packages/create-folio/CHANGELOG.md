@@ -2,6 +2,19 @@
 
 All notable changes to `create-folio` are listed here. Versions follow [Semantic Versioning](https://semver.org).
 
+## 0.10.0 — 2026-12-29
+
+### Template
+
+- Content sources: set `source` in `lib/content-config.ts` to pull pages from a remote MDX site or Git repository, Notion, an Obsidian vault or Sanity; `npm run sync:content` (also run before `dev` and `build`) writes them to `.folio-cache/content`, and `revalidate` keeps a running site fresh
+- Draft mode: `/api/draft` shows `draft: true` pages to editors (needs `FOLIO_PREVIEW_SECRET`); drafts are now hidden in production unless it is on
+- `POST /api/revalidate` refreshes pulled content on demand (needs `FOLIO_REVALIDATE_SECRET`)
+- Access control: `access: signed-in` or a list of roles in frontmatter or `meta.json` hides pages from everyone else; the sidebar and search show each reader only what they can open, and gated pages stay out of `llms.txt`, the sitemap and public search
+- Sign-in is pluggable (`lib/auth/config.ts`, Auth.js or a trusted header) and off by default; `/dashboard` shows the reader's account
+- Compiled MDX is cached in `.folio-cache/mdx`, so unchanged pages rebuild about 39× faster; `FOLIO_MDX_CACHE=0` turns it off and `npm run bench:content` measures it
+- Folders with no visible pages no longer show in the sidebar
+- New docs: Content sources, Access control and Performance
+
 ## 0.9.3 — 2026-12-29
 
 ### Template
