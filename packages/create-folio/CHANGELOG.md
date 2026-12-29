@@ -2,6 +2,14 @@
 
 All notable changes to `create-folio` are listed here. Versions follow [Semantic Versioning](https://semver.org).
 
+## 0.9.2 — 2026-12-29
+
+### Template
+
+- `@tailwindcss/typography` is gone, and with it the `postcss-selector-parser` it pinned to a vulnerable 6.0.10 (GHSA-67xj-gfww-g738, GHSA-rj75-hqrm-r3gf); article styles now live in `app/prose.css`, in theme tokens, and render the same
+- Hovering a link in an article thickens that link's underline only, not every link on the page
+- If you used Tailwind's `prose` classes in your own components, keep them by installing `@tailwindcss/typography` and adding `@plugin "@tailwindcss/typography";` to `app/globals.css`
+
 ## 0.9.1 — 2026-12-29
 
 ### Template
