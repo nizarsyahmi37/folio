@@ -1,0 +1,27 @@
+---
+title: Graph view
+description: A map of the docs at /docs/graph, with every page and the links between them.
+---
+
+# Graph view
+
+[The graph view](/docs/graph) draws every page of the docs as a dot and every link between two pages as a line. Pages with more links are bigger, and the dozen with the most keep their names on screen. It shows which pages hold the docs together and which ones nothing links to.
+
+- **Point at a page** to see its links and their names.
+- **Select a page** to open it.
+- **Drag** to move around. Zoom with the buttons, by pinching, or with <kbd>Ctrl</kbd> or <kbd>⌘</kbd> and the scroll wheel.
+
+The links come from the same reading as [link checking](/docs/site/link-checking), includes and components such as `<Card href>` included. Only links from one docs page to another count; links to headings on the same page, other routes and other sites do not. Drafts and pages with `access` are left out.
+
+The layout is worked out once, at build time, so the page loads ready and nothing moves. The graph is a picture; under it, **All pages and their links** lists every page with the pages it links to and the pages that link to it, for keyboards and screen readers.
+
+## Turn it off
+
+The sidebar links to the graph. To remove the page and the link, set `graph` to `false` in `lib/site-config.ts`:
+
+```ts title="lib/site-config.ts"
+export const siteConfig = {
+  // …
+  graph: false,
+};
+```

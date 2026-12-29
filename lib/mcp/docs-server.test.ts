@@ -36,7 +36,7 @@ describe("docs MCP server", () => {
   it("lists pages in reading order", async () => {
     const text = textOf(await client.callTool({ name: "list_pages", arguments: {} }));
     expect(text.startsWith("- /docs (Introduction)")).toBe(true);
-    expect(text).toContain("- /docs/getting-started (Getting started): Add pages and control the sidebar.");
+    expect(text).toContain("- /docs/getting-started (Getting started): Create a site, add pages and control the sidebar.");
   });
 
   it("searches and returns sections with absolute links", async () => {

@@ -1,0 +1,39 @@
+---
+title: Use them in another app
+description: Install Folio's components in any shadcn project from the site's own registry.
+---
+
+# Use them in another app
+
+Every Folio site is also a [shadcn registry](https://ui.shadcn.com/docs/registry). Another Next.js app with shadcn set up can install a component with one command and own its code from then on:
+
+```bash
+npx shadcn@latest add https://your-docs.example.com/r/callout.json
+```
+
+The files land at the same paths as in Folio (`components/docs/mdx/callout.tsx`), along with what they need: helpers, hooks, npm packages, theme colors and CSS. `/r/registry.json` lists everything.
+
+| Item | What it is |
+| --- | --- |
+| `callout` | Notes in five types, with their colors |
+| `steps` | A numbered list of steps, with its CSS |
+| `tabs` | Tabs, with shared groups and `#tab` links |
+| `accordion` | Collapsible sections |
+| `files` | File trees |
+| `cards` | Link cards with icons |
+| `copy-button` | A copy button that tells screen readers |
+| `code-block` | A `pre` with a title, a language label and a copy button |
+| `code-group` | Code blocks in tabs, such as one per package manager |
+| `image-zoom` | An image that opens full size |
+| `type-table` | A table of props or options |
+| `mermaid` | Mermaid diagrams that follow the color theme |
+
+Some items bring Folio's small shared pieces with them: `folio-lib` (focus rings and touch targets for WCAG AAA), `folio-hooks`, `folio-i18n` (interface text in seven languages, English without a provider) and `folio-tabs-ui` (tabs on Base UI). If the app already has a `components/ui/tabs.tsx`, shadcn asks before replacing it.
+
+The components import with `@/`, so the app's `@/` alias should point at its root, as `create-next-app` sets it up. They use the shadcn theme colors (`--foreground`, `--muted`, `--border` and the rest).
+
+## How it is built
+
+`registry.json` at the root of the site lists the items and their files. `/r/<name>.json` is written at build time from those files, so it always matches the components the site runs. The links between items use the site URL, so set `NEXT_PUBLIC_SITE_URL` where the site is built.
+
+To share a component of your own, add an item to `registry.json`. `npm test` checks that every file an item imports is in the item, in an item it depends on, or in its `dependencies`.

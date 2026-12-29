@@ -1,0 +1,53 @@
+---
+title: Themes
+description: Pick a color preset — paper, ink or slate — each checked for WCAG AAA contrast in light and dark mode.
+---
+
+# Themes
+
+Folio ships three color presets. Each has a light and a dark half, and readers switch between those with the theme toggle.
+
+| Preset | Looks like |
+| --- | --- |
+| `paper` | Warm off-white and brown-black. The default. |
+| `ink` | White paper, blue-black ink and a blue accent. |
+| `slate` | Cool grey with no warmth, for product and API docs. |
+
+Pick one in `lib/site-config.ts`:
+
+```ts title="lib/site-config.ts"
+export const siteConfig = {
+  // …
+  theme: "ink",
+};
+```
+
+`npm create folio` asks for a preset too (`--theme ink`).
+
+The preset also colors the social images Folio draws for each page.
+
+## Contrast
+
+Every preset meets WCAG 2.1 AAA, the same bar as the rest of Folio: body text and labels reach 7:1 against their backgrounds, borders and focus rings 3:1, and every syntax-highlighting color 7:1 on code blocks. `npm run verify:a11y` checks all three presets, light and dark, and fails the build step if one pair falls short.
+
+## Make your own
+
+The presets live in `app/themes.css` as CSS variables on `<html data-folio-theme="…">`; `paper` is the `:root` and `.dark` blocks in `app/globals.css`. To add one:
+
+<Steps>
+
+### Copy a preset
+
+Copy the `ink` light and dark blocks in `app/themes.css` and rename them, for example `:root[data-folio-theme="forest"]` and `:root[data-folio-theme="forest"].dark`. Change the colors.
+
+### List it
+
+Add the name to `THEMES` in `lib/themes.ts`, with the colors for social images in `THEME_IMAGE_COLORS`.
+
+### Check it
+
+Run `npm run verify:a11y`. It names every pair below 7:1 (text) or 3:1 (borders), and the image colors to use.
+
+</Steps>
+
+Keep `--muted` about as light as `paper`'s in light mode and about as dark in dark mode: code blocks sit on it, and the syntax colors are tuned for it.

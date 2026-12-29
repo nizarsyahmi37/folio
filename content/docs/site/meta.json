@@ -19,5 +19,13 @@
   "access-control": {
     "title": "Access control",
     "order": 5
+  },
+  "themes": {
+    "title": "Themes",
+    "order": 6
+  },
+  "graph-view": {
+    "title": "Graph view",
+    "order": 7
   }
 }

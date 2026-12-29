@@ -1,9 +1,23 @@
 ---
 title: Getting started
-description: Add pages and control the sidebar.
+description: Create a site, add pages and control the sidebar.
 ---
 
 # Getting started
+
+## Create a site
+
+```bash
+npm create folio@latest my-docs
+```
+
+It asks for the site's name, its URL, a [color theme](/docs/site/themes), the languages of the docs (default first), the search (built in, or [Algolia](/docs/site/search-and-feedback#algolia)) and an AdSense publisher id, then copies Folio into `my-docs`. Every answer has a default, and each one can be given as a flag instead:
+
+```bash
+npm create folio@latest my-docs -- --name "Acme Docs" --url https://docs.acme.dev --theme ink --languages en,fr --search builtin
+```
+
+`--yes` takes the defaults without asking. Keys for Algolia and AdSense go to `.env.local`, which git ignores. `npm create folio@latest -- --help` lists every option.
 
 ## Add a page
 

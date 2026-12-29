@@ -1,6 +1,6 @@
 ---
 title: Search and feedback
-description: Built-in search, last updated dates, edit links and page feedback.
+description: Built-in or Algolia search, last updated dates, edit links and page feedback.
 ---
 
 # Search and feedback
@@ -10,6 +10,20 @@ description: Built-in search, last updated dates, edit links and page feedback.
 Press <kbd>⌘</kbd> <kbd>K</kbd> (<kbd>Ctrl</kbd> <kbd>K</kbd> on Windows and Linux) or <kbd>/</kbd> to search, or use the search button in the header. Results are grouped by page and link straight to the matching heading. Use the arrow keys to move, <kbd>Enter</kbd> to open and <kbd>Esc</kbd> to close. The last few pages opened from search are listed when the box is empty.
 
 Search runs in the browser and works without a search service. At build time Folio writes every page's headings and text to `/api/search`; the browser downloads it the first time someone searches. Pages with `draft: true` are left out.
+
+### Algolia
+
+For large docs, search can run on [Algolia](https://www.algolia.com) instead. Set three variables where the site is built:
+
+```bash title=".env.local"
+NEXT_PUBLIC_ALGOLIA_APP_ID=ABC123XYZ
+NEXT_PUBLIC_ALGOLIA_SEARCH_KEY=your-search-only-key
+NEXT_PUBLIC_ALGOLIA_INDEX=docs
+```
+
+Use the **search-only** API key here: it is sent to browsers. To upload the pages, also set `ALGOLIA_ADMIN_KEY` where the site is built; after `npm run build` and `npm run build:static`, `npm run sync:search` sends every public page, in every language, to the index. It fills a temporary index and swaps it in, so search keeps working while it runs and removed pages disappear. Synonyms and rules set in the Algolia dashboard are kept.
+
+The search box looks the same either way. Pages with `access` are never uploaded; readers who may open them find them too, searched in the browser and listed after Algolia's results. The [MCP server](/docs/ai/mcp) and [Ask AI](/docs/ai/ask-ai) keep using the built-in search.
 
 ## Last updated
 

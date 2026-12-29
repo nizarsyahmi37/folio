@@ -9,5 +9,6 @@
   "type-tables": { "title": "Type tables", "order": 7 },
   "images": { "title": "Images", "order": 8 },
   "math": { "title": "Math", "order": 9 },
-  "diagrams": { "title": "Diagrams", "order": 10 }
+  "diagrams": { "title": "Diagrams", "order": 10 },
+  "registry": { "title": "Use them in another app", "order": 11 }
 }
