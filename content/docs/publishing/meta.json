@@ -3,5 +3,6 @@
   "seo": { "title": "Search and social", "order": 1 },
   "blog-and-changelog": { "title": "Blog and changelog", "order": 2 },
   "static-export": { "title": "Static export", "order": 3 },
-  "pdf-and-epub": { "title": "PDF and EPUB", "order": 4 }
+  "pdf-and-epub": { "title": "PDF and EPUB", "order": 4 },
+  "performance": { "title": "Build performance", "order": 5 }
 }

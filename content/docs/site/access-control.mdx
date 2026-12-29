@@ -1,0 +1,93 @@
+---
+title: Access control
+description: Keep pages for signed-in readers or for some roles, with Auth.js or a sign-in proxy.
+---
+
+# Access control
+
+Every page is public by default, and the site is fully static. To keep some pages for signed-in readers, or for readers with a role, set `access` and turn on sign-in.
+
+## Mark pages
+
+In a page's frontmatter:
+
+```yaml
+access: signed-in        # anyone who is signed in
+access: staff            # signed-in readers with the staff role
+access: [staff, partners]
+access: public           # the default
+```
+
+Or for every page in a folder, in its `meta.json`:
+
+```json title="content/docs/internal/meta.json"
+{ "title": "Internal", "access": "staff" }
+```
+
+A page's own `access` wins over its folder's.
+
+## Turn on sign-in
+
+Folio does not store accounts or sessions. An auth provider tells it who is reading. Set one in `lib/auth/config.ts`.
+
+### Auth.js
+
+[Install Auth.js](https://authjs.dev/getting-started/installation) and set up a sign-in provider (GitHub, Google, your company's identity provider). Then pass its `auth` function to Folio:
+
+```ts title="lib/auth/config.ts"
+import { auth } from "@/auth";
+import { authjsProvider } from "./authjs";
+
+export const authProvider = authjsProvider(auth);
+```
+
+Folio reads the reader's roles from `session.user.roles` (or `role`). Add them in Auth.js's `session` callback, or pass your own `roles` function:
+
+```ts
+export const authProvider = authjsProvider(auth, {
+  roles: (session) => (session.user?.email?.endsWith("@acme.com") ? ["staff"] : []),
+});
+```
+
+### A sign-in proxy
+
+If the site runs behind a proxy that signs people in (oauth2-proxy, Cloudflare Access, a company gateway) and passes who they are in a header:
+
+```ts title="lib/auth/config.ts"
+import { trustedHeaderProvider } from "./trusted-header";
+
+export const authProvider = trustedHeaderProvider({
+  user: "x-forwarded-email",
+  roles: "x-forwarded-groups",
+  signIn: "/oauth2/start",
+});
+```
+
+<Callout type="danger" title="Only behind the proxy">
+  Anyone can send these headers. Use this provider only when every request goes through the proxy, and the proxy removes these headers from what browsers send.
+</Callout>
+
+### Your own
+
+A provider is three functions: who is reading, where to sign in, and (optionally) where to sign out. See `AuthProvider` in `lib/auth/types.ts`.
+
+## What readers see
+
+Public pages stay static and the same for everyone. Pages with `access` set are left out of everything that is built once:
+
+- the static pages and the static export,
+- the sidebar and search everyone gets,
+- `llms.txt`, the Markdown pages, the MCP server and Ask AI,
+- the sitemap, feeds and the PDF and EPUB exports.
+
+When a reader opens one of these pages, Folio renders it for that request:
+
+| Reader | Sees |
+| --- | --- |
+| Allowed to read it | The page, never cached |
+| Signed out | Sent to sign in, then back to the page |
+| Signed in without the role | Not found |
+
+These pages are never cached, and are marked `noindex` for search engines. For signed-in readers, the sidebar and search add the pages they may read once the page has loaded. The [workspace page](/dashboard) shows who is signed in.
+
+Links to pages with `access` set still pass [link checking](/docs/site/link-checking).

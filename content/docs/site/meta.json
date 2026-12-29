@@ -15,5 +15,9 @@
   "internationalization": {
     "title": "Internationalization",
     "order": 4
+  },
+  "access-control": {
+    "title": "Access control",
+    "order": 5
   }
 }

@@ -1,0 +1,55 @@
+---
+title: Build performance
+description: How Folio keeps builds fast as the docs grow, and how to measure yours.
+---
+
+# Build performance
+
+Most of a build's time goes into compiling MDX: highlighting code, running the plugins, measuring images. Folio keeps the result of each page, so later builds only compile pages that changed.
+
+## The compile cache
+
+Compiled pages are kept in `.folio-cache/mdx`. A page is compiled again when any of these change:
+
+- the page itself, or its path,
+- a file it includes, or an API description or TypeScript file it reads,
+- Folio's MDX plugins (`lib/mdx`, `lib/api`) or the installed packages (`package-lock.json`).
+
+The cache works in `npm run dev` too, so restarting the dev server is fast.
+
+| | |
+| --- | --- |
+| Turn it off | `FOLIO_MDX_CACHE=0` |
+| Clear it | Delete `.folio-cache/mdx` |
+| Keep it somewhere else | `FOLIO_CACHE_DIR=/path/to/cache` |
+
+Images are not part of the cache key. If you replace an image with one of a different size under the same name, clear the cache.
+
+To keep the cache between CI builds, cache the `.folio-cache` folder. On GitHub Actions:
+
+```yaml
+- uses: actions/cache@v4
+  with:
+    path: .folio-cache/mdx
+    key: folio-mdx-${{ hashFiles('package-lock.json') }}-${{ github.sha }}
+    restore-keys: folio-mdx-${{ hashFiles('package-lock.json') }}-
+```
+
+## Measure your build
+
+```npm
+npm run bench:content
+```
+
+This makes 1,000 pages in a temporary folder (each with code, a table, a callout and a list), then times reading them, building the search index and compiling them, first with an empty cache and then with a full one. Use `-- --pages=200` for another number. Nothing is written to your project.
+
+On an 8-core laptop:
+
+| Step | 1,000 pages | Per page |
+| --- | --- | --- |
+| Read pages | 0.2 s | 0.2 ms |
+| Search index | 1.6 s | 1.6 ms |
+| Compile MDX, empty cache | 14.1 s | 14.1 ms |
+| Compile MDX, full cache | 0.4 s | 0.4 ms |
+
+With a full cache, compiling took about 40 times less time.
