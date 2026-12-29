@@ -2,6 +2,18 @@
 
 All notable changes to `create-folio` are listed here. Versions follow [Semantic Versioning](https://semver.org).
 
+## 0.12.0 — 2026-12-30
+
+### Template
+
+- Browser tests: `npm run test:e2e` runs Playwright smoke tests on the home and docs pages (light and dark), search, the mobile menu, the graph view and the 404 page, each with an axe accessibility scan; run `npx playwright install chromium` once first
+- JavaScript budget: `npm run check:bundle` checks each built page's gzipped JavaScript against `bundle-budget.json`, and fails if Mermaid, KaTeX or the search engine load up front
+- CI runs both after the build and keeps the Playwright traces when a test fails
+- Links styled as buttons (header, home, 404, dashboard, footer) are now real links for screen readers
+- Search results can be reached with the keyboard
+- The mobile menu closes after you follow a link
+- The Performance guide covers the budget and the browser tests
+
 ## 0.11.0 — 2026-12-29
 
 ### create-folio
