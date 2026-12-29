@@ -93,6 +93,12 @@ Or list the order explicitly, with separators and links:
 
 **API reference** — list OpenAPI 3, GraphQL or AsyncAPI files in [`lib/api/config.ts`](lib/api/config.ts) and `npm run generate:api` (also run before `dev` and `build`) writes a page per operation, type or channel: parameters, schemas, curl/JavaScript/Python samples, and a **Try it** panel that sends requests through an allow-listed proxy.
 
+**Content sources** — read the docs from a URL or a Git repository (MDX), Notion, an Obsidian vault or Sanity instead of `content/docs`: set `source` in [`lib/content-config.ts`](lib/content-config.ts). `npm run sync:content` (also run before `dev` and `build`) copies them into `.folio-cache/content`; on a running server, `revalidate` or `POST /api/revalidate` refreshes them, and `/api/draft` turns on draft mode.
+
+**Access control** — `access: signed-in` or `access: staff` in frontmatter or `meta.json` keeps pages for signed-in readers or roles. Off by default; set an auth provider (Auth.js or a sign-in proxy) in [`lib/auth/config.ts`](lib/auth/config.ts). Those pages are rendered per request and left out of the static site, search, `llms.txt` and the MCP server for everyone else.
+
+**Fast rebuilds** — compiled MDX is kept in `.folio-cache/mdx`, so only changed pages compile again. `npm run bench:content` times 1,000 generated pages.
+
 The docs site itself (`npm run dev`, then `/docs`) covers each of these in detail.
 
 ## Project layout
@@ -102,7 +108,10 @@ content/docs/     # Your MDX (edit here)
 content/blog/     # Blog posts
 content/changelog/ # One file per release
 content/api/      # API descriptions (OpenAPI, GraphQL, AsyncAPI)
-lib/docs.ts       # Loads content from disk (swap for CMS/API later)
+lib/docs.ts       # Loads the docs, per reader
+lib/content-config.ts # Where the docs come from (content/docs, Notion, Sanity, …)
+lib/source/adapters/  # One file per content source
+lib/auth/         # Sign-in providers for pages with `access`
 lib/site-config.ts
 lib/i18n.ts       # Languages
 lib/api/          # API reference: config, generator, playground proxy
