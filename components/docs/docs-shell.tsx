@@ -3,7 +3,7 @@
 import { Menu, Waypoints } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { AskAi } from "@/components/docs/ask-ai";
 import { DocsSidebar, type SidebarIcons } from "@/components/docs/docs-sidebar";
 import { LanguageSwitcher, type SwitcherLanguage } from "@/components/docs/language-switcher";
@@ -72,8 +72,11 @@ function MobileMenu({
 }) {
   const { dir, docsHref } = useI18n();
   const t = useT();
+  const pathname = usePathname();
+  // Open for the page it was opened on: following a link closes it.
+  const [openOn, setOpenOn] = useState<string | null>(null);
   return (
-    <Sheet>
+    <Sheet open={openOn === pathname} onOpenChange={(open) => setOpenOn(open ? pathname : null)}>
       <SheetTrigger
         render={
           <Button variant="ghost" size="icon-sm" className="lg:hidden" aria-label={t("openNavigation")}>
