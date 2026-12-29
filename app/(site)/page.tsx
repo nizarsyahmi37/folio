@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { AdSlot } from "@/components/ads/ad-slot";
 import { SiteFooter, SiteHeader } from "@/components/site-header";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { hasAdsensePlacement } from "@/lib/ads-config";
 import { siteConfig } from "@/lib/site-config";
 
@@ -39,9 +39,9 @@ export default function HomePage() {
             {siteConfig.description}
           </p>
           <div className="mt-10 flex flex-wrap gap-3">
-            <Button size="lg" nativeButton={false} render={<Link href="/docs" />}>
+            <Link href="/docs" className={buttonVariants({ size: "lg" })}>
               Open Folio
-            </Button>
+            </Link>
           </div>
         </section>
 

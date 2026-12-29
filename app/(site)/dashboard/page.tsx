@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { FolioLogo } from "@/components/folio-logo";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { getAuthProvider, getViewer } from "@/lib/auth";
 import { siteConfig } from "@/lib/site-config";
 
@@ -20,9 +20,9 @@ async function Account() {
     return (
       <div className="mt-6 space-y-4">
         <p className="leading-relaxed text-muted-foreground">You are not signed in.</p>
-        <Button nativeButton={false} render={<a href={provider.signInHref("/dashboard")} />}>
+        <a href={provider.signInHref("/dashboard")} className={buttonVariants()}>
           Sign in
-        </Button>
+        </a>
       </div>
     );
   }
@@ -37,9 +37,9 @@ async function Account() {
         .
       </p>
       {signOut ? (
-        <Button variant="outline" nativeButton={false} render={<a href={signOut} />}>
+        <a href={signOut} className={buttonVariants({ variant: "outline" })}>
           Sign out
-        </Button>
+        </a>
       ) : null}
     </div>
   );
@@ -74,12 +74,12 @@ export default function DashboardPage() {
         </p>
       )}
       <div className="mt-10 flex flex-wrap gap-3">
-        <Button nativeButton={false} render={<Link href="/docs" />}>
+        <Link href="/docs" className={buttonVariants()}>
           Open docs
-        </Button>
-        <Button variant="outline" nativeButton={false} render={<Link href="/docs/site/access-control" />}>
+        </Link>
+        <Link href="/docs/site/access-control" className={buttonVariants({ variant: "outline" })}>
           Access control
-        </Button>
+        </Link>
       </div>
     </main>
   );

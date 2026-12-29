@@ -1,7 +1,7 @@
 import { ExternalLink } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { isExternalUrl, type SiteLink } from "@/lib/site-config";
 import { cn } from "@/lib/utils";
 
@@ -33,6 +33,8 @@ export function SiteLinks({
 }) {
   if (links.length === 0 && !github) return null;
   const column = layout === "column";
+  // Links styled as buttons, but links to assistive technology.
+  const linkClass = buttonVariants({ variant: "ghost", size: "sm", className: cn(column && "w-full justify-start") });
 
   return (
     <ul className={cn(column ? "flex flex-col gap-0.5" : "flex items-center gap-1", className)}>
@@ -52,33 +54,26 @@ export function SiteLinks({
         );
         return (
           <li key={link.url}>
-            <Button
-              variant="ghost"
-              size="sm"
-              nativeButton={false}
-              className={cn(column && "w-full justify-start")}
-              render={
-                external ? (
-                  <a href={link.url} target="_blank" rel="noopener noreferrer" />
-                ) : (
-                  <Link href={link.url} />
-                )
-              }
-            >
-              {content}
-            </Button>
+            {external ? (
+              <a href={link.url} target="_blank" rel="noopener noreferrer" className={linkClass}>
+                {content}
+              </a>
+            ) : (
+              <Link href={link.url} className={linkClass}>
+                {content}
+              </Link>
+            )}
           </li>
         );
       })}
       {github ? (
         <li>
-          <Button
-            variant="ghost"
-            size={column ? "sm" : "icon-sm"}
-            nativeButton={false}
-            className={cn(column && "w-full justify-start")}
+          <a
+            href={github}
+            target="_blank"
+            rel="noopener noreferrer"
             aria-label={column ? undefined : `GitHub ${newTab}`}
-            render={<a href={github} target="_blank" rel="noopener noreferrer" />}
+            className={buttonVariants({ variant: "ghost", size: column ? "sm" : "icon-sm", className: cn(column && "w-full justify-start") })}
           >
             <GitHubIcon />
             {column ? (
@@ -87,7 +82,7 @@ export function SiteLinks({
                 <span className="sr-only"> {newTab}</span>
               </>
             ) : null}
-          </Button>
+          </a>
         </li>
       ) : null}
     </ul>

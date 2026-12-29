@@ -3,7 +3,7 @@ import { ThemeToggle } from "@/components/docs/theme-toggle";
 import { FolioLogo } from "@/components/folio-logo";
 import { SearchButton } from "@/components/search/search-button";
 import { SiteLinks } from "@/components/site-links";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { focusRing, touchTarget } from "@/lib/a11y";
 import { siteConfig } from "@/lib/site-config";
 
@@ -14,9 +14,9 @@ export function SiteHeader() {
       <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-4 px-6">
         <FolioLogo />
         <nav aria-label="Primary" className="flex items-center gap-1">
-          <Button variant="ghost" size="sm" nativeButton={false} render={<Link href="/docs" />}>
+          <Link href="/docs" className={buttonVariants({ variant: "ghost", size: "sm" })}>
             Read
-          </Button>
+          </Link>
           <SiteLinks links={siteConfig.links} github={siteConfig.github} className="hidden sm:flex" />
           <SearchButton />
           <ThemeToggle />

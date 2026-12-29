@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { FolioLogo } from "@/components/folio-logo";
 import { useI18n, useT } from "@/components/i18n-provider";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 
 /** The 404 page, in the language of the root layout it renders in. */
 export function NotFoundPage() {
@@ -26,12 +26,12 @@ export function NotFoundPage() {
         </h1>
         <p className="mt-4 leading-relaxed text-muted-foreground">{t("notFoundText")}</p>
         <div className="mt-10 flex flex-wrap gap-3">
-          <Button nativeButton={false} render={<Link href={docsHref} />}>
+          <Link href={docsHref} className={buttonVariants()}>
             {t("knowledgeBase")}
-          </Button>
-          <Button variant="outline" nativeButton={false} render={<Link href="/" />}>
+          </Link>
+          <Link href="/" className={buttonVariants({ variant: "outline" })}>
             {t("home")}
-          </Button>
+          </Link>
         </div>
       </main>
     </div>
