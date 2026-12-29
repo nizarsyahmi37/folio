@@ -51,6 +51,8 @@ const nextConfig: NextConfig = {
     "/api/ask": ["./content/**/*", "./.folio-cache/content/**/*"],
     // The API playground proxy reads the API descriptions for allowed hosts.
     "/api/proxy": ["./content/api/**/*"],
+    // The shadcn registry serves component sources (registry.json).
+    "/r/*": ["./registry.json", "./components/**/*.tsx", "./lib/**/*.ts", "./app/globals.css"],
     "/og/**/*": ["./content/**/*", "./node_modules/@fontsource/source-serif-4/files/*-latin-*-normal.woff"],
   },
   // 404 page for unmatched URLs: there is no top-level root layout to

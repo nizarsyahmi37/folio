@@ -1,0 +1,169 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "folio",
+  "homepage": "https://github.com/nizarsyahmi37/folio",
+  "items": [
+    {
+      "name": "callout",
+      "type": "registry:component",
+      "title": "Callout",
+      "description": "A highlighted note in five types (info, tip, important, warning, danger), told apart by icon, label and color.",
+      "dependencies": ["lucide-react"],
+      "registryDependencies": ["utils"],
+      "files": [{ "path": "components/docs/mdx/callout.tsx", "type": "registry:component" }],
+      "meta": { "cssTokens": ["callout-info", "callout-tip", "callout-important", "callout-warning", "callout-danger"] }
+    },
+    {
+      "name": "steps",
+      "type": "registry:component",
+      "title": "Steps",
+      "description": "A numbered list of steps joined by a line.",
+      "files": [{ "path": "components/docs/mdx/steps.tsx", "type": "registry:component" }],
+      "meta": { "cssRules": [".folio-steps", ".folio-step", ".folio-step:last-child", ".folio-step::before", ".folio-step > :first-child"] }
+    },
+    {
+      "name": "tabs",
+      "type": "registry:component",
+      "title": "Tabs",
+      "description": "Tabs for content, with an optional shared group that remembers the reader's choice and opens from a link to #tab-id.",
+      "registryDependencies": ["folio-tabs-ui", "folio-hooks", "folio-lib"],
+      "files": [
+        { "path": "components/docs/mdx/tabs.tsx", "type": "registry:component" },
+        { "path": "components/docs/mdx/tabs-client.tsx", "type": "registry:component" }
+      ]
+    },
+    {
+      "name": "accordion",
+      "type": "registry:component",
+      "title": "Accordion",
+      "description": "Collapsible sections that open from a link to their id.",
+      "dependencies": ["@base-ui/react", "lucide-react"],
+      "registryDependencies": ["utils", "folio-lib"],
+      "files": [{ "path": "components/docs/mdx/accordion.tsx", "type": "registry:component" }]
+    },
+    {
+      "name": "files",
+      "type": "registry:component",
+      "title": "Files",
+      "description": "A file tree with folders that open and close.",
+      "dependencies": ["@base-ui/react", "lucide-react"],
+      "registryDependencies": ["utils", "folio-lib"],
+      "files": [{ "path": "components/docs/mdx/files.tsx", "type": "registry:component" }]
+    },
+    {
+      "name": "cards",
+      "type": "registry:component",
+      "title": "Cards",
+      "description": "A grid of link cards with an optional Lucide icon.",
+      "dependencies": ["lucide-react"],
+      "registryDependencies": ["utils", "folio-lib"],
+      "files": [{ "path": "components/docs/mdx/cards.tsx", "type": "registry:component" }]
+    },
+    {
+      "name": "copy-button",
+      "type": "registry:component",
+      "title": "Copy button",
+      "description": "Copies text and says so to screen readers.",
+      "dependencies": ["lucide-react"],
+      "registryDependencies": ["utils", "folio-lib", "folio-i18n"],
+      "files": [{ "path": "components/docs/mdx/copy-button.tsx", "type": "registry:component" }]
+    },
+    {
+      "name": "code-block",
+      "type": "registry:component",
+      "title": "Code block",
+      "description": "A `pre` with a title bar, a language label and a copy button, reachable by keyboard.",
+      "registryDependencies": ["utils", "copy-button"],
+      "files": [{ "path": "components/docs/mdx/code-block.tsx", "type": "registry:component" }]
+    },
+    {
+      "name": "code-group",
+      "type": "registry:component",
+      "title": "Code group",
+      "description": "Code blocks in tabs, such as one per package manager, remembering the reader's choice.",
+      "registryDependencies": ["folio-tabs-ui", "folio-hooks", "folio-i18n"],
+      "files": [
+        { "path": "components/docs/mdx/code-group.tsx", "type": "registry:component" },
+        { "path": "components/docs/mdx/code-group-tabs.tsx", "type": "registry:component" }
+      ]
+    },
+    {
+      "name": "image-zoom",
+      "type": "registry:component",
+      "title": "Image zoom",
+      "description": "An image that opens full size in a dialog.",
+      "dependencies": ["@base-ui/react", "lucide-react"],
+      "registryDependencies": ["utils", "folio-lib", "folio-i18n"],
+      "files": [{ "path": "components/docs/mdx/image-zoom.tsx", "type": "registry:component" }]
+    },
+    {
+      "name": "type-table",
+      "type": "registry:component",
+      "title": "Type table",
+      "description": "A table of props or options with types, defaults and descriptions.",
+      "registryDependencies": ["folio-lib"],
+      "files": [
+        { "path": "components/docs/mdx/type-table.tsx", "type": "registry:component" },
+        { "path": "lib/mdx/type-table-entry.ts", "type": "registry:lib" }
+      ]
+    },
+    {
+      "name": "mermaid",
+      "type": "registry:component",
+      "title": "Mermaid",
+      "description": "A Mermaid diagram drawn in the browser, following the light or dark theme.",
+      "dependencies": ["mermaid", "next-themes"],
+      "files": [{ "path": "components/docs/mdx/mermaid.tsx", "type": "registry:component" }]
+    },
+    {
+      "name": "folio-tabs-ui",
+      "type": "registry:ui",
+      "title": "Tabs (Base UI)",
+      "description": "Folio's tab primitives on Base UI, used by Tabs and Code group.",
+      "dependencies": ["@base-ui/react"],
+      "registryDependencies": ["utils", "folio-lib"],
+      "files": [{ "path": "components/ui/tabs.tsx", "type": "registry:ui" }]
+    },
+    {
+      "name": "folio-hooks",
+      "type": "registry:hook",
+      "title": "Folio hooks",
+      "description": "Values shared between components and kept in localStorage, and the URL fragment.",
+      "files": [
+        { "path": "lib/use-local-storage.ts", "type": "registry:lib" },
+        { "path": "lib/use-shared-value.ts", "type": "registry:lib" },
+        { "path": "lib/use-hash.ts", "type": "registry:lib" }
+      ]
+    },
+    {
+      "name": "folio-i18n",
+      "type": "registry:lib",
+      "title": "Folio interface text",
+      "description": "Interface text in seven languages and the provider client components read it from. Works without the provider, in English.",
+      "files": [
+        { "path": "components/i18n-provider.tsx", "type": "registry:component" },
+        { "path": "lib/i18n/messages/index.ts", "type": "registry:lib" },
+        { "path": "lib/i18n/messages/types.ts", "type": "registry:lib" },
+        { "path": "lib/i18n/messages/en.ts", "type": "registry:lib" },
+        { "path": "lib/i18n/messages/ar.ts", "type": "registry:lib" },
+        { "path": "lib/i18n/messages/de.ts", "type": "registry:lib" },
+        { "path": "lib/i18n/messages/es.ts", "type": "registry:lib" },
+        { "path": "lib/i18n/messages/fr.ts", "type": "registry:lib" },
+        { "path": "lib/i18n/messages/ja.ts", "type": "registry:lib" },
+        { "path": "lib/i18n/messages/zh.ts", "type": "registry:lib" }
+      ]
+    },
+    {
+      "name": "folio-lib",
+      "type": "registry:lib",
+      "title": "Folio helpers",
+      "description": "Focus ring and touch target classes (WCAG 2.1 AAA), and small helpers for MDX props, icon names and links.",
+      "files": [
+        { "path": "lib/a11y.ts", "type": "registry:lib" },
+        { "path": "lib/mdx/literal.ts", "type": "registry:lib" },
+        { "path": "lib/icon-key.ts", "type": "registry:lib" },
+        { "path": "lib/url.ts", "type": "registry:lib" }
+      ]
+    }
+  ]
+}
