@@ -18,6 +18,7 @@
     "validate-links": "tsx scripts/validate-links.mts",
     "generate:api": "tsx scripts/generate-api.mts",
     "sync:content": "tsx scripts/sync-content.mts",
+    "bench:content": "tsx scripts/bench-content.mts",
     "export:pdf": "node scripts/export-pdf.mjs",
     "export:epub": "tsx scripts/export-epub.mts",
     "update:shadcn-css": "node scripts/update-shadcn-css.mjs"
