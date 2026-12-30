@@ -1,11 +1,11 @@
 ---
 title: Page editor
-description: Edit pages in the browser, with the real page beside the source and its accessibility checks as you type.
+description: Edit docs pages, blog posts and changelog entries in the browser, with the real page beside the source and its accessibility checks as you type.
 ---
 
 # Page editor
 
-The page editor puts a page's source next to the page as your site shows it. You write Markdown and MDX as usual; the preview updates as you type, with every component, code block and diagram drawn by the same pipeline as the built site. Saving writes exactly the text in the editor, so nothing you didn't touch changes.
+The page editor puts a page's source next to the page as your site shows it. It edits docs pages, blog posts and changelog entries. You write Markdown and MDX as usual; the preview updates as you type, with every component, code block and diagram drawn by the same pipeline as the built site. Saving writes exactly the text in the editor, so nothing you didn't touch changes.
 
 ## Start it
 
@@ -13,18 +13,18 @@ The page editor puts a page's source next to the page as your site shows it. You
 npm run edit
 ```
 
-Then open `http://localhost:3000/edit` and pick a page, or create one. Each docs page also gets an **Edit here** link next to its other footer links.
+Then open `http://localhost:3000/edit` and pick a page, post or entry, or create one. Each docs page also gets an **Edit here** link next to its other footer links.
 
-`npm run edit` is the development server with the editor turned on. It listens on this computer only, because the editor writes to `content/docs`. `npm run dev`, `npm run build` and the static export don't include the editor at all.
+`npm run edit` is the development server with the editor turned on. It listens on this computer only, because the editor writes to `content/`. `npm run dev`, `npm run build` and the static export don't include the editor at all.
 
 ## What's on screen
 
 | Part | What it does |
 | --- | --- |
-| Page details | Title, description, icon and draft, written to the frontmatter. Other fields stay as they are; edit them in the source |
+| Details | Title, description and draft, written to the frontmatter, with the icon for docs pages, the date for posts and entries, and the version for entries. Other fields stay as they are; edit them in the source |
 | Toolbar | Headings, bold, italic, code, links, lists, quotes, code blocks, tables and images. **Insert component** adds a starting example of Steps, Tabs, Cards and others |
 | Source | The file as text. Undo works across the toolbar's changes |
-| Preview | The page as readers will see it. Double-click a paragraph, heading or list in it to find that text in the source |
+| Preview | The page, post or entry as readers will see it. Double-click anything in it, text, a code block or a component, to find where it is in the source |
 | Accessibility checks | What `npm run check:content` would report, as you type. Choose a problem to go to its line |
 
 | Shortcut | Does |
@@ -37,7 +37,7 @@ Then open `http://localhost:3000/edit` and pick a page, or create one. Each docs
 
 ## Images
 
-**Image** asks for the file and its alt text: what the image shows or tells, for readers who can't see it. Mark an image as decorative when it adds nothing the text doesn't say, and it gets empty alt text, so screen readers skip it.
+**Image** asks for the file and its alt text: what the image shows or tells, for readers who can't see it. It lists the images already in the page's folder (`content/docs`, `content/blog` or `content/changelog`), with the path written the way the page links them; pick one or type a path or URL. Mark an image as decorative when it adds nothing the text doesn't say, and it gets empty alt text, so screen readers skip it.
 
 ## When the file changes elsewhere
 
@@ -45,4 +45,4 @@ If the file changed on disk after you opened it, in your code editor or by a `gi
 
 ## Limits
 
-The editor edits docs pages in `content/docs`. Blog posts, changelog entries and pages from another [content source](/docs/sources) are edited where they live.
+The editor edits the files in `content/docs`, `content/blog` and `content/changelog`. Pages from another [content source](/docs/sources) are edited where they live.
