@@ -2,6 +2,16 @@
 
 All notable changes to `create-folio` are listed here. Versions follow [Semantic Versioning](https://semver.org).
 
+## 0.15.0 — 2026-12-31
+
+### Template
+
+- The page editor edits blog posts and changelog entries as well as docs pages. `/edit` lists each kind, **New page** asks which one and starts posts and entries with today's date, and the preview draws them the way their pages do. Editor links now start with the folder: `/edit/docs/…`, `/edit/blog/…`, `/edit/changelog/…`
+- Double-clicking a code block or a component in the preview finds it in the source
+- The image dialog lists the images already in the page's folder, written the way the page links them
+- Fixed: the print page's contents links are 44 pixels tall, like every other target
+- The smoke tests allow more time on a busy machine
+
 ## 0.14.0 — 2026-12-30
 
 ### Template
