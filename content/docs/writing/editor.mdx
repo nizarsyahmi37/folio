@@ -1,0 +1,48 @@
+---
+title: Page editor
+description: Edit pages in the browser, with the real page beside the source and its accessibility checks as you type.
+---
+
+# Page editor
+
+The page editor puts a page's source next to the page as your site shows it. You write Markdown and MDX as usual; the preview updates as you type, with every component, code block and diagram drawn by the same pipeline as the built site. Saving writes exactly the text in the editor, so nothing you didn't touch changes.
+
+## Start it
+
+```npm
+npm run edit
+```
+
+Then open `http://localhost:3000/edit` and pick a page, or create one. Each docs page also gets an **Edit here** link next to its other footer links.
+
+`npm run edit` is the development server with the editor turned on. It listens on this computer only, because the editor writes to `content/docs`. `npm run dev`, `npm run build` and the static export don't include the editor at all.
+
+## What's on screen
+
+| Part | What it does |
+| --- | --- |
+| Page details | Title, description, icon and draft, written to the frontmatter. Other fields stay as they are; edit them in the source |
+| Toolbar | Headings, bold, italic, code, links, lists, quotes, code blocks, tables and images. **Insert component** adds a starting example of Steps, Tabs, Cards and others |
+| Source | The file as text. Undo works across the toolbar's changes |
+| Preview | The page as readers will see it. Double-click a paragraph, heading or list in it to find that text in the source |
+| Accessibility checks | What `npm run check:content` would report, as you type. Choose a problem to go to its line |
+
+| Shortcut | Does |
+| --- | --- |
+| <kbd>⌘ S</kbd> / <kbd>Ctrl S</kbd> | Save |
+| <kbd>⌘ B</kbd>, <kbd>⌘ I</kbd>, <kbd>⌘ E</kbd> | Bold, italic, code |
+| <kbd>⌘ K</kbd> | Link |
+
+<kbd>Tab</kbd> moves to the next control, as everywhere else, rather than typing a tab. In the toolbar, the arrow keys move between buttons.
+
+## Images
+
+**Image** asks for the file and its alt text: what the image shows or tells, for readers who can't see it. Mark an image as decorative when it adds nothing the text doesn't say, and it gets empty alt text, so screen readers skip it.
+
+## When the file changes elsewhere
+
+If the file changed on disk after you opened it, in your code editor or by a `git pull`, saving stops and asks: keep the file on disk, or replace it with yours.
+
+## Limits
+
+The editor edits docs pages in `content/docs`. Blog posts, changelog entries and pages from another [content source](/docs/sources) are edited where they live.

@@ -2,5 +2,6 @@
   "title": "Writing",
   "code-blocks": { "title": "Code blocks", "order": 1 },
   "page-options": { "title": "Page options", "order": 2 },
-  "includes": { "title": "Includes", "order": 3 }
+  "includes": { "title": "Includes", "order": 3 },
+  "editor": { "title": "Page editor", "order": 4 }
 }

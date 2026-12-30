@@ -46,6 +46,8 @@ Add MDX under [`content/docs/`](content/docs/). File paths become URLs:
 | `content/docs/index.mdx` | `/docs` |
 | `content/docs/guide/setup.mdx` | `/docs/guide/setup` |
 
+Or edit pages in the browser, with the page beside the source: `npm run edit`, then open `/edit`.
+
 **Frontmatter** (recommended):
 
 ```yaml
