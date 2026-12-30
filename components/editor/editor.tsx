@@ -22,6 +22,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { EditorMessage } from "@/components/editor/preview-bridge";
 import { Button } from "@/components/ui/button";
 import { focusRing } from "@/lib/a11y";
+import type { Collection } from "@/lib/editor/collections";
 import {
   applyEdit,
   type Edit,
@@ -39,8 +40,9 @@ import type { ContentProblem } from "@/lib/mdx/content-a11y";
 import { cn } from "@/lib/utils";
 
 type Props = {
-  /** The file, inside content/docs. */
+  /** The file, inside content/: `docs/guides/setup.mdx`, `blog/hello.mdx`. */
   path: string;
+  collection: Collection;
   href: string;
   initialSource: string;
   initialFingerprint: string;
@@ -63,6 +65,12 @@ const TOOLS: { format: Format; label: string; icon: LucideIcon; keys?: string }[
   { format: "table", label: "Table", icon: Table },
 ];
 
+/** A frontmatter date as the date field shows it: `2026-12-31`. */
+function dateField(value: unknown): string {
+  if (value instanceof Date) return value.toISOString().slice(0, 10);
+  return typeof value === "string" ? value.slice(0, 10) : "";
+}
+
 const isMac = () => typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform);
 
 async function post<T>(body: Record<string, unknown>): Promise<{ status: number; data: T }> {
@@ -80,7 +88,7 @@ async function post<T>(body: Record<string, unknown>): Promise<{ status: number;
  * it on the other, and the accessibility checks the build runs, as you
  * type. Saving writes exactly the text in the editor.
  */
-export function Editor({ path, href, initialSource, initialFingerprint }: Props) {
+export function Editor({ path, collection, href, initialSource, initialFingerprint }: Props) {
   const [source, setSource] = useState(initialSource);
   const [saved, setSaved] = useState({ source: initialSource, fingerprint: initialFingerprint });
   const [status, setStatus] = useState<SaveState>({ kind: "idle" });
@@ -294,7 +302,7 @@ export function Editor({ path, href, initialSource, initialFingerprint }: Props)
           <ArrowLeft aria-hidden className="size-4" />
           All pages
         </Link>
-        <h1 className="min-w-0 flex-1 break-all font-mono text-sm" title={`content/docs/${path}`}>
+        <h1 className="min-w-0 flex-1 break-all font-mono text-sm" title={`content/${path}`}>
           <span className="sr-only">Editing </span>
           {path}
         </h1>
@@ -323,7 +331,7 @@ export function Editor({ path, href, initialSource, initialFingerprint }: Props)
           </h2>
 
           <details className="border-b border-border px-4 py-2" open>
-            <summary className={cn(focusRing, "flex min-h-11 cursor-pointer items-center text-sm font-medium")}>Page details</summary>
+            <summary className={cn(focusRing, "flex min-h-11 cursor-pointer items-center text-sm font-medium")}>Details</summary>
             {fields === null ? (
               <p className="pb-3 text-sm text-destructive">The frontmatter isn&apos;t valid YAML. Fix it in the source below.</p>
             ) : (
@@ -336,19 +344,32 @@ export function Editor({ path, href, initialSource, initialFingerprint }: Props)
                     className={cn(focusRing, "min-h-11 rounded-md border border-input bg-background px-3")}
                   />
                 </label>
-                <label className="grid gap-1 text-sm">
-                  Icon
-                  <input
-                    value={typeof fields.icon === "string" ? fields.icon : ""}
-                    onChange={(e) => setFrontmatter("icon", e.target.value)}
-                    placeholder="book-open"
-                    aria-describedby="icon-help"
-                    className={cn(focusRing, "min-h-11 rounded-md border border-input bg-background px-3")}
-                  />
-                  <span id="icon-help" className="sr-only">
-                    A Lucide icon name
-                  </span>
-                </label>
+                {collection === "docs" ? (
+                  <label className="grid gap-1 text-sm">
+                    Icon
+                    <input
+                      value={typeof fields.icon === "string" ? fields.icon : ""}
+                      onChange={(e) => setFrontmatter("icon", e.target.value)}
+                      placeholder="book-open"
+                      aria-describedby="icon-help"
+                      className={cn(focusRing, "min-h-11 rounded-md border border-input bg-background px-3")}
+                    />
+                    <span id="icon-help" className="sr-only">
+                      A Lucide icon name
+                    </span>
+                  </label>
+                ) : (
+                  <label className="grid gap-1 text-sm">
+                    Date
+                    <input
+                      type="date"
+                      required
+                      value={dateField(fields.date)}
+                      onChange={(e) => setFrontmatter("date", e.target.value)}
+                      className={cn(focusRing, "min-h-11 rounded-md border border-input bg-background px-3")}
+                    />
+                  </label>
+                )}
                 <label className="flex min-h-11 items-center gap-2 text-sm">
                   <input
                     type="checkbox"
@@ -358,6 +379,19 @@ export function Editor({ path, href, initialSource, initialFingerprint }: Props)
                   />
                   Draft <span className="text-muted-foreground">(not published)</span>
                 </label>
+                {collection === "changelog" ? (
+                  <label className="grid gap-1 text-sm sm:col-span-3">
+                    <span>
+                      Version <span className="text-muted-foreground">(shown next to the title)</span>
+                    </span>
+                    <input
+                      value={typeof fields.version === "string" || typeof fields.version === "number" ? String(fields.version) : ""}
+                      onChange={(e) => setFrontmatter("version", e.target.value)}
+                      placeholder="1.0.0"
+                      className={cn(focusRing, "min-h-11 rounded-md border border-input bg-background px-3")}
+                    />
+                  </label>
+                ) : null}
                 <label className="grid gap-1 text-sm sm:col-span-3">
                   <span>
                     Description <span className="text-muted-foreground">(for search results and link previews)</span>

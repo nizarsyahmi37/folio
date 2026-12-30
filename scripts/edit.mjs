@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // `npm run edit`: the development server with the page editor at /edit.
 // It listens on this computer only (127.0.0.1), because the editor writes
-// to content/docs. Pass a port with `npm run edit -- --port 4000`.
+// to content/. Pass a port with `npm run edit -- --port 4000`.
 import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
 

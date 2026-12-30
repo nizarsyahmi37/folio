@@ -1,12 +1,14 @@
 import { clearDraft, setDraft } from "@/lib/editor/drafts";
-import { createPage, editorEnabled, fingerprint, pageForFile, readSource, saveSource } from "@/lib/editor/files";
+import { createPage, editorEnabled, editTarget, fingerprint, readSource, saveSource } from "@/lib/editor/files";
 import { splitFrontmatter } from "@/lib/frontmatter";
 import { checkContent, type ContentProblem } from "@/lib/mdx/content-a11y";
 import { contentLineOffset } from "@/lib/editor/text";
 
 // The page editor's API (components/editor), under `npm run edit` only.
 //
-//   GET  /api/edit?path=guides/setup.mdx      → { source, fingerprint }
+// Paths start with the collection: docs/guides/setup.mdx, blog/hello.mdx.
+//
+//   GET  /api/edit?path=docs/guides/setup.mdx  → { source, fingerprint }
 //   POST /api/edit { action: "draft", path, source }  → { problems }
 //   POST /api/edit { action: "save", path, source, base, force? }
 //   POST /api/edit { action: "create", path, title }
@@ -38,9 +40,8 @@ function problemsIn(path: string, source: string): { problems: ContentProblem[];
     const { data, content } = splitFrontmatter(source, path);
     const ignore = Array.isArray(data.a11yIgnore) ? data.a11yIgnore.map(String) : undefined;
     const offset = contentLineOffset(source);
-    const found = pageForFile(path);
     return {
-      problems: checkContent(content, found?.doc.filePath, { ignore }).map((p) => (p.line ? { ...p, line: p.line + offset } : p)),
+      problems: checkContent(content, editTarget(path)?.file, { ignore }).map((p) => (p.line ? { ...p, line: p.line + offset } : p)),
     };
   } catch (error) {
     return { problems: [], error: (error as Error).message };
@@ -50,7 +51,8 @@ function problemsIn(path: string, source: string): { problems: ContentProblem[];
 export async function GET(request: Request) {
   const blocked = refused(request, false);
   if (blocked) return blocked;
-  const path = new URL(request.url).searchParams.get("path") ?? "";
+  const params = new URL(request.url).searchParams;
+  const path = params.get("path") ?? "";
   const source = readSource(path);
   if (source === null) return reply({ error: "No such page." }, 404);
   return reply({ source, fingerprint: fingerprint(source) });

@@ -19,7 +19,7 @@ export function DocFooter({ doc, lang = i18n.defaultLanguage }: { doc: DocPage; 
   const feedback = isFeedbackEnabled();
   const updated = doc.lastModified;
   // Under `npm run edit`: open the page in the editor.
-  const localEdit = editorEnabled() ? `/edit/${doc.path}` : null;
+  const localEdit = editorEnabled() ? `/edit/docs/${doc.path}` : null;
 
   if (!editUrl && !localEdit && !updated && !feedback) return null;
 
