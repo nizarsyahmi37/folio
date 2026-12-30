@@ -2,6 +2,22 @@
 
 All notable changes to `create-folio` are listed here. Versions follow [Semantic Versioning](https://semver.org).
 
+## 0.13.0 — 2026-12-30
+
+### Template
+
+- Large sidebars load once: past 200 entries, pages carry only the top levels and the browser loads the rest from `/docs-nav/<lang>.json`, so pages no longer grow with the site (316 kB → 142 kB per page with 1,000 extra pages)
+- `npm run check:content` checks what you write before every build: alt text, heading order, link text, table headers, video captions and frame titles fail the build; diagrams without a description, missing transcripts and color-only instructions are warnings. Accept one with `{/* a11y-ignore rule */}` or `a11yIgnore` in frontmatter
+- `npm run test:e2e` audits every page against WCAG 2.2 AAA: axe in light, dark and forced colors, plus focus, 44-pixel targets, line length, reflow at 320 pixels and text spacing
+- Controls are at least 44 pixels; small text has 1.5 line spacing; long code and file names wrap
+- Focus rings and the current page stay visible in forced colors
+- Diagrams are named and described from Mermaid's `accTitle` and `accDescr`, and scroll from the keyboard
+- Accordion titles take their heading level from the outline
+- Search opens with ⌘K / Ctrl K only; the single-key `/` shortcut is gone (WCAG 2.1.4)
+- The PDF export is tagged, the EPUB lists its accessibility features, and social images have alt text
+- Fixed: tabs pointing at missing panels, duplicate landmark names, and headings that skipped a level in the docs
+- New docs page: Accessibility
+
 ## 0.12.0 — 2026-12-30
 
 ### Template
