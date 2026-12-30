@@ -70,8 +70,11 @@ function layoutProblems(page: Page): Promise<string[]> {
       document.body.append(probe);
       const eighty = probe.getBoundingClientRect().width;
       probe.remove();
-      // Only text long enough to fill a line counts.
-      if ((p.textContent ?? "").trim().length > 80 && p.getBoundingClientRect().width > eighty * 1.08) problems.push(`line length over 80 characters: ${describe(p)}`);
+      // Only text long enough to fill a line counts. An item holding a nested
+      // list or block joins its children's text without making a long line;
+      // the children are measured themselves.
+      const blocks = p.querySelector("ul, ol, p, div, pre, table, figure");
+      if (!blocks && (p.textContent ?? "").trim().length > 80 && p.getBoundingClientRect().width > eighty * 1.08) problems.push(`line length over 80 characters: ${describe(p)}`);
     }
 
     // 1.4.4 / UAAG: the reader can zoom.
