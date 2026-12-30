@@ -49,10 +49,10 @@ export default async function PrintPage() {
         <h2 id="print-contents" className="font-serif text-2xl font-medium text-foreground">
           {getMessages(i18n.defaultLanguage).contents}
         </h2>
-        <ol className="mt-4 space-y-1 text-foreground">
+        <ol className="mt-4 text-foreground">
           {pages.map((page) => (
             <li key={page.href}>
-              <a href={`#${id(page.slug)}`} className="underline decoration-border underline-offset-[3px]">
+              <a href={`#${id(page.slug)}`} className="inline-flex min-h-11 items-center underline decoration-border underline-offset-[3px] print:min-h-0">
                 {page.frontmatter.title}
               </a>
             </li>
