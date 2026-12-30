@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildDocsGraph, layout } from "./docs-graph";
+import { buildDocsGraph, layout, layoutSteps } from "./docs-graph";
 
 const page = (href: string, content: string) => ({ href, title: href, content, filePath: `${href}.mdx` });
 
@@ -46,10 +46,24 @@ describe("layout", () => {
     expect(dist(a, b)).toBeLessThan(dist(b, c));
   });
 
-  it("lays out a big site quickly", () => {
-    const edges: [number, number][] = Array.from({ length: 999 }, (_, i) => [i, i + 1]);
-    const start = performance.now();
-    expect(layout(1000, edges)).toHaveLength(1000);
-    expect(performance.now() - start).toBeLessThan(5000);
+  // Counts work rather than timing it, so a busy machine can't fail it.
+  it("keeps the work for big sites bounded", () => {
+    for (const count of [2, 50, 258, 500, 1000]) {
+      expect(layoutSteps(count) * count * count).toBeLessThanOrEqual(4e7);
+    }
+    expect(layoutSteps(10)).toBe(300);
+    expect(layoutSteps(1000)).toBe(40);
   });
+
+  it("lays out a big site inside the unit square", () => {
+    const edges: [number, number][] = Array.from({ length: 999 }, (_, i) => [i, i + 1]);
+    const points = layout(1000, edges);
+    expect(points).toHaveLength(1000);
+    for (const [x, y] of points) {
+      expect(x).toBeGreaterThanOrEqual(0);
+      expect(x).toBeLessThanOrEqual(1);
+      expect(y).toBeGreaterThanOrEqual(0);
+      expect(y).toBeLessThanOrEqual(1);
+    }
+  }, 120_000);
 });

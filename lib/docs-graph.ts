@@ -77,6 +77,14 @@ export function buildDocsGraph(pages: GraphSourcePage[]): DocsGraph {
 }
 
 /**
+ * How many steps `layout` runs. Each step compares every pair of pages, so
+ * big sites get fewer steps to keep the build quick.
+ */
+export function layoutSteps(count: number): number {
+  return Math.max(40, Math.min(300, Math.floor(2e7 / (count * count))));
+}
+
+/**
  * Fruchterman–Reingold with a pull toward the middle, from a fixed spiral,
  * so the same docs always give the same picture. Runs once, at build time.
  */
@@ -92,8 +100,7 @@ export function layout(count: number, edges: [number, number][]): [number, numbe
     y[i] = Math.sin(i * golden) * r;
   }
   const k = Math.sqrt(1 / count);
-  // O(n²) a step: fewer steps for big sites keeps the build quick.
-  const iterations = Math.max(40, Math.min(300, Math.floor(2e7 / (count * count))));
+  const iterations = layoutSteps(count);
   const dx = new Float64Array(count);
   const dy = new Float64Array(count);
   let temperature = 0.1;
