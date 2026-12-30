@@ -6,6 +6,7 @@ import { CHANGELOG_DIR } from "@/lib/changelog";
 import { getAllDocs, isFallback, type DocPage } from "@/lib/docs";
 import { splitFrontmatter } from "@/lib/frontmatter";
 import { i18n } from "@/lib/i18n";
+import { IMAGE_EXTENSIONS } from "@/lib/mdx/remark-image";
 import { contentDir } from "@/lib/source/root";
 import { COLLECTIONS, type Collection } from "./collections";
 
@@ -188,4 +189,38 @@ export function createPage(editPath: string, title: string): { ok: true } | { ok
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, newPageSource(parts.collection, title), { flag: "wx" });
   return { ok: true };
+}
+
+const MAX_IMAGES = 500;
+
+/**
+ * The images in the page's content folder, as the page would link them
+ * (`./diagram.png`, `../images/logo.svg`): pages can only use images from
+ * their own folder (lib/mdx/remark-image.ts).
+ */
+export function listImages(editPath: string): string[] {
+  const parts = splitEditPath(editPath);
+  const file = contentFile(editPath);
+  if (!parts || !file) return [];
+  const root = path.resolve(collectionDir(parts.collection));
+  const found: string[] = [];
+  const walk = (dir: string) => {
+    let entries: fs.Dirent[];
+    try {
+      entries = fs.readdirSync(dir, { withFileTypes: true });
+    } catch {
+      return;
+    }
+    for (const entry of entries.sort((a, b) => a.name.localeCompare(b.name))) {
+      if (found.length >= MAX_IMAGES || entry.name.startsWith(".") || entry.name === "node_modules") continue;
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) walk(full);
+      else if (IMAGE_EXTENSIONS.has(path.extname(entry.name).toLowerCase())) found.push(full);
+    }
+  };
+  walk(root);
+  return found.map((image) => {
+    const relative = path.relative(path.dirname(file), image).split(path.sep).join("/");
+    return encodeURI(relative.startsWith("../") ? relative : `./${relative}`);
+  });
 }

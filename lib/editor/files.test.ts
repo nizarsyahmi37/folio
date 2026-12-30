@@ -9,15 +9,19 @@ vi.mock("@/lib/source/root", () => ({ contentDir: () => docs, setContentDir: () 
 vi.mock("@/lib/blog", () => ({ BLOG_DIR: path.join(root, "blog") }));
 vi.mock("@/lib/changelog", () => ({ CHANGELOG_DIR: path.join(root, "changelog") }));
 
-const { contentFile, createPage, editablePages, fingerprint, newPageSource, readSource, saveSource } = await import("./files");
+const { contentFile, createPage, editablePages, fingerprint, listImages, newPageSource, readSource, saveSource } = await import("./files");
 const { editorEnabled } = await import("./enabled");
 
 beforeAll(() => {
-  for (const dir of ["docs/guides", "blog", "changelog"]) fs.mkdirSync(path.join(root, dir), { recursive: true });
+  for (const dir of ["docs/guides/images", "blog/images", "changelog"]) fs.mkdirSync(path.join(root, dir), { recursive: true });
   fs.writeFileSync(path.join(docs, "a.mdx"), "---\ntitle: A\n---\n\n# A\n");
+  fs.writeFileSync(path.join(docs, "logo.svg"), "<svg/>");
+  fs.writeFileSync(path.join(docs, "guides/images/my diagram.png"), "");
+  fs.writeFileSync(path.join(docs, "guides/notes.txt"), "");
   fs.writeFileSync(path.join(root, "blog/old.mdx"), "---\ntitle: Old\ndate: 2026-01-01\n---\n");
   fs.writeFileSync(path.join(root, "blog/new.mdx"), "---\ntitle: New\ndate: 2026-06-01\ndraft: true\n---\n");
   fs.writeFileSync(path.join(root, "blog/broken.mdx"), "---\ntitle: [unclosed\n---\n");
+  fs.writeFileSync(path.join(root, "blog/images/cover.webp"), "");
 });
 afterAll(() => fs.rmSync(root, { recursive: true, force: true }));
 
@@ -92,4 +96,10 @@ describe("listing", () => {
     ]);
   });
 
+  it("lists the images in the page's own folder, as the page links them", () => {
+    expect(listImages("docs/guides/setup.mdx")).toEqual(["./images/my%20diagram.png", "../logo.svg"]);
+    expect(listImages("docs/a.mdx")).toEqual(["./guides/images/my%20diagram.png", "./logo.svg"]);
+    expect(listImages("blog/old.mdx")).toEqual(["./images/cover.webp"]);
+    expect(listImages("docs/../x.mdx")).toEqual([]);
+  });
 });

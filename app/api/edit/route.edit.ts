@@ -1,5 +1,5 @@
 import { clearDraft, setDraft } from "@/lib/editor/drafts";
-import { createPage, editorEnabled, editTarget, fingerprint, readSource, saveSource } from "@/lib/editor/files";
+import { createPage, editorEnabled, editTarget, fingerprint, listImages, readSource, saveSource } from "@/lib/editor/files";
 import { splitFrontmatter } from "@/lib/frontmatter";
 import { checkContent, type ContentProblem } from "@/lib/mdx/content-a11y";
 import { contentLineOffset } from "@/lib/editor/text";
@@ -9,6 +9,7 @@ import { contentLineOffset } from "@/lib/editor/text";
 // Paths start with the collection: docs/guides/setup.mdx, blog/hello.mdx.
 //
 //   GET  /api/edit?path=docs/guides/setup.mdx  → { source, fingerprint }
+//   GET  /api/edit?path=…&images=1             → { images }, as the page would link them
 //   POST /api/edit { action: "draft", path, source }  → { problems }
 //   POST /api/edit { action: "save", path, source, base, force? }
 //   POST /api/edit { action: "create", path, title }
@@ -53,6 +54,7 @@ export async function GET(request: Request) {
   if (blocked) return blocked;
   const params = new URL(request.url).searchParams;
   const path = params.get("path") ?? "";
+  if (params.has("images")) return reply({ images: listImages(path) });
   const source = readSource(path);
   if (source === null) return reply({ error: "No such page." }, 404);
   return reply({ source, fingerprint: fingerprint(source) });

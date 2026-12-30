@@ -22,7 +22,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { EditorMessage } from "@/components/editor/preview-bridge";
 import { Button } from "@/components/ui/button";
 import { focusRing } from "@/lib/a11y";
-import type { Collection } from "@/lib/editor/collections";
+import { COLLECTIONS, type Collection } from "@/lib/editor/collections";
 import {
   applyEdit,
   type Edit,
@@ -103,11 +103,14 @@ export function Editor({ path, collection, href, initialSource, initialFingerpri
   const imageDialog = useRef<HTMLDialogElement>(null);
   const conflictDialog = useRef<HTMLDialogElement>(null);
   const selection = useRef<[number, number]>([0, 0]);
+  const [images, setImages] = useState<string[] | null>(null);
+  const [imageSrc, setImageSrc] = useState("");
   const draftRequest = useRef(0);
 
   const dirty = source !== saved.source;
   const fields = readFields(source);
   const mod = isMac() ? "⌘" : "Ctrl+";
+  const folder = COLLECTIONS.find((c) => c.name === collection)!.folder;
 
   // Send the text to the preview (and the checks) shortly after typing stops.
   useEffect(() => {
@@ -260,6 +263,11 @@ export function Editor({ path, collection, href, initialSource, initialFingerpri
     const el = textarea.current;
     if (el) selection.current = [el.selectionStart, el.selectionEnd];
     imageDialog.current?.showModal();
+    // The images already in the folder, newly added ones included.
+    fetch(`/api/edit?path=${encodeURIComponent(path)}&images=1`, { cache: "no-store" })
+      .then((response) => response.json() as Promise<{ images?: string[] }>)
+      .then((data) => setImages(data.images ?? []))
+      .catch(() => setImages([]));
   };
 
   const insertImage = (form: HTMLFormElement) => {
@@ -275,6 +283,7 @@ export function Editor({ path, collection, href, initialSource, initialFingerpri
     const [start, end] = selection.current;
     apply(insertBlock(el.value, start, end, imageMarkdown(src, alt)));
     form.reset();
+    setImageSrc("");
   };
 
   const insertSnippet = (name: string) => {
@@ -538,9 +547,37 @@ export function Editor({ path, collection, href, initialSource, initialFingerpri
           <h2 id="image-heading" className="font-serif text-xl">
             Add an image
           </h2>
+          {images?.length ? (
+            <label className="grid gap-1 text-sm">
+              Images in {folder}
+              <select
+                value={images.includes(imageSrc) ? imageSrc : ""}
+                onChange={(e) => setImageSrc(e.target.value)}
+                className={cn(focusRing, "min-h-11 rounded-md border border-input bg-background px-2 font-mono")}
+              >
+                <option value="">Choose one, or type a path below</option>
+                {images.map((image) => (
+                  <option key={image} value={image}>
+                    {decodeURI(image)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : images ? (
+            <p className="text-sm text-muted-foreground">
+              No images in {folder} yet. Put one there, next to the page, and it is listed here.
+            </p>
+          ) : null}
           <label className="grid gap-1 text-sm">
             Image path or URL
-            <input name="src" required placeholder="./images/diagram.png" className={cn(focusRing, "min-h-11 rounded-md border border-input bg-background px-3")} />
+            <input
+              name="src"
+              required
+              value={imageSrc}
+              onChange={(e) => setImageSrc(e.target.value)}
+              placeholder="./images/diagram.png"
+              className={cn(focusRing, "min-h-11 rounded-md border border-input bg-background px-3 font-mono")}
+            />
           </label>
           <ImageAltFields />
           <div className="flex justify-end gap-2">
