@@ -108,6 +108,7 @@
     "character-reference-invalid": "$character-reference-invalid",
     "collapse-white-space": "$collapse-white-space",
     "es-define-property": "npm:@socketregistry/es-define-property@^1.0.7",
+    "katex": "$katex",
     "object-assign": "npm:@socketregistry/object-assign@^1.0.5",
     "safer-buffer": "npm:@socketregistry/safer-buffer@^1.0.10",
     "side-channel": "npm:@socketregistry/side-channel@^1.0.10"

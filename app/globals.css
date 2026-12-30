@@ -399,11 +399,13 @@
     display: none;
   }
 
-  /* KaTeX display math scrolls instead of overflowing on narrow screens. */
+  /* KaTeX display math scrolls instead of overflowing on narrow screens.
+     The padding leaves room for limits and fractions that reach past the
+     line, even with WCAG's text spacing (1.4.12), so nothing is cut off. */
   .katex-display {
     overflow-x: auto;
     overflow-y: hidden;
-    padding: 0.25rem 0;
+    padding: 0.5rem 0;
   }
 }
 
