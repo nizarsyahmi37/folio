@@ -2,6 +2,15 @@
 
 All notable changes to `create-folio` are listed here. Versions follow [Semantic Versioning](https://semver.org).
 
+## 0.14.0 — 2026-12-30
+
+### Template
+
+- Page editor: `npm run edit`, then open `/edit`. The source sits beside the page as your site renders it, which updates as you type. A toolbar, component snippets and a form for the title, description, icon and draft help you write. The build's accessibility checks run as you type, images ask for alt text, and double-clicking the preview finds that text in the source. Saving writes exactly what you typed and stops if the file changed on disk. It listens on your computer only, and no build includes it
+- Social images are drawn the first time they are asked for and cached, instead of all at build time. Only the home page's is drawn during the build; a static export still draws them all. The design moved to `lib/og/render.tsx`
+- The sidebar sent to the browser holds only what it shows, about a third smaller
+- New docs page: Writing → Page editor
+
 ## 0.13.0 — 2026-12-30
 
 ### Template
