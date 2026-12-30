@@ -183,7 +183,7 @@ export function DocsShell({
       </span>
       <Link
         href={docsHref}
-        className="hidden text-sm text-foreground transition-colors hover:underline sm:inline"
+        className="hidden min-h-11 items-center text-sm text-foreground transition-colors hover:underline sm:inline-flex"
       >
         {t("docsTitle")}
       </Link>

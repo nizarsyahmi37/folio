@@ -21,13 +21,13 @@ export function Files({ children, label }: { children: ReactNode; label?: string
   );
 }
 
-const row = "flex min-h-9 w-full items-center gap-2 rounded-md px-2 text-foreground";
+const row = "flex min-h-11 w-full items-center gap-2 rounded-md px-2 text-foreground";
 
 export function File({ name, icon }: { name: string; icon?: ReactNode }) {
   return (
     <li className={row}>
       {icon ?? <FileIcon aria-hidden className="size-4 shrink-0" />}
-      <span className="truncate">{name}</span>
+      <span className="min-w-0 break-all">{name}</span>
     </li>
   );
 }
@@ -52,7 +52,7 @@ export function Folder({
           />
           <FolderIcon aria-hidden className="size-4 shrink-0 group-data-[panel-open]:hidden" />
           <FolderOpen aria-hidden className="hidden size-4 shrink-0 group-data-[panel-open]:block" />
-          <span className="truncate">{name}</span>
+          <span className="min-w-0 break-all">{name}</span>
         </Collapsible.Trigger>
         <Collapsible.Panel>
           <ul className="ms-[0.9rem] space-y-0.5 border-s border-border ps-3">{children}</ul>
