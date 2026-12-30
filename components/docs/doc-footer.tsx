@@ -1,6 +1,7 @@
 import { SquarePen } from "lucide-react";
 import { DocFeedback } from "@/components/docs/doc-feedback";
 import { contentConfig } from "@/lib/content-config";
+import { editorEnabled } from "@/lib/editor/enabled";
 import type { DocPage } from "@/lib/docs";
 import { i18n } from "@/lib/i18n";
 import { createTranslator } from "@/lib/i18n/messages";
@@ -17,12 +18,14 @@ export function DocFooter({ doc, lang = i18n.defaultLanguage }: { doc: DocPage; 
     : null;
   const feedback = isFeedbackEnabled();
   const updated = doc.lastModified;
+  // Under `npm run edit`: open the page in the editor.
+  const localEdit = editorEnabled() ? `/edit/${doc.path}` : null;
 
-  if (!editUrl && !updated && !feedback) return null;
+  if (!editUrl && !localEdit && !updated && !feedback) return null;
 
   return (
     <footer className="mt-12 space-y-6 border-t border-border pt-6">
-      {editUrl || updated ? (
+      {editUrl || localEdit || updated ? (
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-sm text-muted-foreground">
           {updated ? (
             <p>
@@ -36,6 +39,15 @@ export function DocFooter({ doc, lang = i18n.defaultLanguage }: { doc: DocPage; 
                 })}
               </time>
             </p>
+          ) : null}
+          {localEdit ? (
+            <a
+              href={localEdit}
+              className="inline-flex min-h-11 items-center gap-2 text-foreground underline decoration-border underline-offset-[3px] hover:decoration-foreground"
+            >
+              <SquarePen aria-hidden className="size-4" />
+              Edit here
+            </a>
           ) : null}
           {editUrl ? (
             <a

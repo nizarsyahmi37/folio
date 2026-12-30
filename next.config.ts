@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { PHASE_DEVELOPMENT_SERVER } from "next/constants";
 import { hasLanguageRoutes, validateI18n } from "./lib/i18n";
 
 // `npm run build:static` sets FOLIO_STATIC_EXPORT=1 to write the site as plain
@@ -16,7 +17,13 @@ const staticExport = process.env.FOLIO_STATIC_EXPORT === "1";
 validateI18n();
 const i18nExtensions = (...exts: string[]) => (hasLanguageRoutes() ? exts.map((ext) => `i18n.${ext}`) : []);
 
-const nextConfig: NextConfig = {
+// The editor's pages and API are named `*.edit.ts(x)` and only exist under
+// `npm run edit`: a development server, listening on this computer only.
+// No other build contains them.
+const editorExtensions = (phase: string) =>
+  phase === PHASE_DEVELOPMENT_SERVER && process.env.FOLIO_EDITOR === "1" ? ["edit.tsx", "edit.ts"] : [];
+
+const config = (phase: string): NextConfig => ({
   ...(staticExport
     ? {
         output: "export",
@@ -26,7 +33,14 @@ const nextConfig: NextConfig = {
         partialPrefetching: false,
       }
     : {
-        pageExtensions: ["tsx", "ts", "server.tsx", "server.ts", ...i18nExtensions("tsx", "ts", "server.tsx", "server.ts")],
+        pageExtensions: [
+          "tsx",
+          "ts",
+          "server.tsx",
+          "server.ts",
+          ...i18nExtensions("tsx", "ts", "server.tsx", "server.ts"),
+          ...editorExtensions(phase),
+        ],
         cacheComponents: true,
         partialPrefetching: true,
       }),
@@ -78,6 +92,6 @@ const nextConfig: NextConfig = {
       },
     },
   },
-};
+});
 
-export default nextConfig;
+export default config;

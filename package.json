@@ -7,6 +7,8 @@
   "scripts": {
     "predev": "npm run sync:content && npm run generate:api",
     "dev": "next dev",
+    "preedit": "npm run sync:content && npm run generate:api",
+    "edit": "node scripts/edit.mjs",
     "prebuild": "npm run sync:content && npm run generate:api && npm run validate-links && npm run check:content",
     "build": "next build",
     "postbuild": "npm run sync:search",
