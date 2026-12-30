@@ -27,5 +27,9 @@
   "graph-view": {
     "title": "Graph view",
     "order": 7
+  },
+  "accessibility": {
+    "title": "Accessibility",
+    "order": 8
   }
 }

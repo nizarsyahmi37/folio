@@ -162,12 +162,14 @@ Ads are **off** until you set env vars (see [`.env.example`](.env.example)).
 
 Disable automatic doc placements on a page with frontmatter `ads: false`.
 
-## Accessibility (optional)
+## Accessibility
 
-High-contrast theme tokens and focus styles in light and dark mode. After changing colors:
+Folio aims at WCAG 2.2 AAA for everything it draws, checks the pages you write (ATAG 2.0) and leaves the reader's own settings in charge (UAAG 2.0). See [Accessibility](content/docs/site/accessibility.mdx).
 
 ```bash
-npm run verify:a11y
+npm run check:content     # alt text, heading order, link text, captions… (runs before every build)
+npm run verify:a11y       # contrast of every theme, after changing colors
+npm run test:e2e          # every page in a browser: axe, focus, target size, reflow, text spacing
 ```
 
 ## Contributing
@@ -181,7 +183,7 @@ npm run verify:a11y
 npm run build
 npm run check:bundle      # JavaScript per page, against bundle-budget.json
 npx playwright install chromium
-npm run test:e2e          # browser smoke tests with axe (WCAG 2.1 AAA)
+npm run test:e2e          # browser tests: smoke paths and every page against WCAG 2.2 AAA
 ```
 
 CI runs these checks and the `create-folio` smoke test on every push and pull request.

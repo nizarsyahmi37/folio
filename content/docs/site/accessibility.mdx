@@ -1,0 +1,89 @@
+---
+title: Accessibility
+description: What Folio does for WCAG 2.2, ATAG 2.0 and UAAG 2.0, what is left to you as the author, and how to check both.
+---
+
+# Accessibility
+
+Folio aims at [WCAG 2.2](https://www.w3.org/TR/WCAG22/) level AAA for everything it draws, helps you write pages that meet it too, and leaves the reader's own settings in charge. Tools can't prove conformance on their own: test with a screen reader and a keyboard before you claim it for your site.
+
+## Pages (WCAG 2.2)
+
+What Folio's components and layout do:
+
+| Area | What Folio does |
+| --- | --- |
+| Contrast | Text and controls reach 7:1 in every theme, light and dark (`npm run verify:a11y`) |
+| Keyboard | Everything works without a mouse, with a visible focus ring; no single-key shortcuts (search is ⌘K or Ctrl K) |
+| Targets | Buttons and links outside sentences are at least 44×44 pixels |
+| Reading | Lines of at most 80 characters, line spacing of at least 1.5, no justified text |
+| Zoom and small screens | Pages work at 400% zoom and 320 pixels wide; only code, tables and maths scroll sideways |
+| Text spacing | Nothing is cut off when readers widen line, letter and word spacing |
+| Structure | One title per page, headings in order, landmarks with names, a skip link, breadcrumbs |
+| Language | Each page sets its language; translated pages and interface text use theirs |
+| Diagrams | Named and described from Mermaid's `accTitle` and `accDescr` |
+| Media | `<FolioVideo>` takes captions and a transcript |
+
+## Writing pages (ATAG 2.0)
+
+Folio is also the tool you write with, so it checks what you write. `npm run check:content` runs before every build:
+
+```npm
+npm run check:content
+```
+
+| Rule | Fails the build when |
+| --- | --- |
+| `image-alt` | An image has no alt text. Use `<img alt="" />` for a purely decorative one |
+| `heading-order` | A heading skips a level, accordion titles included |
+| `single-h1` | A page has more than one `#` title |
+| `link-text` | A link says "click here", "read more" or nothing at all |
+| `table-headers` | A table has an empty header cell, or none |
+| `media-captions` | A video has no captions |
+| `frame-title` | An `<iframe>` has no `title` |
+
+It warns, without failing, about what only you can judge: a diagram without `accTitle` and `accDescr`, a video without a transcript, a long URL as link text, or instructions that name a control only by its color, shape or position. `-- --strict` fails on warnings too.
+
+Each message names the file, the line and the fix. To accept one on purpose, put a comment on the line before it, or skip a rule for a whole page:
+
+```mdx
+{/* a11y-ignore media-captions */}
+<FolioVideo src="/silent-demo.mp4" title="The editor, without sound" />
+```
+
+```yaml
+---
+title: Changelog import
+a11yIgnore: [link-text]
+---
+```
+
+What Folio writes for you is accessible too: the table of contents, breadcrumbs, API reference pages, social preview images (with alt text), the tagged PDF from `npm run export:pdf` and the EPUB, which lists its accessibility features for reading apps.
+
+## The reader's settings (UAAG 2.0)
+
+UAAG is for browsers and media players, so it applies to the reader's browser rather than to your site. Folio stays out of its way:
+
+- It follows the reader's light or dark preference, reduced motion (no animations or smooth scrolling) and forced colors, such as Windows High Contrast, where focus rings and the current page stay visible.
+- It never blocks zoom, the reader's own fonts or style sheets, or the browser's find in page, which opens a closed accordion that holds a match.
+- Videos use the browser's own player, with its controls, captions and speed settings.
+
+## What is left to you
+
+Some AAA criteria depend on what a page says, so no tool can meet them for you:
+
+- Captions, audio description and sign language for your videos (1.2.2–1.2.9)
+- Plain language, or a summary, for readers below upper secondary level (3.1.5)
+- Explaining unusual words and abbreviations the first time (3.1.3, 3.1.4)
+- Marking a passage in another language, e.g. `<span lang="fr">` (3.1.2)
+- Text alternatives that say what an image means, not just what it is (1.1.1)
+
+## Check your site
+
+| Command | Checks |
+| --- | --- |
+| `npm run check:content` | What you wrote, as above |
+| `npm run verify:a11y` | Contrast of every theme |
+| `npm run test:e2e` | Every page in the sitemap, in a browser: axe's WCAG 2.2 AAA rules in light, dark and forced colors, plus focus, target size, line length, reflow at 320 pixels and text spacing |
+
+CI runs all three on every push.
