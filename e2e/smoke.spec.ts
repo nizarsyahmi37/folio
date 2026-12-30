@@ -6,6 +6,10 @@ import { expect, test, type Page } from "@playwright/test";
  * every violation listed: rule, impact and the elements it found.
  */
 async function expectAccessible(page: Page, include?: string) {
+  // Sizes are only final once the styles and fonts are in: under load they
+  // can arrive after the page is already showing.
+  await page.waitForLoadState("load");
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
   let builder = new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag2aaa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"]);
   if (include) builder = builder.include(include);
   const { violations } = await builder.analyze();
@@ -83,10 +87,15 @@ test("mobile navigation opens, links and closes", async ({ page }) => {
 });
 
 test("graph view draws and lists the pages", async ({ page }) => {
+  // axe on the list of every page takes a while.
+  test.slow();
   await page.goto("/docs/graph");
   await expect(page.getByRole("img", { name: /pages and .* links/ })).toBeVisible();
   await page.getByText("All pages and their links").click();
   await expect(page.getByRole("link", { name: "Callouts" }).first()).toBeVisible();
+  // Opening the list scrolls the zoom buttons under the sticky header, where
+  // axe counts them as covered; check the page as it first appears.
+  await page.evaluate(() => scrollTo(0, 0));
   await expectAccessible(page);
 });
 

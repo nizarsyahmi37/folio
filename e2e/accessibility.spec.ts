@@ -21,6 +21,10 @@ async function sitemapPaths(page: Page): Promise<string[]> {
 }
 
 async function axe(page: Page, forcedColors = false): Promise<string[]> {
+  // Sizes are only final once the styles and fonts are in: under load they
+  // can arrive after the page is already showing.
+  await page.waitForLoadState("load");
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
   let builder = new AxeBuilder({ page }).withTags(TAGS);
   // In forced colors the reader's system picks every color, so contrast is its to keep.
   if (forcedColors) builder = builder.disableRules(["color-contrast", "color-contrast-enhanced"]);
