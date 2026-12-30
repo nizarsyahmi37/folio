@@ -9,7 +9,7 @@ import { isPersonalized } from "@/lib/docs-gated";
 import { i18n, isMultilingual, languageName } from "@/lib/i18n";
 import { getMessages } from "@/lib/i18n/messages";
 import { resolveIcons } from "@/lib/icons";
-import { trimNavTree } from "@/lib/nav-tree";
+import { sidebarTree, trimNavTree } from "@/lib/nav-tree";
 import { siteOrigin } from "@/lib/markdown/llms";
 import { siteConfig } from "@/lib/site-config";
 import { freshContent } from "@/lib/source/refresh";
@@ -31,7 +31,7 @@ function switcherLanguages(): SwitcherLanguage[] {
 /** The docs frame (header, sidebar) in one language. */
 export async function DocsLayout({ lang, children }: { lang: string; children: React.ReactNode }) {
   await freshContent();
-  const fullTree = getDocsNavTree(lang);
+  const fullTree = sidebarTree(getDocsNavTree(lang));
   // A large sidebar is sent once, not with every page (lib/nav-tree.ts).
   const { tree, trimmed } = trimNavTree(fullTree);
   const navUrl = trimmed

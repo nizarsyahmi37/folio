@@ -1,5 +1,6 @@
 import { getDocsNavTree } from "@/lib/docs";
 import { i18n } from "@/lib/i18n";
+import { sidebarTree } from "@/lib/nav-tree";
 import { freshContent } from "@/lib/source/refresh";
 
 // The whole public sidebar, one file per language (/docs-nav/en.json). Large
@@ -16,5 +17,5 @@ export async function GET(_request: Request, { params }: { params: Promise<{ fil
     return new Response("Not found", { status: 404 });
   }
   await freshContent();
-  return Response.json(getDocsNavTree(lang));
+  return Response.json(sidebarTree(getDocsNavTree(lang)));
 }

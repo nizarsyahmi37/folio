@@ -21,14 +21,13 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { focusRing, touchTargetRow } from "@/lib/a11y";
-import type { NavItem } from "@/lib/docs";
-import { rootHref, sidebarItems } from "@/lib/nav-tree";
+import { rootHref, type SidebarItem, sidebarItems } from "@/lib/nav-tree";
 import { cn } from "@/lib/utils";
 
 export type DocsLayoutVariant = "notebook" | "docs";
 
 /** Root sections as tabs in the header (notebook layout, large screens). */
-function SectionTabs({ tree, icons }: { tree: NavItem[]; icons: SidebarIcons }) {
+function SectionTabs({ tree, icons }: { tree: SidebarItem[]; icons: SidebarIcons }) {
   const pathname = usePathname();
   const t = useT();
   const { roots, active } = sidebarItems(tree, pathname);
@@ -65,7 +64,7 @@ function MobileMenu({
   mobileLinks,
   graphLink,
 }: {
-  tree: NavItem[];
+  tree: SidebarItem[];
   icons: SidebarIcons;
   mobileLinks?: ReactNode;
   graphLink?: ReactNode;
@@ -149,7 +148,7 @@ export function DocsShell({
   graphHref,
   children,
 }: {
-  tree: NavItem[];
+  tree: SidebarItem[];
   /** Where the whole sidebar is, when `tree` holds only its top levels. */
   navUrl?: string;
   icons?: SidebarIcons;

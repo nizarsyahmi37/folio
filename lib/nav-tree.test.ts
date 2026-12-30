@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { iconKey, resolveIcons } from "./icons";
-import { containsPath, getRoots, rootHref, sidebarItems, trimNavTree } from "./nav-tree";
+import { containsPath, getRoots, rootHref, sidebarItems, sidebarTree, trimNavTree } from "./nav-tree";
 import type { NavFolder } from "./source/loader";
 import { readGitDates, parseGitLog } from "./source/fs";
 import { createLoader } from "./source/loader";
@@ -60,6 +60,47 @@ describe("root sections", () => {
     const guides = getRoots(loader.tree)[0];
     expect(containsPath(guides, "/docs/guides/setup/install")).toBe(true);
     expect(containsPath(guides, "/docs/api/client")).toBe(false);
+  });
+});
+
+describe("the sidebar the browser gets", () => {
+  it("keeps what the sidebar shows and drops slug and order", () => {
+    const tree = sidebarTree(loader.tree);
+    const guides = tree.find((i) => i.name === "guides");
+    expect(guides).toEqual({
+      type: "folder",
+      id: "guides",
+      name: "guides",
+      title: "Guides",
+      href: "/docs/guides",
+      root: true,
+      icon: "BookOpen",
+      children: [
+        {
+          type: "folder",
+          id: "guides/setup",
+          name: "setup",
+          title: "Set up",
+          children: [{ type: "page", name: "install", title: "Install", href: "/docs/guides/setup/install" }],
+        },
+      ],
+    });
+    expect(JSON.stringify(tree)).not.toMatch(/"(slug|order|hidden)"/);
+    expect(sidebarItems(tree, "/docs/guides/setup/install").active?.name).toBe("guides");
+  });
+
+  it("keeps hidden pages, marked, so their section still opens", () => {
+    const hidden = createLoader(
+      memorySource({
+        "meta.json": JSON.stringify({ pages: ["guides"] }),
+        "guides/meta.json": JSON.stringify({ title: "Guides", root: true, secret: { hidden: true } }),
+        "guides/a.mdx": "# A",
+        "guides/secret.mdx": "# Secret",
+      })
+    );
+    const tree = sidebarTree(hidden.tree);
+    expect(JSON.stringify(tree)).toContain('"hidden":true');
+    expect(sidebarItems(tree, "/docs/guides/secret").active?.name).toBe("guides");
   });
 });
 

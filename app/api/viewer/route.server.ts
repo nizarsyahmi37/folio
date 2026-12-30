@@ -2,6 +2,7 @@ import { draftMode } from "next/headers";
 import { getViewer } from "@/lib/auth";
 import { getDocs, getDocsFor } from "@/lib/docs";
 import { i18n } from "@/lib/i18n";
+import { sidebarTree } from "@/lib/nav-tree";
 import { buildSearchIndex } from "@/lib/search/build-index";
 import { freshContent } from "@/lib/source/refresh";
 
@@ -26,7 +27,7 @@ export async function GET(request: Request) {
   return Response.json(
     {
       viewer: viewer && { name: viewer.name ?? viewer.email ?? viewer.id ?? null },
-      tree: docs.tree,
+      tree: sidebarTree(docs.tree),
       index: buildSearchIndex(extra),
     },
     { headers }

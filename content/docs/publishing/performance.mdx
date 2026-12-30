@@ -60,6 +60,8 @@ Every docs page is sent with the sidebar. Up to 200 entries, that is the whole s
 
 With 1,000 extra pages, a docs page's HTML went from 316 kB to 142 kB (115 kB without them), and the build wrote 800 MB instead of 1.4 GB. Without JavaScript, readers see the top levels and every page's own links. The limit is `INLINE_NAV_LIMIT` in `lib/nav-tree.ts`.
 
+The sidebar the browser gets holds only what it shows: titles, links, icons and which folders open. The server keeps the rest, such as the order and the slugs, which makes it about a third smaller.
+
 ## Social images
 
 A server draws a page's social image the first time it is asked for, and keeps it, instead of drawing one for every page during the build. With 1,000 extra pages, that is 1,000 fewer images to draw before the site goes live. A static export still draws them all. See [SEO](/docs/publishing/seo#social-images).

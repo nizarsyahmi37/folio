@@ -12,8 +12,7 @@ import {
 import { useT } from "@/components/i18n-provider";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { focusRing, touchTarget, touchTargetRow } from "@/lib/a11y";
-import type { NavFolder, NavItem } from "@/lib/docs";
-import { containsPath, rootHref, sidebarItems } from "@/lib/nav-tree";
+import { containsPath, rootHref, type SidebarFolder, type SidebarItem, sidebarItems } from "@/lib/nav-tree";
 import { useLocalStorage } from "@/lib/use-local-storage";
 import { cn } from "@/lib/utils";
 import { MethodBadge } from "@/components/docs/api/method-badge";
@@ -64,7 +63,7 @@ function NavLink({
   );
 }
 
-function SidebarNode({ item, ctx }: { item: NavItem; ctx: Ctx }) {
+function SidebarNode({ item, ctx }: { item: SidebarItem; ctx: Ctx }) {
   if (item.hidden) return null;
 
   if (item.type === "page") {
@@ -108,7 +107,7 @@ function SidebarNode({ item, ctx }: { item: NavItem; ctx: Ctx }) {
   return <SidebarFolder item={item} ctx={ctx} />;
 }
 
-function SidebarFolder({ item, ctx }: { item: NavFolder; ctx: Ctx }) {
+function SidebarFolder({ item, ctx }: { item: SidebarFolder; ctx: Ctx }) {
   const { pathname } = ctx;
   const isActive = containsPath(item, pathname);
   // A toggle during this page view wins; arriving on a page inside the
@@ -189,8 +188,8 @@ export function RootSwitcher({
   icons,
   className,
 }: {
-  roots: NavFolder[];
-  active?: NavFolder;
+  roots: SidebarFolder[];
+  active?: SidebarFolder;
   icons: SidebarIcons;
   className?: string;
 }) {
@@ -229,7 +228,7 @@ export function DocsSidebar({
   header,
   footer,
 }: {
-  tree: NavItem[];
+  tree: SidebarItem[];
   icons?: SidebarIcons;
   /** Show the root-section links at the top (off when the header has tabs). */
   showRoots?: boolean;
