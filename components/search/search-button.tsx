@@ -25,7 +25,7 @@ export function SearchButton({ className }: { className?: string }) {
     <button
       type="button"
       onClick={open}
-      aria-keyshortcuts={apple === false ? "Control+K /" : "Meta+K /"}
+      aria-keyshortcuts={apple === false ? "Control+K" : "Meta+K"}
       className={cn(
         focusRing,
         "inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-lg border border-border bg-background px-3 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground sm:justify-start",
