@@ -61,6 +61,13 @@ try {
     Object.keys(pkg.overrides ?? {}).every((name) => pnpmYaml.includes(`"${name}`)),
     "pnpm-workspace.yaml repeats the npm overrides"
   );
+  check(
+    Object.entries(pkg.overrides ?? {}).every(([name, spec]) => {
+      const own = spec.startsWith("$") ? (pkg.dependencies?.[spec.slice(1)] ?? pkg.devDependencies?.[spec.slice(1)]) : spec;
+      return pkg.resolutions?.[name] === own;
+    }),
+    "resolutions repeat the npm overrides for Yarn"
+  );
 
   // Answers given as flags.
   sh(

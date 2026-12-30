@@ -112,5 +112,17 @@
     "object-assign": "npm:@socketregistry/object-assign@^1.0.5",
     "safer-buffer": "npm:@socketregistry/safer-buffer@^1.0.10",
     "side-channel": "npm:@socketregistry/side-channel@^1.0.10"
+  },
+  "resolutions": {
+    "bail": "file:vendor/bail",
+    "ccount": "file:vendor/ccount",
+    "character-entities-legacy": "file:vendor/character-entities-legacy",
+    "character-reference-invalid": "file:vendor/character-reference-invalid",
+    "collapse-white-space": "file:vendor/collapse-white-space",
+    "es-define-property": "npm:@socketregistry/es-define-property@^1.0.7",
+    "katex": "^0.19.1",
+    "object-assign": "npm:@socketregistry/object-assign@^1.0.5",
+    "safer-buffer": "npm:@socketregistry/safer-buffer@^1.0.10",
+    "side-channel": "npm:@socketregistry/side-channel@^1.0.10"
   }
 }

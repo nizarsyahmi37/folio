@@ -3,8 +3,8 @@
 Exact copies of small packages that the Markdown and MDX tools depend on.
 They are finished, so they have not had a release in years, and security
 scanners such as Socket flag them as unmaintained. `overrides` in
-`package.json` (and `pnpm-workspace.yaml`) installs these copies instead of
-the npm ones. Each keeps its MIT license.
+`package.json` installs these copies instead of the npm ones, as do
+`resolutions` for Yarn and `pnpm-workspace.yaml` for pnpm. Each keeps its MIT license.
 
 | Package | Version | Used by |
 |---|---|---|
