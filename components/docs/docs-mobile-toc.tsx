@@ -38,7 +38,7 @@ export function DocsMobileToc({ headings }: { headings: DocHeading[] }) {
       >
         <span className="shrink-0 font-medium text-foreground">{t("onThisPage")}</span>
         {current ? (
-          <span className="min-w-0 flex-1 truncate">
+          <span className="min-w-0 flex-1 break-words">
             <span aria-hidden>· </span>
             {current.text}
           </span>

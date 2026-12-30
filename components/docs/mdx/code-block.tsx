@@ -52,7 +52,7 @@ export function CodeBlock({
       >
         <figcaption className="flex min-h-11 items-center gap-3 border-b border-border ps-4">
           {title ? (
-            <span className="min-w-0 flex-1 truncate font-mono text-sm text-foreground">
+            <span className="min-w-0 flex-1 break-all font-mono text-sm text-foreground">
               {title}
             </span>
           ) : (
