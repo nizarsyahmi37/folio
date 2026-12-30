@@ -152,7 +152,7 @@ test.describe.configure({ mode: "parallel" });
 test.skip(({ isMobile }) => isMobile, "Runs once, at desktop size; reflow is checked at 320px.");
 test.setTimeout(600_000);
 
-const SHARDS = 8;
+const SHARDS = 12;
 
 /**
  * Pages slow enough to check that each gets a run of its own, so they don't
