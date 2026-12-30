@@ -1,0 +1,16 @@
+{
+  "name": "character-reference-invalid",
+  "version": "2.0.1",
+  "description": "Map of invalid numeric character references to their replacements, according to HTML",
+  "license": "MIT",
+  "author": "Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)",
+  "repository": "wooorm/character-reference-invalid",
+  "sideEffects": false,
+  "type": "module",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "files": [
+    "index.d.ts",
+    "index.js"
+  ]
+}

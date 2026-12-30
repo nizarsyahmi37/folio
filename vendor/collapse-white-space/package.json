@@ -1,0 +1,16 @@
+{
+  "name": "collapse-white-space",
+  "version": "2.1.0",
+  "description": "Collapse white space",
+  "license": "MIT",
+  "author": "Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)",
+  "repository": "wooorm/collapse-white-space",
+  "sideEffects": false,
+  "type": "module",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "files": [
+    "index.d.ts",
+    "index.js"
+  ]
+}

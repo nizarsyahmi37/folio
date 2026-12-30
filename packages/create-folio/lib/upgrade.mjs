@@ -6,7 +6,7 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, relative } from "node:path";
 import { createInterface } from "node:readline/promises";
 import { listTemplate, upgradeFiles } from "./merge.mjs";
 import { findPnpmWorkspace, PNPM_FILE_HEADER, pnpmSettings, pnpmWorkspaceFile } from "./pnpm.mjs";
@@ -207,7 +207,7 @@ export async function upgrade(argv, { version, templateDir }) {
     const workspace = findPnpmWorkspace(join(siteDir, ".."));
     if (workspace && merged) {
       console.log(
-        `\nThis site is in a pnpm workspace: check that ${join(workspace, "pnpm-workspace.yaml")} has\n${pnpmSettings(merged)
+        `\nThis site is in a pnpm workspace: check that ${join(workspace, "pnpm-workspace.yaml")} has\n${pnpmSettings(merged, relative(workspace, siteDir))
           .map((line) => `    ${line}`)
           .join("\n")}`
       );

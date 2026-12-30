@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Generated copy of the app shipped by create-folio.
     "packages/create-folio/template/**",
+    // Third-party packages, copied as they are (vendor/README.md).
+    "vendor/**",
   ]),
 ]);
 

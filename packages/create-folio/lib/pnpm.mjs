@@ -1,5 +1,5 @@
 import { existsSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, posix, sep } from "node:path";
 
 /** Dependencies whose install scripts pnpm should run (it blocks them by default). */
 export const PNPM_ALLOW_BUILDS = ["esbuild"];
@@ -23,10 +23,33 @@ export function pnpmOverrides(overrides = {}, parent = "") {
   return out;
 }
 
-/** pnpm settings for the site, as YAML lines (JSON strings are valid YAML). */
-export function pnpmSettings(pkg) {
+/**
+ * An override as pnpm needs it. `$name` (use the site's own dependency, such
+ * as a copy in vendor/) becomes that dependency's spec, because in a
+ * workspace `$name` would mean the workspace root's. A `file:` path is
+ * relative to the site, so it gets `site`, the site's folder as seen from
+ * the workspace root, in front.
+ */
+function pnpmSpec(pkg, value, site) {
+  let spec = value;
+  if (typeof spec === "string" && spec.startsWith("$")) {
+    const name = spec.slice(1);
+    spec = pkg.dependencies?.[name] ?? pkg.devDependencies?.[name] ?? spec;
+  }
+  if (site && typeof spec === "string" && spec.startsWith("file:")) {
+    spec = `file:${posix.join(site.split(sep).join("/"), spec.slice(5))}`;
+  }
+  return spec;
+}
+
+/**
+ * pnpm settings for the site, as YAML lines (JSON strings are valid YAML).
+ * `site` is the site's folder relative to the workspace root, when the
+ * settings go in a workspace's file rather than the site's own.
+ */
+export function pnpmSettings(pkg, site = "") {
   const lines = ["allowBuilds:", ...PNPM_ALLOW_BUILDS.map((name) => `  ${JSON.stringify(name)}: true`)];
-  const overrides = Object.entries(pnpmOverrides(pkg.overrides));
+  const overrides = Object.entries(pnpmOverrides(pkg.overrides)).map(([key, value]) => [key, pnpmSpec(pkg, value, site)]);
   if (overrides.length) {
     lines.push("overrides:", ...overrides.map(([k, v]) => `  ${JSON.stringify(k)}: ${JSON.stringify(v)}`));
   }

@@ -8,7 +8,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { findRenames, listTemplate, mergePackageJson, similarity, upgradeFiles } from "../lib/merge.mjs";
-import { pnpmOverrides } from "../lib/pnpm.mjs";
+import { pnpmOverrides, pnpmSettings } from "../lib/pnpm.mjs";
 
 function tree(root, files) {
   for (const [path, text] of Object.entries(files)) {
@@ -144,6 +144,12 @@ test("mergePackageJson keeps your changes and notes clashes", () => {
 
 test("pnpmOverrides flattens nested npm overrides", () => {
   assert.deepEqual(pnpmOverrides({ a: "1", b: { c: "2", ".": "3" } }), { a: "1", "b>c": "2", b: "3" });
+});
+
+test("pnpmSettings writes out vendored copies, from the workspace root when there is one", () => {
+  const pkg = { devDependencies: { bail: "file:vendor/bail" }, overrides: { bail: "$bail", x: "npm:y@1" } };
+  assert.deepEqual(pnpmSettings(pkg).slice(-2), ['  "bail": "file:vendor/bail"', '  "x": "npm:y@1"']);
+  assert.deepEqual(pnpmSettings(pkg, "sites/docs").slice(-2), ['  "bail": "file:sites/docs/vendor/bail"', '  "x": "npm:y@1"']);
 });
 
 test("upgradeFiles moves files Folio moved, with the site's changes", () => {

@@ -1,0 +1,16 @@
+{
+  "name": "character-entities-legacy",
+  "version": "3.0.0",
+  "description": "List of legacy HTML named character references that don\u2019t need a trailing semicolon",
+  "license": "MIT",
+  "author": "Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)",
+  "repository": "wooorm/character-entities-legacy",
+  "sideEffects": false,
+  "type": "module",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "files": [
+    "index.d.ts",
+    "index.js"
+  ]
+}

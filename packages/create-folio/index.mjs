@@ -245,8 +245,8 @@ async function main() {
   // pnpm reads overrides and allowed build scripts from pnpm-workspace.yaml
   // at the workspace root. Inside an existing workspace that file is the
   // user's, so say what to add rather than writing to it.
-  const settings = pnpmSettings(pkg);
   const workspace = findPnpmWorkspace(dirname(targetDir));
+  const settings = pnpmSettings(pkg, workspace ? relative(workspace, targetDir) : "");
   if (workspace) {
     console.log(
       `\n! ${shownDir} is inside a pnpm workspace. Add these settings to ${join(
