@@ -113,7 +113,20 @@ async function DocPageContent({ lang, params, unprefixed }: Props) {
  * the view it is shown in (public, or a signed-in reader's), for the
  * pager and breadcrumbs; `gated` pages have no Markdown copy to link to.
  */
-export async function DocArticle({ doc, lang, docs, gated = false }: { doc: Doc; lang: string; docs: Loader; gated?: boolean }) {
+export async function DocArticle({
+  doc,
+  lang,
+  docs,
+  gated = false,
+  rendered,
+}: {
+  doc: Doc;
+  lang: string;
+  docs: Loader;
+  gated?: boolean;
+  /** The page already compiled (the editor's preview compiles its draft itself). */
+  rendered?: Awaited<ReturnType<typeof compileDoc>>;
+}) {
   const t = createTranslator(lang);
   // The language the text is written in: the page's own, or the default
   // language's when it is not translated yet.
@@ -139,7 +152,7 @@ export async function DocArticle({ doc, lang, docs, gated = false }: { doc: Doc;
   const sidebarAd = showDocAds && hasAdsensePlacement("docsSidebar");
   const articleAd = showDocAds && hasAdsensePlacement("docsArticle");
 
-  const { content, headings, math } = await compileDoc(doc.content, doc.filePath, contentLang, docsBase(lang));
+  const { content, headings, math } = rendered ?? (await compileDoc(doc.content, doc.filePath, contentLang, docsBase(lang)));
   // `toc: false` hides the table of contents; `full: true` gives the article
   // the whole width (and drops the table of contents column).
   const showToc = doc.frontmatter.toc !== false && !doc.frontmatter.full;

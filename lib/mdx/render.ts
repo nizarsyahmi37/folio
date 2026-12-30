@@ -1,6 +1,6 @@
 import { createElement } from "react";
 import { getMdxComponents } from "@/components/docs/mdx";
-import { compileMdx } from "./compile-code";
+import { type CompileOptions, compileMdx } from "./compile-code";
 
 type MdxModule = { default: (props: { components?: Record<string, unknown> }) => React.ReactNode };
 
@@ -18,8 +18,8 @@ async function run(code: string): Promise<MdxModule> {
  * headings and section text the plugins collected, and whether the page
  * has math. Uncached in memory; use `compileDoc` from `./compile`.
  */
-export async function renderDoc(source: string, path: string | undefined, lang?: string, base?: string) {
-  const { code, structure, math } = await compileMdx(source, path);
+export async function renderDoc(source: string, path: string | undefined, lang?: string, base?: string, options?: CompileOptions) {
+  const { code, structure, math } = await compileMdx(source, path, options);
   const { default: Content } = await run(code);
   const content = createElement(Content, { components: getMdxComponents(lang, base) as Record<string, unknown> });
   return { content, headings: structure.headings, structure, math };
