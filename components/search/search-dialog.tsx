@@ -37,14 +37,6 @@ export function useSearch() {
   return useContext(SearchContext);
 }
 
-function isTyping(target: EventTarget | null): boolean {
-  if (!(target instanceof HTMLElement)) return false;
-  return (
-    target.isContentEditable ||
-    ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)
-  );
-}
-
 /**
  * Pages only this reader may open are not in a hosted index: search them
  * in the browser and list them after the hosted results.
@@ -66,8 +58,9 @@ function withExtraPages(
 }
 
 /**
- * Search dialog plus its shortcuts: ⌘K / Ctrl K anywhere, and `/` when
- * focus is not in a text field.
+ * Search dialog plus its shortcut, ⌘K / Ctrl K anywhere. There is no
+ * single-key shortcut such as `/`: it would fire for speech-input and
+ * keyboard-macro users by accident (WCAG 2.1.4).
  */
 export function SearchProviderRoot({
   children,
@@ -99,9 +92,6 @@ export function SearchProviderRoot({
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
         setOpen((value) => !value);
-      } else if (event.key === "/" && !isTyping(event.target) && !event.metaKey && !event.ctrlKey) {
-        event.preventDefault();
-        setOpen(true);
       }
     };
     window.addEventListener("keydown", onKey);
