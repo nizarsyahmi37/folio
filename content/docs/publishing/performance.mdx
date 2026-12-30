@@ -54,6 +54,12 @@ On an 8-core laptop:
 
 With a full cache, compiling took about 40 times less time.
 
+## Large sidebars
+
+Every docs page is sent with the sidebar. Up to 200 entries, that is the whole sidebar. Past that, each page carries only its top levels, filled up to 200 entries, and the browser loads the rest once from `/docs-nav/<lang>.json`. Its section opens when it arrives, and it is kept while the reader moves between pages. So a page doesn't grow with the size of the site.
+
+With 1,000 extra pages, a docs page's HTML went from 316 kB to 142 kB (115 kB without them), and the build wrote 800 MB instead of 1.4 GB. Without JavaScript, readers see the top levels and every page's own links. The limit is `INLINE_NAV_LIMIT` in `lib/nav-tree.ts`.
+
 ## JavaScript budget
 
 Readers download the page's JavaScript before it responds to them, so Folio keeps an eye on it. After `npm run build`, run:
