@@ -48,13 +48,13 @@ export const siteMetadata: Metadata = {
     title: siteConfig.name,
     description: siteConfig.description,
     url: "/",
-    images: [ogImageHref("/")],
+    images: [{ url: ogImageHref("/"), alt: siteConfig.name }],
   },
   twitter: {
     card: "summary_large_image",
     title: siteConfig.name,
     description: siteConfig.description,
-    images: [ogImageHref("/")],
+    images: [{ url: ogImageHref("/"), alt: siteConfig.name }],
   },
 };
 

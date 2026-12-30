@@ -39,8 +39,8 @@ describe("pageMetadata", () => {
   it("sets the canonical URL, cards and the generated image", () => {
     const meta = pageMetadata({ title: "Setup", description: "Install it.", href: "/docs/setup" });
     expect(meta.alternates?.canonical).toBe("/docs/setup");
-    expect(meta.openGraph).toMatchObject({ type: "website", url: "/docs/setup", images: ["/og/docs/setup.png"] });
-    expect(meta.twitter).toMatchObject({ card: "summary_large_image", images: ["/og/docs/setup.png"] });
+    expect(meta.openGraph).toMatchObject({ type: "website", url: "/docs/setup", images: [{ url: "/og/docs/setup.png", alt: expect.any(String) }] });
+    expect(meta.twitter).toMatchObject({ card: "summary_large_image", images: [{ url: "/og/docs/setup.png", alt: expect.any(String) }] });
     expect(meta.robots).toBeUndefined();
   });
 
@@ -57,7 +57,7 @@ describe("pageMetadata", () => {
     });
     expect(meta.openGraph).toMatchObject({
       type: "article",
-      images: ["/cover.png"],
+      images: [{ url: "/cover.png", alt: expect.any(String) }],
       publishedTime: "2026-12-01T00:00:00.000Z",
       authors: ["Ada"],
       tags: ["news"],

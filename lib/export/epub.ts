@@ -235,6 +235,7 @@ ${book.chapters
     <dc:creator>${xml(book.author)}</dc:creator>
     <dc:language>${xml(book.lang)}</dc:language>${book.description ? `\n    <dc:description>${xml(book.description)}</dc:description>` : ""}
     <meta property="dcterms:modified">${modified}</meta>
+    ${accessibilityMetadata(images.size > 0).join("\n    ")}
   </metadata>
   <manifest>
     ${manifest.join("\n    ")}
@@ -266,4 +267,21 @@ ${book.chapters
     ...files,
     ...[...images.values()].map((img) => ({ path: `OEBPS/${img.file}`, data: img.data })),
   ]);
+}
+
+/**
+ * EPUB Accessibility 1.1 metadata (schema.org), so reading apps and stores
+ * can tell readers what the book offers: text that can be read aloud or
+ * enlarged, a table of contents and headings to move by, alt text on images.
+ */
+function accessibilityMetadata(hasImages: boolean): string[] {
+  const modes = hasImages ? ["textual", "visual"] : ["textual"];
+  const features = ["structuralNavigation", "tableOfContents", "readingOrder", "displayTransformability", ...(hasImages ? ["alternativeText"] : [])];
+  return [
+    ...modes.map((mode) => `<meta property="schema:accessMode">${mode}</meta>`),
+    `<meta property="schema:accessModeSufficient">textual</meta>`,
+    ...features.map((feature) => `<meta property="schema:accessibilityFeature">${feature}</meta>`),
+    `<meta property="schema:accessibilityHazard">none</meta>`,
+    `<meta property="schema:accessibilitySummary">Text with headings, a table of contents and text alternatives for images; it can be read aloud and resized.</meta>`,
+  ];
 }

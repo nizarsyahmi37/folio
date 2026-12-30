@@ -53,7 +53,8 @@ type PageMetadata = {
  * resolved against `metadataBase` (the site URL, set in the root layout).
  */
 export function pageMetadata(page: PageMetadata): Metadata {
-  const images = [page.image ?? ogImageHref(page.href)];
+  // The generated card shows the page's title, so that is its text alternative.
+  const images = [{ url: page.image ?? ogImageHref(page.href), alt: page.title }];
   const article = page.type === "article";
   return {
     title: page.title,

@@ -195,6 +195,9 @@ try {
     {
       printBackground: true,
       preferCSSPageSize: true,
+      // Headings, lists, tables and alt text for screen readers, and bookmarks from the headings.
+      generateTaggedPDF: true,
+      generateDocumentOutline: true,
       displayHeaderFooter: true,
       headerTemplate: "<span></span>",
       footerTemplate:
