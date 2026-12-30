@@ -81,6 +81,20 @@ test("search closes with Escape and gives focus back", async ({ page }) => {
   await expect(page.getByRole("dialog")).toBeHidden();
 });
 
+test("search closes on a click outside and leaves the page clickable", async ({ page }) => {
+  await page.goto("/docs");
+  const box = await openSearch(page);
+  await box.fill("callout");
+  await expect(page.getByRole("listbox").getByRole("option").first()).toBeVisible(FIRST_PAINT);
+  // The bottom-left corner is outside the dialog on every screen size.
+  const height = page.viewportSize()?.height ?? 720;
+  await page.mouse.click(5, height - 5);
+  await expect(page.getByRole("dialog")).toBeHidden();
+  // A backdrop left behind would take this click instead of the button.
+  await page.getByRole("button", { name: "Search", exact: true }).first().click();
+  await expect(box).toBeVisible();
+});
+
 test("mobile navigation opens, links and closes", async ({ page }) => {
   test.skip(!isMobile(page), "the menu button only shows on small screens");
   await page.goto("/docs");

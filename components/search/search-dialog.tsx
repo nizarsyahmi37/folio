@@ -106,7 +106,10 @@ export function SearchProviderRoot({
       <Dialog.Root open={open} onOpenChange={setOpen}>
         <Dialog.Portal>
           <Dialog.Backdrop className="fixed inset-0 z-50 bg-black/30 transition-opacity duration-150 data-ending-style:opacity-0 data-starting-style:opacity-0" />
-          {open ? <SearchPopup engine={engine} onClose={() => setOpen(false)} /> : null}
+          {/* Always rendered: the portal unmounts it once closed. Removing it
+              ourselves skips its closing animation, and Base UI then never
+              removes the backdrop, which goes on blocking every click. */}
+          <SearchPopup engine={engine} onClose={() => setOpen(false)} />
         </Dialog.Portal>
       </Dialog.Root>
     </SearchContext.Provider>
