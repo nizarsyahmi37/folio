@@ -13,19 +13,19 @@ npx create-folio@latest upgrade
 
 <Steps>
 
-### Commit your work
+## Commit your work
 
 The upgrade refuses to run with uncommitted changes. Starting from a commit means you can review everything it changed with `git diff`, and undo it with `git checkout -- . && git clean -fd`.
 
-### Run the upgrade
+## Run the upgrade
 
 Add `--dry-run` first to see what would change without writing anything.
 
-### Resolve conflicts
+## Resolve conflicts
 
 Files where you and Folio changed the same lines get conflict markers. Search for `<<<<<<<`, keep what you want, and delete the markers.
 
-### Install and build
+## Install and build
 
 ```npm
 npm install

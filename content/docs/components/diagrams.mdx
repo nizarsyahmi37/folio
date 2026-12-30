@@ -12,6 +12,8 @@ The diagram below shows a build that deploys only when every link is valid, and 
 ````md
 ```mermaid
 flowchart LR
+  accTitle: Build and deploy
+  accDescr: A build deploys when every link is valid, and otherwise goes back to writing.
   A[Write MDX] --> B[Build]
   B --> C{Links valid?}
   C -- Yes --> D[Deploy]
@@ -21,6 +23,8 @@ flowchart LR
 
 ```mermaid
 flowchart LR
+  accTitle: Build and deploy
+  accDescr: A build deploys when every link is valid, and otherwise goes back to writing.
   A[Write MDX] --> B[Build]
   B --> C{Links valid?}
   C -- Yes --> D[Deploy]
@@ -37,4 +41,4 @@ Drawing diagrams at build time would need a headless browser in every build, so 
 
 ## Accessibility
 
-A diagram is an image. Explain what it shows in the text around it, as this page does, so readers who cannot see it get the same information.
+A diagram is an image. Give it a name and a description with Mermaid's `accTitle:` and `accDescr:` lines, as above: screen readers read them out instead of the drawing. Explain what it shows in the text around it too, as this page does, so every reader gets the same information. `npm run check:content` warns about a diagram with neither.

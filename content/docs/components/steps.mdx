@@ -5,18 +5,18 @@ description: Numbered steps for a procedure.
 
 # Steps
 
-Wrap a procedure in `<Steps>`. Each `###` heading inside starts a new step, numbered in order:
+Wrap a procedure in `<Steps>`. Each heading inside starts a new step, numbered in order. Use the level below the section the steps are in, so no heading level is skipped: `##` right under the page title, `###` inside a `##` section.
 
 ````mdx
 <Steps>
 
-### Install
+## Install
 
 ```npm
 npm install
 ```
 
-### Start the dev server
+## Start the dev server
 
 Run `npm run dev` and open the site.
 
@@ -25,17 +25,17 @@ Run `npm run dev` and open the site.
 
 <Steps>
 
-### Install
+## Install
 
 ```npm
 npm install
 ```
 
-### Start the dev server
+## Start the dev server
 
 Run `npm run dev` and open [localhost:3000](http://localhost:3000).
 
-### Write a page
+## Write a page
 
 Add an `.mdx` file to `content/docs`.
 
