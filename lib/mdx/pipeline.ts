@@ -10,6 +10,7 @@ import { unified, type PluggableList } from "unified";
 import { VFile } from "vfile";
 import { shikiOptions } from "./rehype-code";
 import { rehypeTwoslashPopups } from "./rehype-twoslash-popups";
+import { remarkAccordionLevel } from "./remark-accordion-level";
 import { remarkAdmonition } from "./remark-admonition";
 import { remarkApi } from "./remark-api";
 import { remarkAutoTypeTable } from "./remark-auto-type-table";
@@ -45,6 +46,7 @@ export const remarkPlugins: PluggableList = [
   remarkDiagrams,
   // API reference pages: before the headings, so their sections join the table of contents and search.
   remarkApi,
+  remarkAccordionLevel,
   remarkHeadings,
   remarkInlineToc,
   remarkStructure,

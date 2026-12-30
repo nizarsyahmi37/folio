@@ -64,7 +64,8 @@ export function Accordions({
 }
 
 /**
- * One item of `<Accordions>`. The title is a heading (`level`, default 3)
+ * One item of `<Accordions>`. The title is a heading (`level`; the MDX
+ * pipeline sets it from the heading above, see remark-accordion-level.ts)
  * so it shows in the page outline for screen readers.
  */
 export function Accordion({
