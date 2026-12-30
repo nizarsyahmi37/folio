@@ -17,6 +17,13 @@ async function expectAccessible(page: Page, include?: string) {
   expect(report, report.join("\n\n")).toEqual([]);
 }
 
+// Each test opens a page, waits for it to hydrate and runs axe: under a
+// busy machine that takes longer than Playwright's default 30 seconds.
+test.describe.configure({ timeout: 90_000 });
+
+/** How long to wait for the first thing a freshly opened page shows. */
+const FIRST_PAINT = { timeout: 15_000 };
+
 const isMobile = (page: Page) => (page.viewportSize()?.width ?? 1280) < 1024;
 
 /**
@@ -38,13 +45,13 @@ for (const scheme of ["light", "dark"] as const) {
 
     test("home page", async ({ page }) => {
       await page.goto("/");
-      await expect(page.locator("main")).toBeVisible();
+      await expect(page.locator("main")).toBeVisible(FIRST_PAINT);
       await expectAccessible(page);
     });
 
     test("docs page", async ({ page }) => {
       await page.goto("/docs/components/callouts");
-      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible(FIRST_PAINT);
       await expect(page.locator(".folio-prose")).toBeVisible();
       // Code blocks, callouts and the table of contents are on this page.
       await expect(page.locator('[role="note"]').first()).toBeVisible();
@@ -59,10 +66,11 @@ test("search finds a page and opens it", async ({ page }) => {
   await box.fill("callout");
   const results = page.getByRole("listbox");
   const first = results.getByRole("option").first();
-  await expect(first).toBeVisible();
+  // The search index loads on first use.
+  await expect(first).toBeVisible(FIRST_PAINT);
   await expectAccessible(page, '[role="dialog"]');
   await box.press("Enter");
-  await expect(page).toHaveURL(/\/docs\/.+/);
+  await expect(page).toHaveURL(/\/docs\/.+/, FIRST_PAINT);
   await expect(page.getByRole("dialog")).toBeHidden();
 });
 
@@ -78,11 +86,11 @@ test("mobile navigation opens, links and closes", async ({ page }) => {
   await page.goto("/docs");
   await page.getByRole("button", { name: "Open navigation" }).click();
   const menu = page.getByRole("dialog");
-  await expect(menu).toBeVisible();
+  await expect(menu).toBeVisible(FIRST_PAINT);
   await expectAccessible(page, '[role="dialog"]');
   await menu.getByRole("button", { name: /Expand Components section/ }).click();
   await menu.getByRole("link", { name: "Callouts" }).click();
-  await expect(page).toHaveURL(/\/docs\/components\/callouts$/);
+  await expect(page).toHaveURL(/\/docs\/components\/callouts$/, FIRST_PAINT);
   await expect(menu).toBeHidden();
 });
 
@@ -90,7 +98,7 @@ test("graph view draws and lists the pages", async ({ page }) => {
   // axe on the list of every page takes a while.
   test.slow();
   await page.goto("/docs/graph");
-  await expect(page.getByRole("img", { name: /pages and .* links/ })).toBeVisible();
+  await expect(page.getByRole("img", { name: /pages and .* links/ })).toBeVisible(FIRST_PAINT);
   await page.getByText("All pages and their links").click();
   await expect(page.getByRole("link", { name: "Callouts" }).first()).toBeVisible();
   // Opening the list scrolls the zoom buttons under the sticky header, where
@@ -103,7 +111,7 @@ test("unknown pages answer 404 with a way back", async ({ page }) => {
   const response = await page.goto("/docs/does-not-exist");
   expect(response?.status()).toBe(404);
   // Links styled as buttons are still links to assistive technology.
-  await expect(page.getByRole("link", { name: "Home" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Home" })).toBeVisible(FIRST_PAINT);
   await expect(page.getByRole("button", { name: "Home" })).toHaveCount(0);
   await expectAccessible(page);
 });
