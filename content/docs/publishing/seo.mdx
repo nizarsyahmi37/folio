@@ -33,7 +33,7 @@ image: /setup-card.png
 
 ## Social images
 
-Pages without an `image` get one drawn at build time: the site name, the page's section, its title and description, in Source Serif on the site's paper color. It lives next to the page's URL:
+Pages without an `image` get one drawn for them: the site name, the page's section, its title and description, in Source Serif on the site's paper color. It lives next to the page's URL:
 
 | Page | Image |
 | --- | --- |
@@ -41,7 +41,9 @@ Pages without an `image` get one drawn at build time: the site name, the page's 
 | `/docs/guides/setup` | `/og/docs/guides/setup.png` |
 | `/blog/hello` | `/og/blog/hello.png` |
 
-Change the design in `app/og/[...slug]/route.tsx`.
+The server draws each image the first time it is asked for, usually when the page is first shared, and keeps it until the page's text changes. Only the home page's image is drawn at build time, so a large site doesn't spend its build on images. A [static export](/docs/publishing/static-export) has no server, so it draws them all at build time.
+
+Change the design in `lib/og/render.tsx`.
 
 ## Structured data
 

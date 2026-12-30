@@ -63,7 +63,7 @@ Authorization: Bearer <FOLIO_REVALIDATE_SECRET>
 
 The next visit to each page pulls the source again. Without the variable, the route answers 404.
 
-Docs pages, the sidebar and search refresh this way. `llms.txt`, the sitemap, feeds and social images are made at build time, so they change on the next deploy. If you need those to change at once, trigger a deploy from the webhook instead (Vercel and Netlify call these deploy hooks).
+Docs pages, the sidebar, search and social images refresh this way. `llms.txt`, the sitemap and feeds are made at build time, so they change on the next deploy. If you need those to change at once, trigger a deploy from the webhook instead (Vercel and Netlify call these deploy hooks).
 
 ## Draft mode
 

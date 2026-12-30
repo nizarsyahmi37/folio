@@ -54,7 +54,7 @@ const nextConfig: NextConfig = {
     "/api/proxy": ["./content/api/**/*"],
     // The shadcn registry serves component sources (registry.json).
     "/r/*": ["./registry.json", "./components/**/*.tsx", "./lib/**/*.ts", "./app/globals.css"],
-    "/og/**/*": ["./content/**/*", "./node_modules/@fontsource/source-serif-4/files/*-latin-*-normal.woff"],
+    "/og/**/*": ["./content/**/*", "./.folio-cache/content/**/*", "./node_modules/@fontsource/source-serif-4/files/*-latin-*-normal.woff"],
   },
   // 404 page for unmatched URLs: there is no top-level root layout to
   // render app/not-found.tsx in (see app/global-not-found.tsx).
@@ -67,6 +67,7 @@ const nextConfig: NextConfig = {
       resolveAlias: {
         "@/lib/mdx/compile": "./lib/mdx/compile.static.ts",
         "@/lib/source/refresh": "./lib/source/refresh.static.ts",
+        "@/lib/og/image": "./lib/og/image.static.ts",
         "@/components/docs/mdx/github-repo": "./components/docs/mdx/github-repo.static.ts",
       },
     }),
