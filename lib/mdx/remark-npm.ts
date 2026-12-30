@@ -104,6 +104,8 @@ export function remarkNpm() {
           })
         ),
       };
+      // Where it came from, for the editor's preview.
+      group.position = node.position;
       parent.children.splice(index, 1, group as RootContent);
     });
   };

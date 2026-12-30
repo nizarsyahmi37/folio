@@ -58,6 +58,8 @@ export function remarkTsToJs() {
         },
       ];
       const group = jsxElement("CodeGroup", { groupId: LANGUAGE_GROUP }, blocks);
+      // Where it came from, for the editor's preview.
+      group.position = node.position;
       parent.children.splice(index, 1, group as RootContent);
     });
   };

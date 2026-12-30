@@ -79,6 +79,8 @@ export function remarkAdmonition() {
         replacement = asText(node, file);
       }
       if (!replacement) return;
+      // Where it came from, for the editor's preview.
+      replacement.position = node.position;
       parent.children.splice(index, 1, replacement as never);
       // Visit the new node's children (nested alerts, directives in text).
       return [SKIP, index];

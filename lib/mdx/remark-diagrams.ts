@@ -24,6 +24,8 @@ export function remarkDiagrams() {
       const code = node as Code;
       if (code.lang !== "mermaid") return;
       const chart = jsxElement("Mermaid", { chart: code.value });
+      // Where it came from, for the editor's preview.
+      chart.position = code.position;
       parent.children.splice(index, 1, chart as RootContent);
     });
   };

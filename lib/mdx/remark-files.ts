@@ -60,6 +60,8 @@ export function remarkFiles() {
     visit(tree, "code", (node: Code, index, parent) => {
       if (node.lang !== "files" || index === undefined || !parent) return;
       const files = jsxElement("Files", {}, parseFileTree(node.value).map(toJsx));
+      // Where it came from, for the editor's preview.
+      files.position = node.position;
       parent.children.splice(index, 1, files as RootContent);
     });
   };

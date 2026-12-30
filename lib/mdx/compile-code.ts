@@ -2,7 +2,7 @@ import { VFile } from "vfile";
 import { findDependencies } from "./dependencies";
 import { mdxCacheEnabled, mdxCacheKey, readMdxCache, writeMdxCache } from "./mdx-cache";
 import { rehypePlugins, renderRemarkPlugins } from "./pipeline";
-import { rehypeSourceLines } from "./rehype-source-lines";
+import { withSourceLines } from "./rehype-source-lines";
 import type { StructuredData } from "./remark-structure";
 
 /** A page compiled to JavaScript, with what the plugins collected. */
@@ -38,7 +38,7 @@ export async function compileMdx(source: string, path: string | undefined, optio
   const { serialize } = await import("next-mdx-remote/serialize");
   const { compiledSource } = await serialize(
     new VFile({ value: source, path }),
-    { mdxOptions: { remarkPlugins: [...renderRemarkPlugins, collect], rehypePlugins: options.sourceLines ? [...rehypePlugins, rehypeSourceLines] : rehypePlugins } },
+    { mdxOptions: { remarkPlugins: [...renderRemarkPlugins, collect], rehypePlugins: options.sourceLines ? withSourceLines(rehypePlugins) : rehypePlugins } },
     // React Server Components: no MDX provider.
     true
   );
