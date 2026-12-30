@@ -2,6 +2,15 @@
 
 All notable changes to `create-folio` are listed here. Versions follow [Semantic Versioning](https://semver.org).
 
+## 0.15.2 — 2026-12-31
+
+### Template
+
+- Security: `npm audit` reports no advisories. `js-yaml` and `minimatch` are updated, and an override makes the math plugins use the site's own KaTeX 0.19 instead of the vulnerable 0.16, so pages and the KaTeX stylesheet now match
+- Display math has a little more room above and below, so KaTeX 0.19's limits and fractions aren't cut off with WCAG's text spacing
+- The search button tells screen readers its shortcut is Ctrl K (⌘K on Apple devices) only; `/` was listed but never opened search
+- Yarn gets the same pinned packages as npm and pnpm: `resolutions` in `package.json` repeat the `overrides`, and the create-folio smoke test checks they match
+
 ## 0.15.1 — 2026-12-31
 
 ### Template
