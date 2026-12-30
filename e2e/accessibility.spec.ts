@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { type Browser, expect, test, type Page } from "@playwright/test";
 
 /**
  * Every page in the sitemap, checked against WCAG 2.2 at level AAA where a
@@ -154,37 +154,56 @@ test.setTimeout(600_000);
 
 const SHARDS = 8;
 
+/**
+ * Pages slow enough to check that each gets a run of its own, so they don't
+ * hold up a shard: /print is every docs page in one (about a minute).
+ */
+const ON_THEIR_OWN = ["/print"];
+
+async function auditPage(page: Page, browser: Browser, path: string): Promise<string[]> {
+  const started = Date.now();
+  const problems: string[] = [];
+  for (const colorScheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme, forcedColors: "none" });
+    await page.goto(path);
+    problems.push(...(await axe(page)).map((p) => `[${colorScheme}] ${p}`));
+  }
+  problems.push(...(await layoutProblems(page)));
+  await page.goto(path);
+  problems.push(...(await focusProblems(page)));
+
+  await page.emulateMedia({ forcedColors: "active" });
+  await page.goto(path);
+  problems.push(...(await axe(page, true)).map((p) => `[forced colors] ${p}`));
+  problems.push(...(await focusProblems(page, true)));
+  await page.emulateMedia({ forcedColors: "none" });
+
+  const narrow = await browser.newPage({ viewport: { width: 320, height: 800 } });
+  await narrow.goto(new URL(path, page.url()).href);
+  problems.push(...(await reflowProblems(narrow)));
+  problems.push(...(await spacingProblems(narrow)));
+  await narrow.close();
+
+  if (process.env.A11Y_PROGRESS) console.log(`${path}: ${Date.now() - started} ms, ${problems.length} problem(s)${problems.length ? `\n  ${problems.join("\n  ")}` : ""}`);
+  return [...new Set(problems)];
+}
+
 for (let shard = 0; shard < SHARDS; shard++) {
   test(`pages meet WCAG 2.2 AAA where a browser can check (${shard + 1}/${SHARDS})`, async ({ page, browser }) => {
-    const paths = (await sitemapPaths(page)).filter((_, i) => i % SHARDS === shard);
+    const paths = (await sitemapPaths(page)).filter((path) => !ON_THEIR_OWN.includes(path)).filter((_, i) => i % SHARDS === shard);
     const report: string[] = [];
     for (const path of paths) {
-      const started = Date.now();
-      const problems: string[] = [];
-      for (const colorScheme of ["light", "dark"] as const) {
-        await page.emulateMedia({ colorScheme, forcedColors: "none" });
-        await page.goto(path);
-        problems.push(...(await axe(page)).map((p) => `[${colorScheme}] ${p}`));
-      }
-      problems.push(...(await layoutProblems(page)));
-      await page.goto(path);
-      problems.push(...(await focusProblems(page)));
-
-      await page.emulateMedia({ forcedColors: "active" });
-      await page.goto(path);
-      problems.push(...(await axe(page, true)).map((p) => `[forced colors] ${p}`));
-      problems.push(...(await focusProblems(page, true)));
-      await page.emulateMedia({ forcedColors: "none" });
-
-      const narrow = await browser.newPage({ viewport: { width: 320, height: 800 } });
-      await narrow.goto(new URL(path, page.url()).href);
-      problems.push(...(await reflowProblems(narrow)));
-      problems.push(...(await spacingProblems(narrow)));
-      await narrow.close();
-
-      if (process.env.A11Y_PROGRESS) console.log(`${path}: ${Date.now() - started} ms, ${problems.length} problem(s)${problems.length ? `\n  ${problems.join("\n  ")}` : ""}`);
-      if (problems.length) report.push(`${path}\n  ${[...new Set(problems)].join("\n  ")}`);
+      const problems = await auditPage(page, browser, path);
+      if (problems.length) report.push(`${path}\n  ${problems.join("\n  ")}`);
     }
     expect(report, report.join("\n\n")).toEqual([]);
+  });
+}
+
+for (const path of ON_THEIR_OWN) {
+  test(`${path} meets WCAG 2.2 AAA where a browser can check`, async ({ page, browser }) => {
+    test.skip(!(await sitemapPaths(page)).includes(path), `${path} is not in this site's pages.`);
+    const problems = await auditPage(page, browser, path);
+    expect(problems, `${path}\n  ${problems.join("\n  ")}`).toEqual([]);
   });
 }
