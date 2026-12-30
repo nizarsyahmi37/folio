@@ -10,7 +10,7 @@ import { LanguageSwitcher, type SwitcherLanguage } from "@/components/docs/langu
 import { ThemeToggle } from "@/components/docs/theme-toggle";
 import { FolioLogo } from "@/components/folio-logo";
 import { useI18n, useT } from "@/components/i18n-provider";
-import { useViewerTree } from "@/components/docs/viewer";
+import { useFullTree, useViewerTree } from "@/components/docs/viewer";
 import { SearchButton } from "@/components/search/search-button";
 import { Button } from "@/components/ui/button";
 import {
@@ -137,7 +137,8 @@ function GraphLink({ href }: { href: string }) {
  *   sits over the content only.
  */
 export function DocsShell({
-  tree: publicTree,
+  tree: sentTree,
+  navUrl,
   icons = {},
   layout = "notebook",
   links,
@@ -149,6 +150,8 @@ export function DocsShell({
   children,
 }: {
   tree: NavItem[];
+  /** Where the whole sidebar is, when `tree` holds only its top levels. */
+  navUrl?: string;
   icons?: SidebarIcons;
   layout?: DocsLayoutVariant;
   /** Header links (rendered on the server). */
@@ -166,6 +169,7 @@ export function DocsShell({
   children: ReactNode;
 }) {
   const { docsHref, lang } = useI18n();
+  const publicTree = useFullTree(sentTree, navUrl);
   const tree = useViewerTree(publicTree, lang, personalized);
   const t = useT();
   const ask = askAi ? <AskAi baseUrl={askAi.baseUrl} /> : null;

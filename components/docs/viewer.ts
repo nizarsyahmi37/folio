@@ -44,3 +44,32 @@ export function useViewerTree(tree: NavItem[], lang: string, enabled: boolean): 
   }, [enabled, lang]);
   return enabled && own ? own : tree;
 }
+
+const navRequests = new Map<string, Promise<NavItem[] | null>>();
+
+/**
+ * The whole sidebar, when the page came with only its top levels
+ * (`url` set, see trimNavTree): loaded once and kept while the reader
+ * moves between pages.
+ */
+export function useFullTree(tree: NavItem[], url: string | undefined): NavItem[] {
+  const [full, setFull] = useState<{ url: string; tree: NavItem[] } | null>(null);
+  useEffect(() => {
+    if (!url) return;
+    let live = true;
+    let request = navRequests.get(url);
+    if (!request) {
+      request = fetch(url)
+        .then((response) => (response.ok ? (response.json() as Promise<NavItem[]>) : null))
+        .catch(() => null);
+      navRequests.set(url, request);
+    }
+    request.then((loaded) => {
+      if (live && loaded) setFull({ url, tree: loaded });
+    });
+    return () => {
+      live = false;
+    };
+  }, [url]);
+  return url && full?.url === url ? full.tree : tree;
+}

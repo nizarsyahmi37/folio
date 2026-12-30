@@ -50,6 +50,12 @@ export type NavFolder = {
   defaultOpen?: boolean;
   icon?: string;
   children: NavItem[];
+  /**
+   * Set when the folder was sent without its pages (see trimNavTree in
+   * lib/nav-tree.ts): every page inside starts with `prefix`, and `first`
+   * is the first one the folder links to.
+   */
+  trimmed?: { prefix: string; first?: string };
 };
 
 export type NavSeparator = {

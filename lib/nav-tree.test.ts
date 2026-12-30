@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { iconKey, resolveIcons } from "./icons";
-import { containsPath, getRoots, rootHref, sidebarItems } from "./nav-tree";
+import { containsPath, getRoots, rootHref, sidebarItems, trimNavTree } from "./nav-tree";
+import type { NavFolder } from "./source/loader";
 import { readGitDates, parseGitLog } from "./source/fs";
 import { createLoader } from "./source/loader";
 import { memorySource } from "./source/test-utils";
@@ -59,6 +60,45 @@ describe("root sections", () => {
     const guides = getRoots(loader.tree)[0];
     expect(containsPath(guides, "/docs/guides/setup/install")).toBe(true);
     expect(containsPath(guides, "/docs/api/client")).toBe(false);
+  });
+});
+
+describe("trimming a large sidebar", () => {
+  const files: Record<string, string> = {
+    "index.mdx": "# Home",
+    "meta.json": JSON.stringify({ pages: ["guides", "big", "about"] }),
+    "about.mdx": "# About",
+    "guides/meta.json": JSON.stringify({ title: "Guides", root: true }),
+    "guides/start.mdx": "# Start",
+  };
+  for (let s = 0; s < 4; s++) {
+    for (let p = 0; p < 30; p++) files[`big/s${s}/p${p}.mdx`] = `# Page ${s}-${p}`;
+  }
+  const big = createLoader(memorySource(files));
+  const find = (items: typeof big.tree, name: string) => items.find((i) => i.name === name) as NavFolder;
+
+  it("leaves a sidebar within the limit alone", () => {
+    expect(trimNavTree(big.tree, 1000)).toEqual({ tree: big.tree, trimmed: false });
+  });
+
+  it("keeps the top levels and drops the pages of the largest folders", () => {
+    const { tree, trimmed } = trimNavTree(big.tree, 20);
+    expect(trimmed).toBe(true);
+    expect(find(tree, "guides").children.map((i) => i.name)).toEqual(["start"]);
+    const sections = find(tree, "big").children as NavFolder[];
+    expect(sections.map((f) => f.name)).toEqual(["s0", "s1", "s2", "s3"]);
+    expect(sections.every((f) => f.children.length === 0 && f.trimmed?.prefix === `/docs/big/${f.name}/`)).toBe(true);
+    // The original is untouched.
+    expect((find(big.tree, "big").children[0] as NavFolder).children).toHaveLength(30);
+  });
+
+  it("still finds the current page and the first link in a trimmed folder", () => {
+    const { tree } = trimNavTree(big.tree, 20);
+    const s1 = find(find(tree, "big").children, "s1");
+    expect(containsPath(s1, "/docs/big/s1/p7")).toBe(true);
+    expect(containsPath(s1, "/docs/big/s10/p7")).toBe(false);
+    expect(containsPath(find(tree, "big"), "/docs/big/s1/p7")).toBe(true);
+    expect(rootHref(s1)).toBe("/docs/big/s1/p0");
   });
 });
 

@@ -41,6 +41,7 @@ const nextConfig: NextConfig = {
     "/*/docs-gated/**/*": ["./content/docs/**/*", "./content/api/**/*", "./.folio-cache/content/**/*"],
     "/api/search-index/*": ["./content/docs/**/*", "./.folio-cache/content/**/*"],
     "/api/viewer": ["./content/docs/**/*", "./.folio-cache/content/**/*"],
+    "/docs-nav/*": ["./content/docs/**/*", "./.folio-cache/content/**/*"],
     "/docs-assets/**/*": ["./content/docs/**/*", "./.folio-cache/content/**/*"],
     "/katex/**/*": ["./node_modules/katex/dist/**/*"],
     // Markdown for agents. The MCP server and Ask AI read pages per request.
