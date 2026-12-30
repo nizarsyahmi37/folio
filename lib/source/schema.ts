@@ -26,6 +26,8 @@ export const frontmatterSchema = z.looseObject({
   image: z.string().optional(),
   /** Who may read the page: `public`, `signed-in`, a role or a list of roles (see lib/source/access.ts). */
   access: z.union([z.string(), z.array(z.string())]).optional(),
+  /** Accessibility checks to skip on this page, by rule id (see lib/mdx/content-a11y.ts). */
+  a11yIgnore: z.array(z.string()).optional(),
 });
 
 export type DocFrontmatter = z.infer<typeof frontmatterSchema>;
