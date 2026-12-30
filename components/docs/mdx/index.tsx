@@ -204,7 +204,8 @@ function createMdxComponents(t: Translate, base: string): MDXComponents {
     Files,
     Folder,
     GithubInfo,
-    InlineTOC: (props) => <InlineTOC title={t("onThisPage")} {...props} />,
+    // Not "On this page": that names the table of contents beside the article.
+    InlineTOC: (props) => <InlineTOC title={t("contents")} {...props} />,
     Mermaid,
     Step,
     Steps,

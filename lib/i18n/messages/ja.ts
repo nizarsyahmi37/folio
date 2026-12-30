@@ -12,6 +12,7 @@ export const ja: Translation = {
   collapseSection: "{title} セクションを折りたたむ",
   breadcrumb: "パンくずリスト",
   onThisPage: "このページの内容",
+  contents: "目次",
   previous: "前へ",
   next: "次へ",
   pageNavigation: "ページナビゲーション",
@@ -60,6 +61,8 @@ export const ja: Translation = {
   image: "画像",
   closeImage: "画像を閉じる",
   transcript: "文字起こし",
+  diagram: "図",
+  diagramFailed: "この図を描画できませんでした: {error}",
 
   calloutInfo: "注",
   calloutTip: "ヒント",

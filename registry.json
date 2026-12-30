@@ -113,6 +113,7 @@
       "title": "Mermaid",
       "description": "A Mermaid diagram drawn in the browser, following the light or dark theme.",
       "dependencies": ["mermaid", "next-themes"],
+      "registryDependencies": ["utils", "folio-lib", "folio-i18n"],
       "files": [{ "path": "components/docs/mdx/mermaid.tsx", "type": "registry:component" }]
     },
     {

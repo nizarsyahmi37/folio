@@ -12,6 +12,7 @@ export const de: Translation = {
   collapseSection: "Bereich {title} zuklappen",
   breadcrumb: "Brotkrümelnavigation",
   onThisPage: "Auf dieser Seite",
+  contents: "Inhalt",
   previous: "Zurück",
   next: "Weiter",
   pageNavigation: "Seitennavigation",
@@ -60,6 +61,8 @@ export const de: Translation = {
   image: "Bild",
   closeImage: "Bild schließen",
   transcript: "Transkript",
+  diagram: "Diagramm",
+  diagramFailed: "Dieses Diagramm konnte nicht gezeichnet werden: {error}",
 
   calloutInfo: "Hinweis",
   calloutTip: "Tipp",

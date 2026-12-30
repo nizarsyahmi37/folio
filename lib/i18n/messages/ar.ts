@@ -12,6 +12,7 @@ export const ar: Translation = {
   collapseSection: "طي قسم {title}",
   breadcrumb: "مسار التنقل",
   onThisPage: "في هذه الصفحة",
+  contents: "المحتويات",
   previous: "السابق",
   next: "التالي",
   pageNavigation: "التنقل بين الصفحات",
@@ -74,6 +75,8 @@ export const ar: Translation = {
   image: "صورة",
   closeImage: "إغلاق الصورة",
   transcript: "النص المكتوب",
+  diagram: "مخطط",
+  diagramFailed: "تعذّر رسم هذا المخطط: {error}",
 
   calloutInfo: "ملاحظة",
   calloutTip: "نصيحة",

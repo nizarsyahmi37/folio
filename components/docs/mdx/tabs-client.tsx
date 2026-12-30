@@ -69,10 +69,11 @@ export function TabsClient({
         <TabsPanel
           key={labels[i]}
           value={labels[i]}
-          id={ids[i]}
           keepMounted
-          className="folio-prose scroll-mt-28 px-5 py-4 data-[hidden]:hidden [&>:first-child]:mt-0"
+          className="folio-prose px-5 py-4 data-[hidden]:hidden [&>:nth-child(2)]:mt-0"
         >
+          {/* The link target. Not the panel's own id: the tab points at that one (aria-controls). */}
+          <span id={ids[i]} aria-hidden className="block scroll-mt-28" />
           {panel}
         </TabsPanel>
       ))}

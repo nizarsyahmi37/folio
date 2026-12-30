@@ -12,6 +12,7 @@ export const fr: Translation = {
   collapseSection: "Replier la section {title}",
   breadcrumb: "Fil d’Ariane",
   onThisPage: "Sur cette page",
+  contents: "Sommaire",
   previous: "Précédent",
   next: "Suivant",
   pageNavigation: "Navigation entre les pages",
@@ -60,6 +61,8 @@ export const fr: Translation = {
   image: "Image",
   closeImage: "Fermer l’image",
   transcript: "Transcription",
+  diagram: "Diagramme",
+  diagramFailed: "Ce diagramme n’a pas pu être dessiné : {error}",
 
   calloutInfo: "Remarque",
   calloutTip: "Astuce",

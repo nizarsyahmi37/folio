@@ -17,6 +17,7 @@ export const en = {
   collapseSection: "Collapse {title} section",
   breadcrumb: "Breadcrumb",
   onThisPage: "On this page",
+  contents: "Contents",
   previous: "Previous",
   next: "Next",
   pageNavigation: "Page navigation",
@@ -68,6 +69,8 @@ export const en = {
   image: "Image",
   closeImage: "Close image",
   transcript: "Transcript",
+  diagram: "Diagram",
+  diagramFailed: "This diagram could not be drawn: {error}",
 
   // Callouts
   calloutInfo: "Note",

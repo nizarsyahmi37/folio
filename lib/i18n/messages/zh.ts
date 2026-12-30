@@ -13,6 +13,7 @@ export const zh: Translation = {
   collapseSection: "收起“{title}”栏目",
   breadcrumb: "面包屑导航",
   onThisPage: "本页内容",
+  contents: "目录",
   previous: "上一页",
   next: "下一页",
   pageNavigation: "页面导航",
@@ -61,6 +62,8 @@ export const zh: Translation = {
   image: "图片",
   closeImage: "关闭图片",
   transcript: "文字稿",
+  diagram: "图表",
+  diagramFailed: "无法绘制此图表：{error}",
 
   calloutInfo: "注意",
   calloutTip: "提示",

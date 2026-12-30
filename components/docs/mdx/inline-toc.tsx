@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
  */
 export function InlineTOC({
   items,
-  title = "On this page",
+  title = "Contents",
 }: {
   items?: string;
   title?: string;
