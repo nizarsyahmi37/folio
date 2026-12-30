@@ -13,7 +13,8 @@ export type Post = Entry<PostFrontmatter> & {
   tags: { name: string; slug: string }[];
 };
 
-const BLOG_DIR = path.join(process.cwd(), "content/blog");
+/** The folder blog posts are read from. */
+export const BLOG_DIR = path.join(process.cwd(), "content/blog");
 
 export function tagSlug(tag: string): string {
   return new GithubSlugger().slug(tag);
@@ -23,7 +24,8 @@ export function tagHref(tag: string): string {
   return `/blog/tags/${tagSlug(tag)}`;
 }
 
-function toPost(entry: Entry<PostFrontmatter>): Post {
+/** A post from its file: its URL, date, authors and tags. */
+export function toPost(entry: Entry<PostFrontmatter>): Post {
   const { frontmatter } = entry;
   return {
     ...entry,

@@ -1,6 +1,6 @@
-import { Link2, Rss } from "lucide-react";
+import { Rss } from "lucide-react";
+import { ChangelogItem, ChangelogList } from "@/components/changelog/changelog-item";
 import { focusRing } from "@/lib/a11y";
-import { formatDate } from "@/lib/blog";
 import { getChangelog } from "@/lib/changelog";
 import { compileDoc } from "@/lib/mdx/compile";
 import { pageMetadata } from "@/lib/seo";
@@ -41,33 +41,11 @@ export default async function ChangelogPage() {
         </a>
       </div>
       {entries.length === 0 ? <p className="mt-10 text-muted-foreground">Nothing here yet.</p> : null}
-      <ol className="mt-12 space-y-16 border-s border-border">
+      <ChangelogList>
         {entries.map(({ entry, content }) => (
-          <li key={entry.id} className="relative ps-8">
-            <span aria-hidden className="absolute top-2 -start-[5px] size-2.5 rounded-full bg-foreground" />
-            <article aria-labelledby={entry.id} className="scroll-mt-24">
-              <p className="text-sm text-muted-foreground">
-                <time dateTime={entry.date.toISOString()}>{formatDate(entry.date)}</time>
-                {entry.frontmatter.version ? <> · Version {entry.frontmatter.version}</> : null}
-              </p>
-              <h2 id={entry.id} className="mt-2 scroll-mt-24 font-serif text-2xl font-medium tracking-tight text-foreground">
-                <a
-                  href={`#${entry.id}`}
-                  className={cn(focusRing, "group inline-flex items-baseline gap-2")}
-                >
-                  {entry.frontmatter.title}
-                  <Link2 aria-hidden className="size-4 self-center text-muted-foreground opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100" />
-                  <span className="sr-only"> (link to this entry)</span>
-                </a>
-              </h2>
-              {entry.frontmatter.description ? (
-                <p className="mt-2 text-muted-foreground">{entry.frontmatter.description}</p>
-              ) : null}
-              <div className="folio-prose mt-6">{content}</div>
-            </article>
-          </li>
+          <ChangelogItem key={entry.id} entry={entry} content={content} />
         ))}
-      </ol>
+      </ChangelogList>
     </div>
   );
 }

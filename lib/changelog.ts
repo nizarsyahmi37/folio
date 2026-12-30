@@ -10,16 +10,17 @@ export type ChangelogEntry = Entry<z.output<typeof entrySchema>> & {
   date: Date;
 };
 
-const CHANGELOG_DIR = path.join(process.cwd(), "content/changelog");
+/** The folder changelog entries are read from. */
+export const CHANGELOG_DIR = path.join(process.cwd(), "content/changelog");
+
+/** An entry from its file: its anchor on the changelog page and its date. */
+export function toChangelogEntry(entry: Entry<z.output<typeof entrySchema>>): ChangelogEntry {
+  return { ...entry, id: entry.slug, href: `/changelog#${entry.slug}`, date: entry.frontmatter.date };
+}
 
 const allEntries = cachedCollection(() =>
   readCollection(CHANGELOG_DIR, entrySchema)
-    .map((entry) => ({
-      ...entry,
-      id: entry.slug,
-      href: `/changelog#${entry.slug}`,
-      date: entry.frontmatter.date,
-    }))
+    .map(toChangelogEntry)
     .sort((a, b) => b.date.getTime() - a.date.getTime() || b.slug.localeCompare(a.slug))
 );
 
