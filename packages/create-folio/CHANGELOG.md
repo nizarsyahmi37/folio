@@ -2,6 +2,18 @@
 
 All notable changes to `create-folio` are listed here. Versions follow [Semantic Versioning](https://semver.org).
 
+## 0.15.1 — 2026-12-31
+
+### Template
+
+- Fixed: closing search with a click outside, or by picking a result, no longer leaves an invisible backdrop over the page that blocks every click. A smoke test covers it
+- Five small packages the Markdown tools use (`bail`, `ccount`, `character-entities-legacy`, `character-reference-invalid`, `collapse-white-space`) are installed from copies in `vendor/` instead of npm, so security scanners stop flagging them as unmaintained. The code is unchanged; `vendor/README.md` says how to update them
+- The graph layout test counts the layout's work instead of timing it, so a busy machine can't fail it
+
+### create-folio
+
+- The pnpm settings it writes give the full path to the `vendor/` copies, from the workspace root when the site is inside a pnpm workspace
+
 ## 0.15.0 — 2026-12-31
 
 ### Template
